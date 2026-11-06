@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Slide-sized cut of ace-jax's silicon accuracy-cost figure (panel B: A100 cost
-vs QoI error) for the CECAM deck: four ladders, larger text. Linear ACE is
-timed with ace-jax's CUDA kernel (ace-jax PR 126), not the XLA program.
+"""Slide-sized cut of ace-jax's silicon accuracy-cost figure (A100 cost) for the
+CECAM deck: four ladders, larger text. Linear ACE is timed with ace-jax's CUDA
+kernel (ace-jax PR 126, released in 0.5.0), not the XLA program.
 
 Reads figures/acejax-si-pareto-a100.json (the points extracted from ace-jax's
 bench/si_qoi/plot_cost.py; see its "source" field) and writes
-figures/acejax-si-pareto-a100.png.
+figures/acejax-si-pareto-a100.png (panel B: QoI error, the CECAM figure) or,
+with --two-panel, figures/acejax-si-pareto-a100-2panel.png (force RMSE and QoI
+error side by side, each panel about square).
 
-    uv run --with matplotlib plot_acejax_pareto.py
+    uv run --with matplotlib plot_acejax_pareto.py [--two-panel]
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -24,6 +27,7 @@ import matplotlib.ticker as mticker  # noqa: E402
 HERE = Path(__file__).parent
 DATA = HERE / "figures" / "acejax-si-pareto-a100.json"
 OUT = HERE / "figures" / "acejax-si-pareto-a100.png"
+OUT_2PANEL = HERE / "figures" / "acejax-si-pareto-a100-2panel.png"
 
 INK, MUTED, GRID = "#1f2328", "#57606a", "#e6e6e6"
 # ace-jax's own family styles (plot_cost.py FAM), so the cut matches the docs figure
@@ -33,31 +37,29 @@ STYLE = {  # family: (legend label, colour, marker, linestyle, filled)
     "mace_L0": ("MACE L=0 (Symmetrix)",      "#4a3aa7", "D", "--", False),
     "mace_L1": ("MACE L=1 (Symmetrix)",      "#4a3aa7", "D", "-",  True),
 }
+X_TICKS = [0.05, 0.1, 0.2, 0.5, 1, 2, 5]
 
 
-def main() -> None:
-    d = json.loads(DATA.read_text())
-    fig, ax = plt.subplots(figsize=(5.4, 2.5), dpi=200)
-    fig.patch.set_alpha(0)
-
+def draw(ax, d, key, ref, ref_label, y_ticks, ylabel):
+    """One panel: each family's ladder of `key` against A100 cost, with a dashed reference line."""
     for fam, (label, col, mk, ls, filled) in STYLE.items():
         pts = d["series"][fam]["points"]
-        ax.plot([p["cost_us"] for p in pts], [p["qoi"] for p in pts], ls=ls, lw=2, color=col,
+        ax.plot([p["cost_us"] for p in pts], [p[key] for p in pts], ls=ls, lw=2, color=col,
                 marker=mk, ms=8 if mk == "*" else 6, mfc=col if filled else "white", mec=col,
                 mew=1.5, label=label, zorder=3)
 
-    ax.axhline(d["target_qoi"], color=MUTED, lw=1.2, ls="--", zorder=2)
-    ax.text(0.99, d["target_qoi"], "target", transform=ax.get_yaxis_transform(),
+    ax.axhline(ref, color=MUTED, lw=1.2, ls="--", zorder=2)
+    ax.text(0.99, ref, ref_label, transform=ax.get_yaxis_transform(),
             ha="right", va="bottom", fontsize=10, color=MUTED)
 
     ax.set_xscale("log")
     ax.set_yscale("log")
-    for axis, ticks in ((ax.xaxis, [0.05, 0.1, 0.2, 0.5, 1, 2, 5]), (ax.yaxis, [0.3, 0.5, 1, 2, 3])):
+    for axis, ticks in ((ax.xaxis, X_TICKS), (ax.yaxis, y_ticks)):
         axis.set_major_locator(mticker.FixedLocator(ticks))
         axis.set_major_formatter(mticker.FormatStrFormatter("%g"))
         axis.set_minor_formatter(mticker.NullFormatter())
     ax.set_xlabel("A100 GPU cost (µs / atom / MD step)", fontsize=10.5, color=INK)
-    ax.set_ylabel("QoI error vs DFT", fontsize=10.5, color=INK)
+    ax.set_ylabel(ylabel, fontsize=10.5, color=INK)
     ax.tick_params(labelsize=10, colors=MUTED)
     ax.grid(True, which="major", color=GRID, lw=0.8)
     ax.set_axisbelow(True)
@@ -65,11 +67,45 @@ def main() -> None:
         ax.spines[s].set_visible(False)
     for s in ("left", "bottom"):
         ax.spines[s].set_color(MUTED)
+
+
+def draw_qoi(ax, d):
+    draw(ax, d, "qoi", d["target_qoi"], "target", [0.3, 0.5, 1, 2, 3], "QoI error vs DFT")
+
+
+def draw_force(ax, d):
+    draw(ax, d, "rmse_F", d["gap18_rmse_F"], "GAP-18", [0.06, 0.08, 0.1, 0.15, 0.2, 0.25],
+         "test force RMSE (eV/Å)")
+
+
+def legend(ax):
     ax.legend(loc="upper right", frameon=False, fontsize=9, labelcolor=INK, handlelength=2.2, borderaxespad=0.2)
 
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--two-panel", action="store_true", help="force RMSE and QoI panels side by side")
+    args = ap.parse_args()
+    d = json.loads(DATA.read_text())
+
+    if args.two_panel:
+        fig, (ax_f, ax_q) = plt.subplots(1, 2, figsize=(9.0, 4.4), dpi=200)
+        draw_force(ax_f, d)
+        draw_qoi(ax_q, d)
+        legend(ax_f)
+        for ax, title in ((ax_f, "Force error"), (ax_q, "Property (QoI) error")):
+            ax.set_title(title, loc="left", fontsize=11.5, color=INK, fontweight="bold")
+        out = OUT_2PANEL
+    else:
+        fig, ax = plt.subplots(figsize=(5.4, 2.5), dpi=200)
+        draw_qoi(ax, d)
+        legend(ax)
+        out = OUT
+    fig.patch.set_alpha(0)
+
     fig.tight_layout()
-    fig.savefig(OUT, dpi=200, transparent=True)
-    print("wrote", OUT)
+    fig.savefig(out, dpi=200, transparent=True)
+    print("wrote", out)
 
 
 if __name__ == "__main__":

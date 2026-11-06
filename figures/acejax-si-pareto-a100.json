@@ -1,5 +1,5 @@
 {
- "source": "ace-jax origin/main 78fa15e: bench/si_qoi/plot_cost.py collect() with results/cost_sulis_gpu.json (A100) and QoI property files from ~/silicon-testing-framework; panel B of docs/user/assets/benchmarks/si_accuracy_cost.png. ace_ffi: the same linear ACE fits (QoI as ace) timed with ace-jax's CUDA kernel in the lammps-jax bundle, ACEffi_<size> from bench/si_qoi/results/cost_sulis_gpu.json on ace-jax PR 126 (feat/cuda-kernel, 45c8442), Sulis A100, float64",
+ "source": "ace-jax origin/main 78fa15e: bench/si_qoi/plot_cost.py collect() with results/cost_sulis_gpu.json (A100) and QoI property files from ~/silicon-testing-framework; panel B of docs/user/assets/benchmarks/si_accuracy_cost.png. ace_ffi: the same linear ACE fits (QoI as ace) timed with ace-jax's CUDA kernel in the lammps-jax bundle, ACEffi_<size> from bench/si_qoi/results/cost_sulis_gpu.json on ace-jax PR 126 (feat/cuda-kernel, 45c8442), Sulis A100, float64. rmse_F (test force RMSE, eV/Å) and gap18_rmse_F from bench/accuracy_cost/results/metrics.jsonl at ace-jax origin/main 21a1a19",
  "x": "A100 GPU cost, microseconds per atom per MD step (LAMMPS, float64)",
  "y": "QoI error: geometric mean over 21 silicon QoIs of |error|/tolerance vs DFT",
  "target_qoi": 0.5,
@@ -10,37 +10,44 @@
     {
      "size": "o3d8",
      "cost_us": 0.31900634765625,
-     "qoi": 2.943
+     "qoi": 2.943,
+     "rmse_F": 0.24376786649265061
     },
     {
      "size": "o3d10",
      "cost_us": 0.3143829345703125,
-     "qoi": 1.896
+     "qoi": 1.896,
+     "rmse_F": 0.20215072128461195
     },
     {
      "size": "o3d12",
      "cost_us": 0.5201141357421875,
-     "qoi": 1.029
+     "qoi": 1.029,
+     "rmse_F": 0.1583519958193472
     },
     {
      "size": "o4d12",
      "cost_us": 0.5501571655273437,
-     "qoi": 0.756
+     "qoi": 0.756,
+     "rmse_F": 0.14385023712750578
     },
     {
      "size": "o4d14",
      "cost_us": 0.590789794921875,
-     "qoi": 0.861
+     "qoi": 0.861,
+     "rmse_F": 0.11766282959020818
     },
     {
      "size": "o4d16",
      "cost_us": 0.9227935791015626,
-     "qoi": 0.641
+     "qoi": 0.641,
+     "rmse_F": 0.10077649150223103
     },
     {
      "size": "o4d20",
      "cost_us": 3.1203002929687504,
-     "qoi": 0.385
+     "qoi": 0.385,
+     "rmse_F": 0.0816149945670223
     }
    ]
   },
@@ -50,22 +57,26 @@
     {
      "size": "o4d12",
      "cost_us": 0.27729644775390627,
-     "qoi": 0.756
+     "qoi": 0.756,
+     "rmse_F": 0.14385023712750578
     },
     {
      "size": "o4d14",
      "cost_us": 0.44931488037109374,
-     "qoi": 0.861
+     "qoi": 0.861,
+     "rmse_F": 0.11766282959020818
     },
     {
      "size": "o4d16",
      "cost_us": 0.8283645629882812,
-     "qoi": 0.641
+     "qoi": 0.641,
+     "rmse_F": 0.10077649150223103
     },
     {
      "size": "o4d20",
      "cost_us": 4.1307525634765625,
-     "qoi": 0.385
+     "qoi": 0.385,
+     "rmse_F": 0.0816149945670223
     }
    ]
   },
@@ -75,57 +86,68 @@
     {
      "size": "f50",
      "cost_us": 0.1547637939453125,
-     "qoi": 2.109
+     "qoi": 2.109,
+     "rmse_F": 0.12531004389560715
     },
     {
      "size": "f100",
      "cost_us": 0.20190582275390626,
-     "qoi": 1.926
+     "qoi": 1.926,
+     "rmse_F": 0.10353223623041964
     },
     {
      "size": "f200",
      "cost_us": 0.23799133300781253,
-     "qoi": 1.481
+     "qoi": 1.481,
+     "rmse_F": 0.09255265710776113
     },
     {
      "size": "f400",
      "cost_us": 0.3381866455078125,
-     "qoi": 0.839
+     "qoi": 0.839,
+     "rmse_F": 0.08450900910652544
     },
     {
      "size": "f800",
      "cost_us": 0.6279312133789063,
-     "qoi": 0.764
+     "qoi": 0.764,
+     "rmse_F": 0.08066732847400206
     },
     {
      "size": "f1040",
      "cost_us": 0.9570846557617188,
-     "qoi": 0.865
+     "qoi": 0.865,
+     "rmse_F": 0.0764908535247426
     },
     {
      "size": "f1352",
      "cost_us": 1.2687454223632812,
-     "qoi": 0.807
+     "qoi": 0.807,
+     "rmse_F": 0.07491427919998836
     },
     {
      "size": "f1758",
      "cost_us": 1.575469970703125,
-     "qoi": 0.755
+     "qoi": 0.755,
+     "rmse_F": 0.07363723793057297
     },
     {
      "size": "f2285",
      "cost_us": 2.2105560302734375,
-     "qoi": 0.587
+     "qoi": 0.587,
+     "rmse_F": 0.07224793528370281
     },
     {
      "size": "f2971",
      "cost_us": 3.07122802734375,
-     "qoi": 0.547
+     "qoi": 0.547,
+     "rmse_F": 0.07071443349270339
     },
     {
      "size": "f3200",
      "cost_us": 3.60791015625,
-     "qoi": 0.583
+     "qoi": 0.583,
+     "rmse_F": 0.07044856290059445
     }
    ]
   },
@@ -135,17 +157,20 @@
     {
      "size": "c8L0",
      "cost_us": 1.7862548828125,
-     "qoi": 0.727
+     "qoi": 0.727,
+     "rmse_F": 0.07708326371833762
     },
     {
      "size": "c16L0",
      "cost_us": 1.927947998046875,
-     "qoi": 0.415
+     "qoi": 0.415,
+     "rmse_F": 0.06988787072277002
     },
     {
      "size": "c32L0",
      "cost_us": 2.25030517578125,
-     "qoi": 0.38
+     "qoi": 0.38,
+     "rmse_F": 0.06419138865666829
     }
    ]
   },
@@ -155,12 +180,14 @@
     {
      "size": "c16L1",
      "cost_us": 5.361251831054688,
-     "qoi": 0.335
+     "qoi": 0.335,
+     "rmse_F": 0.05790733782015719
     },
     {
      "size": "c32L1",
      "cost_us": 6.148139953613281,
-     "qoi": 0.315
+     "qoi": 0.315,
+     "rmse_F": 0.05416422471938695
     }
    ]
   },
@@ -170,39 +197,47 @@
     {
      "size": "o3d8",
      "cost_us": 0.041774291992187504,
-     "qoi": 2.943
+     "qoi": 2.943,
+     "rmse_F": 0.24376786649265061
     },
     {
      "size": "o3d10",
      "cost_us": 0.04511489868164062,
-     "qoi": 1.896
+     "qoi": 1.896,
+     "rmse_F": 0.20215072128461195
     },
     {
      "size": "o3d12",
      "cost_us": 0.0639373779296875,
-     "qoi": 1.029
+     "qoi": 1.029,
+     "rmse_F": 0.1583519958193472
     },
     {
      "size": "o4d12",
      "cost_us": 0.08031097412109375,
-     "qoi": 0.756
+     "qoi": 0.756,
+     "rmse_F": 0.14385023712750578
     },
     {
      "size": "o4d14",
      "cost_us": 0.1423638916015625,
-     "qoi": 0.861
+     "qoi": 0.861,
+     "rmse_F": 0.11766282959020818
     },
     {
      "size": "o4d16",
      "cost_us": 0.28612213134765624,
-     "qoi": 0.641
+     "qoi": 0.641,
+     "rmse_F": 0.10077649150223103
     },
     {
      "size": "o4d20",
      "cost_us": 1.2328353881835938,
-     "qoi": 0.385
+     "qoi": 0.385,
+     "rmse_F": 0.0816149945670223
     }
    ]
   }
- }
+ },
+ "gap18_rmse_F": 0.08248194031243626
 }
