@@ -7,7 +7,7 @@ Reads figures/acejax-si-pareto-a100.json (the points extracted from ace-jax's
 bench/si_qoi/plot_cost.py; see its "source" field) and writes
 figures/acejax-si-pareto-a100.png (panel B: QoI error, the CECAM figure) or,
 with --two-panel, figures/acejax-si-pareto-a100-2panel.png (force RMSE and QoI
-error side by side, each panel about square).
+error side by side, each panel about square, adding NEP and GRACE-1L/-2L).
 
     uv run --with matplotlib plot_acejax_pareto.py [--two-panel]
 """
@@ -37,12 +37,19 @@ STYLE = {  # family: (legend label, colour, marker, linestyle, filled)
     "mace_L0": ("MACE L=0 (Symmetrix)",      "#4a3aa7", "D", "--", False),
     "mace_L1": ("MACE L=1 (Symmetrix)",      "#4a3aa7", "D", "-",  True),
 }
+# the two-panel figure adds these (plot_cost.py's colours and markers too)
+STYLE_EXTRA = {
+    "nep":      ("NEP (GPUMD)",               "#c13ec9", "X", "-",  True),
+    "grace":    ("GRACE-1L (gracemaker)",     "#a0522d", "h", "-",  True),
+    "grace_2l": ("GRACE-2L (gracemaker)",     "#a0522d", "8", "-.", True),
+}
 X_TICKS = [0.05, 0.1, 0.2, 0.5, 1, 2, 5]
+X_TICKS_WIDE = [0.1, 0.3, 1, 3, 10, 30]     # half-decades: GRACE-2L reaches ~54 µs
 
 
-def draw(ax, d, key, ref, ref_label, y_ticks, ylabel):
+def draw(ax, d, key, ref, ref_label, y_ticks, ylabel, styles=STYLE, x_ticks=X_TICKS):
     """One panel: each family's ladder of `key` against A100 cost, with a dashed reference line."""
-    for fam, (label, col, mk, ls, filled) in STYLE.items():
+    for fam, (label, col, mk, ls, filled) in styles.items():
         pts = d["series"][fam]["points"]
         ax.plot([p["cost_us"] for p in pts], [p[key] for p in pts], ls=ls, lw=2, color=col,
                 marker=mk, ms=8 if mk == "*" else 6, mfc=col if filled else "white", mec=col,
@@ -54,7 +61,7 @@ def draw(ax, d, key, ref, ref_label, y_ticks, ylabel):
 
     ax.set_xscale("log")
     ax.set_yscale("log")
-    for axis, ticks in ((ax.xaxis, X_TICKS), (ax.yaxis, y_ticks)):
+    for axis, ticks in ((ax.xaxis, x_ticks), (ax.yaxis, y_ticks)):
         axis.set_major_locator(mticker.FixedLocator(ticks))
         axis.set_major_formatter(mticker.FormatStrFormatter("%g"))
         axis.set_minor_formatter(mticker.NullFormatter())
@@ -69,13 +76,13 @@ def draw(ax, d, key, ref, ref_label, y_ticks, ylabel):
         ax.spines[s].set_color(MUTED)
 
 
-def draw_qoi(ax, d):
-    draw(ax, d, "qoi", d["target_qoi"], "target", [0.3, 0.5, 1, 2, 3], "QoI error vs DFT")
+def draw_qoi(ax, d, **kw):
+    draw(ax, d, "qoi", d["target_qoi"], "target", [0.3, 0.5, 1, 2, 3], "QoI error vs DFT", **kw)
 
 
-def draw_force(ax, d):
+def draw_force(ax, d, **kw):
     draw(ax, d, "rmse_F", d["gap18_rmse_F"], "GAP-18", [0.06, 0.08, 0.1, 0.15, 0.2, 0.25],
-         "test force RMSE (eV/Å)")
+         "test force RMSE (eV/Å)", **kw)
 
 
 def legend(ax):
@@ -90,8 +97,9 @@ def main() -> None:
 
     if args.two_panel:
         fig, (ax_f, ax_q) = plt.subplots(1, 2, figsize=(9.0, 4.4), dpi=200)
-        draw_force(ax_f, d)
-        draw_qoi(ax_q, d)
+        kw = {"styles": STYLE | STYLE_EXTRA, "x_ticks": X_TICKS_WIDE}
+        draw_force(ax_f, d, **kw)
+        draw_qoi(ax_q, d, **kw)
         legend(ax_f)
         for ax, title in ((ax_f, "Force error"), (ax_q, "Property (QoI) error")):
             ax.set_title(title, loc="left", fontsize=11.5, color=INK, fontweight="bold")

@@ -1,5 +1,5 @@
 {
- "source": "ace-jax origin/main 78fa15e: bench/si_qoi/plot_cost.py collect() with results/cost_sulis_gpu.json (A100) and QoI property files from ~/silicon-testing-framework; panel B of docs/user/assets/benchmarks/si_accuracy_cost.png. ace_ffi: the same linear ACE fits (QoI as ace) timed with ace-jax's CUDA kernel in the lammps-jax bundle, ACEffi_<size> from bench/si_qoi/results/cost_sulis_gpu.json on ace-jax PR 126 (feat/cuda-kernel, 45c8442), Sulis A100, float64. rmse_F (test force RMSE, eV/Å) and gap18_rmse_F from bench/accuracy_cost/results/metrics.jsonl at ace-jax origin/main 21a1a19",
+ "source": "ace-jax origin/main 78fa15e: bench/si_qoi/plot_cost.py collect() with results/cost_sulis_gpu.json (A100) and QoI property files from ~/silicon-testing-framework; panel B of docs/user/assets/benchmarks/si_accuracy_cost.png. ace_ffi: the same linear ACE fits (QoI as ace) timed with ace-jax's CUDA kernel in the lammps-jax bundle, ACEffi_<size> from bench/si_qoi/results/cost_sulis_gpu.json on ace-jax PR 126 (feat/cuda-kernel, 45c8442), Sulis A100, float64. rmse_F (test force RMSE, eV/Å) and gap18_rmse_F from bench/accuracy_cost/results/metrics.jsonl at ace-jax origin/main 21a1a19. nep, grace, grace_2l: cost_us, rmse_F and qoi from docs/user/assets/benchmarks/si_accuracy_cost.json (the docs web figure) at ace-jax 7ab6a8b; GRACE points are seed means; NEP is timed in GPUMD (mixed precision), the others in LAMMPS float64",
  "x": "A100 GPU cost, microseconds per atom per MD step (LAMMPS, float64)",
  "y": "QoI error: geometric mean over 21 silicon QoIs of |error|/tolerance vs DFT",
  "target_qoi": 0.5,
@@ -235,6 +235,111 @@
      "cost_us": 1.2328353881835938,
      "qoi": 0.385,
      "rmse_F": 0.0816149945670223
+    }
+   ]
+  },
+  "nep": {
+   "label": "NEP (GPUMD)",
+   "points": [
+    {
+     "size": "n10",
+     "cost_us": 0.04075103759765625,
+     "qoi": 1.734,
+     "rmse_F": 0.14678726345650692
+    },
+    {
+     "size": "n30",
+     "cost_us": 0.04865997314453125,
+     "qoi": 1.65,
+     "rmse_F": 0.12599383462900873
+    },
+    {
+     "size": "n50",
+     "cost_us": 0.06611816406249998,
+     "qoi": 1.285,
+     "rmse_F": 0.11666472251929272
+    },
+    {
+     "size": "n80",
+     "cost_us": 0.13418746948242188,
+     "qoi": 0.669,
+     "rmse_F": 0.10632899526813185
+    },
+    {
+     "size": "n120",
+     "cost_us": 0.1442352294921875,
+     "qoi": 0.767,
+     "rmse_F": 0.1037500794608629
+    },
+    {
+     "size": "n120b",
+     "cost_us": 0.1606048583984375,
+     "qoi": 0.662,
+     "rmse_F": 0.10283762375597284
+    },
+    {
+     "size": "n120c",
+     "cost_us": 0.21985626220703125,
+     "qoi": 0.709,
+     "rmse_F": 0.10657427410375513
+    }
+   ]
+  },
+  "grace": {
+   "label": "GRACE-1L (gracemaker)",
+   "points": [
+    {
+     "size": "c8l3",
+     "cost_us": 2.4697113037109375,
+     "qoi": 0.837,
+     "rmse_F": 0.09332985999447348
+    },
+    {
+     "size": "c16l3",
+     "cost_us": 3.2454833984374996,
+     "qoi": 0.746,
+     "rmse_F": 0.08696558604718714
+    },
+    {
+     "size": "c16l4",
+     "cost_us": 3.8047637939453125,
+     "qoi": 0.538,
+     "rmse_F": 0.0807563662324819
+    },
+    {
+     "size": "c32l4",
+     "cost_us": 6.9516754150390625,
+     "qoi": 0.501,
+     "rmse_F": 0.07792473009869659
+    },
+    {
+     "size": "c64l4",
+     "cost_us": 11.652268035502374,
+     "qoi": 0.464,
+     "rmse_F": 0.07638719365956996
+    }
+   ]
+  },
+  "grace_2l": {
+   "label": "GRACE-2L (gracemaker)",
+   "points": [
+    {
+     "size": "2l_c16",
+     "cost_us": 8.959373433322192,
+     "qoi": 0.423,
+     "rmse_F": 0.06371466977689628
+    },
+    {
+     "size": "2l_small",
+     "cost_us": 26.355482656744464,
+     "qoi": 0.306,
+     "rmse_F": 0.056374786939175525
+    },
+    {
+     "size": "2l_medium",
+     "cost_us": 53.88982436236213,
+     "qoi": 0.324,
+     "rmse_F": 0.054533277482211644
     }
    ]
   }

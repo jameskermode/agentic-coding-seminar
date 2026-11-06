@@ -99,7 +99,8 @@ gitignored. `figures/mograder_commits.png` and `figures/repo_qr.png` are not
 produced by the script; the QR code came from the `qrcode` library's `qr` CLI.
 `plot_acejax_pareto.py` (`uv run --with matplotlib plot_acejax_pareto.py`) redraws
 the CECAM ace-jax figure from `figures/acejax-si-pareto-a100.json` (`--two-panel` writes
-`acejax-si-pareto-a100-2panel.png`, force RMSE and QoI side by side, for another talk), whose
+`acejax-si-pareto-a100-2panel.png`, force RMSE and QoI side by side with NEP and GRACE added,
+for another talk), whose
 `source` field records how the points were extracted from ace-jax.
 The shared deck consumes the PNGs via `image("figures/...")`. The script
 authenticates through the `gh` CLI.

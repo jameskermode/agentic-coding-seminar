@@ -78,7 +78,7 @@ All eight shims `#import` `deck` from `agentic-coding-seminar-shared.typ` and in
 │   ├── si-crack-sw-upper-fold.png, hetsys-*.png     # CECAM deck illustrations
 │   ├── ukri-epsrc-logo.png                          # EPSRC logo (ukri.org), CECAM close
 │   ├── acejax-si-pareto-a100.{json,png}             # ace-jax Si accuracy vs A100 cost (plot_acejax_pareto.py)
-│   ├── acejax-si-pareto-a100-2panel.png             # the same, force RMSE and QoI side by side (--two-panel)
+│   ├── acejax-si-pareto-a100-2panel.png             # force RMSE + QoI, adds NEP and GRACE (--two-panel)
 │   ├── mograder_commits.png                         # by-repo commit / kLOC bar chart
 │   └── repo_qr.png                                  # QR code for the closing slide
 ├── github_claude_stats.py                           # regenerates the chart figures
@@ -90,7 +90,7 @@ All eight shims `#import` `deck` from `agentic-coding-seminar-shared.typ` and in
 
 The chart figures in `figures/` are produced by `github_claude_stats.py`; if you want to regenerate or adapt them, the script needs `gh auth login -s repo,read:org` and is driven by `uv run`. The QR code points back to this repo and was generated with `qr` (the Python `qrcode` library's CLI).
 
-The CECAM figures come from an October 2026 re-run that leaves the older figures untouched: `uv run github_claude_stats.py --fig-suffix=-2026-10 --heatmap-years 2` (the `=` is needed because the value starts with `-`). That command writes the 2-year heatmap as `heatmap-2026-10.png`; the deck uses a copy saved as `heatmap-2y-2026-10.png`, so the 1-year version is kept. The ace-jax panel is redrawn from `figures/acejax-si-pareto-a100.json` with `uv run --with matplotlib plot_acejax_pareto.py` (add `--two-panel` for a force-RMSE and QoI version, not used in these decks); the JSON records how its points were extracted from the [ace-jax benchmarks](https://acesuit.github.io/ace-jax/benchmarks/#accuracy-and-cost-silicon). The crack image is a frame of the `si-fracture-fbc` reference-solution movie. The "3D follow-up" row on the benchmark slide summarises an unpublished private-set task, so it gives no name or detailed numbers.
+The CECAM figures come from an October 2026 re-run that leaves the older figures untouched: `uv run github_claude_stats.py --fig-suffix=-2026-10 --heatmap-years 2` (the `=` is needed because the value starts with `-`). That command writes the 2-year heatmap as `heatmap-2026-10.png`; the deck uses a copy saved as `heatmap-2y-2026-10.png`, so the 1-year version is kept. The ace-jax panel is redrawn from `figures/acejax-si-pareto-a100.json` with `uv run --with matplotlib plot_acejax_pareto.py` (add `--two-panel` for a force-RMSE and QoI version that also shows NEP and GRACE, not used in these decks); the JSON records how its points were extracted from the [ace-jax benchmarks](https://acesuit.github.io/ace-jax/benchmarks/#accuracy-and-cost-silicon). The crack image is a frame of the `si-fracture-fbc` reference-solution movie. The "3D follow-up" row on the benchmark slide summarises an unpublished private-set task, so it gives no name or detailed numbers.
 
 ## Acknowledgements
 
