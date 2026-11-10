@@ -1981,6 +1981,113 @@ while not done:
   ]
 ]
 
+// ── FHI: the UQ paper as an end-to-end agentic study ─────────
+// Numbers re-read from kermodegroup/si-qoi-uq-paper (branch revision,
+// results/coverage.csv, discrepancy.csv, git log) on 2026-11-10.
+#if version == "fhi" [
+  #sectionslide("An end-to-end agentic study", subtitle: "Calibrated UQ for linear ACE, from spec to preprint")
+
+  #slide(title: "The science: calibrated uncertainty for linear ACE")[
+    #set block(spacing: 0.5em)
+    #text(size: 13pt)[
+      #twocol(
+        [
+          #bullet[Jackknife (delete-one-configuration, CR3) parameter covariance, scaled once by a conformal quantile]
+          #bullet[Propagated to 20 silicon properties by implicit differentiation and 200-member committees]
+          #bullet[GAP-18 Si database\; models o3d12 (223 parameters) and o4d20 (5476)]
+        ],
+        [
+          #bullet[Baselines: Bayesian posterior × one conformal scale (B1, Best et al. 2024)\; POPS (B2, Swinburne & Perez 2025)]
+          #bullet[95 % coverage of DFT: 17/20 (o3d12), 15/20 (o4d20)\; 20/20 and 18/20 with a defect discrepancy term measured from training labels]
+        ],
+        gutter: 1em,
+      )
+    ]
+    #align(center, image("figures/uq-summary-o4d20.png", width: 78%))
+    #v(1fr)
+    #text(size: 10pt, fill: gray)[J. R. Kermode, Jackknife-conformal uncertainty for linear ACE potentials: calibrated forces and silicon properties compared with Bayesian and POPS baselines, arXiv:2611.08678 (2026). Code and data: Zenodo 10.5281/zenodo.23986930.]
+  ]
+
+  #slide(title: "Six days from spec to preprint")[
+    #let stage(date, label, body, fill: light) = block(
+      fill: fill, radius: 4pt, inset: (x: 0.6em, y: 0.5em), width: 100%, height: 9.2em,
+      [
+        #text(size: 11pt, fill: accent, weight: "bold")[#date] \
+        #text(size: 13pt, weight: "bold")[#label]
+        #v(0.2em)
+        #text(size: 11pt)[#body]
+      ],
+    )
+    #v(0.3em)
+    #grid(
+      columns: (1fr,) * 6, gutter: 0.4em,
+      stage("31 Oct", "Spec + recon", [Spec written for Claude Code\; recon findings and open questions logged before any heavy compute]),
+      stage("31 Oct", "Software", [Delta rows checked against finite differences\; physics tests first]),
+      stage("31 Oct – 2 Nov", "Experiments", [Fits, committees, POPS sweep\; degenerate ARD replaced by BLR]),
+      stage("1–3 Nov", "Analysis", [Defect bias, scale evidence, held-out cracks and dislocations]),
+      stage("2–5 Nov", "Manuscript", [Paper generated from results files\; REVTeX\; references checked against publisher records]),
+      stage("5 Nov", "Release", [v1.0.0 on Zenodo\; arXiv package rebuilt clean-room], fill: green),
+    )
+    #v(0.6em)
+    #text(size: 15pt)[
+      #bullet[About 180 commits from 31 October to 8 November (62 on 2 November)\; 194 of 196 commits in the repository carry a Claude trailer]
+      #bullet[Drove three fixes back into ace-jax (degenerate evidence floor, QR-based fit, POPS numerics)]
+    ]
+  ]
+
+  #slide(title: "Quality assurance at every stage")[
+    #text(size: 13.5pt)[
+      #twocol(
+        [
+          *Before results:* spec forbids tuning on the target properties\; a `RECON.md` research log (364 lines) records decisions with dates, negative results and selection risks
+          #v(0.35em)
+          *Code:* linearity to 10#super[−9]\; finite differences in θ\; virial rows equal the fit's own design rows\; implicit derivatives against central differences
+          #v(0.35em)
+          *Reference implementations:* the published POPSRegression package\; Bayesian/jackknife parity to 2×10#super[−6]
+        ],
+        [
+          *Calibration:* coverage with credible intervals, RMS z, CRPS, Bayes factors\; delta method against committees\; held-out cracks and screw dislocations
+          #v(0.35em)
+          *Reproducibility:* lock file\; every run records git hash, dirty flag, versions and seeds\; every number in the paper is read from results files by the generator
+          #v(0.35em)
+          *Honesty:* "What was fixed in advance" paragraph: which choices were made after seeing results ("they were not made blind")
+        ],
+      )
+    ]
+  ]
+
+  #phased-slide(title: "What the checks caught", phases: 2, k => {
+    text(size: 13pt)[
+      #twocol(
+        [
+          #bad-block[*Data leak:* the defect discrepancy term silently read test-split cells, although the text said training only. Refixed\; the numbers moved, coverage did not.]
+          #bad-block[*Unequal comparison:* one figure drew an ellipsoid for one method and a ball for the others. On one shared rule, coverage fell from 0.95 to 0.79, and the shortfall is reported, not retuned.]
+          #bad-block[*Silent overwrite:* a dictionary-key bug printed one model's ratios for both.]
+        ],
+        [
+          #bad-block[*Artefact:* most of an apparent advantage for group-wise conformal scales came from a weighting error. The groups were later dropped.]
+          #bad-block[*Stale figure:* drawn a minute before its inputs were rerun.]
+          #phase(k, 2)[
+            #good-block[The agent makes these errors at scale, and fast. They were caught because the checks were designed in advance: what to compare, against what, at which tolerance.]
+          ]
+        ],
+      )
+    ]
+  })
+
+  #slide(title: "Provenance: what the paper declares")[
+    #v(0.3em)
+    #note[
+      #text(size: 15pt)["The analysis software of this study was written and run with Claude Code (Anthropic; model Claude Opus 5.5) … Claude Code was used to implement the analysis the author specified, to carry out the runs and to draft text. It did not generate or alter any data: every number comes from the stored results of that code. The author checked the code, the results and the text, including the parity tests and finite-difference checks … Session transcripts are available on request."]
+    ]
+    #v(0.5em)
+    #text(size: 15pt)[
+      #bullet[The commit trailers, research log and generated manuscript are the audit trail]
+      #bullet[Responsibility stays with the author: "takes full responsibility for the correctness of the resulting implementation and for the content of this paper"]
+    ]
+  ]
+]
+
 // ── Section break — Anti-patterns ────────────────────────────
 #sectionslide("Anti-patterns", subtitle: "Where it's especially easy to go wrong")
 
