@@ -493,6 +493,145 @@
   )
 ]
 
+// ── FHI: opening (refreshed commit stats, then framing) ──────
+#if version == "fhi" [
+  // Stats from github_claude_stats.py run on 2026-11-10 (--fig-suffix=-2026-11):
+  // 2,598 Claude co-authored commits in the 12 months to 10 Nov 2026, 28 repos
+  // with >=10 such commits (2,752 commits across 54 repos since the first, Oct 2025).
+  #phased-slide(title: "Can you spot when I started using Claude?", phases: 2, k => {
+    phase(k, 1)[
+      #text(size: 13pt)[*GitHub contribution heatmap* (jameskermode · Nov 2024 – Nov 2026)]
+      #v(-0.2em)
+      #align(center, image("figures/heatmap-2y-2026-11.png", width: 96%))
+      #align(right, text(size: 12pt, fill: gray)[2,598 Claude co-authored commits in the last 12 months, across 28 repositories with 10 or more each.])
+    ]
+    v(-0.3em)
+    phase(k, 2)[
+      #text(size: 13pt)[*Weekly commits: Claude co-authored vs other*]
+      #v(-0.2em)
+      #align(center, image("figures/transition-2026-11.png", width: 96%))
+    ]
+  })
+
+  #phased-slide(title: "Commit Analysis", phases: 2, k => {
+    twocol(
+      phase(k, 1)[
+        *Main activity types:*
+        #v(0.2em)
+        #text(size: 15pt)[
+          #bullet[*Maintaining codebases*: CI/CD, bug fixes, API compat = 39% of commits – work that accumulates as debt otherwise]
+          #bullet[*New features*: 338 commits – e.g. ace-jax, the ETACE backend in ACEpotentials.jl, teaching repositories]
+          #bullet[*Bridging expertise gaps*: two-thirds of QUIP's 47 commits are CI/build in a Fortran/Python/Meson stack\; f90wrap and matscipy similar]
+        ]
+      ],
+      phase(k, 2)[
+        *Four repo archetypes*
+        #v(0.2em)
+        #text(size: 15pt)[
+          #bullet[*Teaching*: highest commit volume – \
+          agent as co-developer + infrastructure scaffolder]
+          #bullet[*Research*: features + refactoring – \
+          agent as collaborator]
+          #bullet[*Shared infrastructure* (QUIP, matscipy, f90wrap): \
+          CI and bug fixes dominate – agent as \
+          maintainer-in-residence]
+          #bullet[*Personal tools*: experimental, varied – \
+          agent as sketchpad ]
+        ]
+      ]
+    )
+  })
+
+  // TRIM?
+  #phased-slide(title: "2.7k Claude co-authored commits · 54 repositories", phases: 2, k => {
+    text(size: 13pt)[
+    #grid(columns: (1.15fr, 0.85fr), gutter: 1.2em,
+      phase(k, 1)[
+        *By repository: Claude co-authored commits*
+        #v(0.3em)
+        #let entries = (
+          ("mograder",                "CI · bugs · features",    416),
+          ("HetSys/PX914",            "bugs · features · CI",    345),
+          ("MLIP-school-2026",        "CI · bugs · features",    269),
+          ("si-fracture-continuation", "CI · bugs · features",   201),
+          ("si-qoi-uq-paper",         "docs · CI · bugs",        191),
+          ("ace-jax",                 "CI · bugs · perf",        145),
+          ("ace-jax-tt",              "CI · bugs · perf",        142),
+          ("vloxels",                 "features · tests · docs", 117),
+          ("kermodegroup/demos",      "CI · features · demos",    97),
+          ("libAtoms/extxyz",         "CI · bugs · features",     95),
+          ("HetSys/isg2026-amentum",  "features · CI · bugs",     87),
+          ("ACEpotentials.jl",        "bugs · features · CI",     62),
+        )
+        #grid(
+          columns: (12.5em, 1fr, 2em), row-gutter: 6pt, column-gutter: 0.4em, align: horizon,
+          ..entries.map(((r, k2, c)) => (
+            stack(dir: ttb, spacing: 2pt,
+              text(size: 10pt, r),
+              text(size: 8pt, style: "italic", fill: rgb("#666"), k2),
+            ),
+            block(height: 0.55em, width: (100% * c / 420), fill: accent),
+            text(size: 9pt, str(c)),
+          )).flatten()
+        )
+        #text(size: 8pt, style: "italic")[Top 12 of 54 repos · Claude co-author trailers · Oct 2025 – Nov 2026]
+      ],
+      [
+        #phase(k, 2)[
+          *By contribution type* (keyword classifier)
+          #v(0.15em)
+          #let cat(label, n, total, col) = grid(
+            columns: (8em, 2.2em, 1fr), gutter: 0.3em,
+            text(size: 12pt, label), text(size: 12pt, str(n)),
+            block(height: 0.75em, width: (100% * n / total), fill: col)
+          )
+          #cat("Other",          801, 801, rgb("#B0BEC5"))
+          #cat("CI/CD & build",  598, 801, rgb("#E57373"))
+          #cat("Bug fixes",      419, 801, rgb("#FFB74D"))
+          #cat("New features",   338, 801, accent)
+          #cat("Documentation",  197, 801, rgb("#81C784"))
+          #cat("Demo / viz",     133, 801, rgb("#9575CD"))
+          #cat("Tests",          111, 801, rgb("#4DB6AC"))
+          #cat("Refactor",        48, 801, rgb("#90A4AE"))
+          #cat("Performance",     47, 801, rgb("#F06292"))
+          #cat("API compat",      47, 801, rgb("#A1887F"))
+          #v(0.2em)
+          #warn-block[
+            #text(size: 11pt)[*22% is CI/CD + build infrastructure* – the unglamorous maintenance work that would otherwise never get done.]
+          ]
+        ]
+      ]
+    )
+    ]
+  })
+
+  #slide(title: "What makes agent-assisted science trustworthy?")[
+    #v(0.2em)
+    #twocol(
+      good-block[*Used well*, agents migrate legacy build systems, write numerically validated simulation code and maintain CI across multi-language stacks.],
+      bad-block[*Used badly*, they produce plausible nonsense at scale, faster than anyone can read it.],
+    )
+    #v(0.5em)
+    #grid(
+      columns: (1fr, 1fr, 1fr), gutter: 0.7em,
+      block(fill: light, radius: 4pt, inset: 0.8em, width: 100%, height: 6.4em)[
+        *Physical tests* \
+        #text(size: 14pt)[Invariances, conservation laws, finite differences: checks that need no reference code]
+      ],
+      block(fill: light, radius: 4pt, inset: 0.8em, width: 100%, height: 6.4em)[
+        *Reference implementations* \
+        #text(size: 14pt)[Independent codes, run in CI, at tolerances chosen by a human]
+      ],
+      block(fill: light, radius: 4pt, inset: 0.8em, width: 100%, height: 6.4em)[
+        *Calibrated uncertainties* \
+        #text(size: 14pt)[Error bars that cover the truth at the stated rate, including out of distribution]
+      ],
+    )
+    #v(0.6em)
+    #warn-block[The agent can write all of these checks. Deciding which checks define "correct" is the scientist's job.]
+  ]
+]
+
 // ── 1b. Thesis slide (Brookes only) ──────────────────────────
 #if version == "brookes" [
   #slide(title: "Talk Thesis")[
