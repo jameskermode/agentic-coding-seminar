@@ -1,13 +1,13 @@
 # GEMINI.md - Agentic Coding Seminar Project
 
-This project contains the source files for three seminars on "Effective Agentic Coding for Scientific Computing" delivered by James Kermode. The decks are written in [Typst](https://typst.app/) and share a common source.
+This project contains the source files for several seminars on "Effective Agentic Coding for Scientific Computing" delivered by James Kermode. The decks are written in [Typst](https://typst.app/) and share a common source.
 
 ## Project Overview
 
-- **Main Goal:** Deliver presentation slides and handouts for three seminar versions: "Research" (Warwick), "Brookes" (Oxford Brookes), "MPIP" (Max Planck Institute for Polymer Research — a trimmed ~45 min cut of the Research deck), "FHI" (Fritz Haber Institute Berlin — Research deck plus ace-jax and UQ-workflow case studies) and "CECAM" (a separate 10-minute talk).
+- **Main Goal:** Deliver presentation slides and handouts for five seminar versions: "Research" (Warwick), "Brookes" (Oxford Brookes), "MPIP" (Max Planck Institute for Polymer Research — a trimmed ~45 min cut of the Research deck), "FHI" (Fritz Haber Institute Berlin — Research deck plus ace-jax and UQ-workflow case studies) and "CECAM" (a separate 10-minute talk).
 - **Core Stack:** Typst (for documents), Python (for data analysis/figures), `uv` (for Python management).
 - **Architecture:** 
-    - `agentic-coding-seminar-shared.typ`: The single source of truth for all three decks.
+    - `agentic-coding-seminar-shared.typ`: The single source of truth for all decks.
     - Shim files (e.g., `agentic-coding-seminar-research.typ`) import the shared deck and configure it.
     - `github_claude_stats.py`: Analyzes Claude-authored commits across multiple repos to produce charts in the `figures/` directory.
 

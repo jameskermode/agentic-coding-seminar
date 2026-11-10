@@ -521,7 +521,7 @@
         #text(size: 15pt)[
           #bullet[*Maintaining codebases*: CI/CD, bug fixes, API compat = 39% of commits – work that accumulates as debt otherwise]
           #bullet[*New features*: 338 commits – e.g. ace-jax, the ETACE backend in ACEpotentials.jl, teaching repositories]
-          #bullet[*Bridging expertise gaps*: two-thirds of QUIP's 47 commits are CI/build in a Fortran/Python/Meson stack\; f90wrap and matscipy similar]
+          #bullet[*Bridging expertise gaps*: two-thirds of QUIP's 47 commits are CI/build in a Fortran/Python/Meson stack\; f90wrap similar]
         ]
       ],
       phase(k, 2)[
@@ -719,6 +719,7 @@
 })
 
 // ── How an LLM chatbot works (precursor to the agentic loop) ──
+// TRIM? (fhi)
 #slide(title: "How an LLM chatbot works")[
   #twocol(
     [
@@ -806,6 +807,7 @@ while not done:
 // ── Agentic vs. Vibe Coding – key differences ────────────────
 // Phase-2 payoff is discipline-specific: "physically correct" for research audiences;
 // generalised to domain correctness for the cross-discipline Brookes audience.
+// TRIM? (fhi)
 #phased-slide(title: "Agentic vs. Vibe Coding – Key Differences", phases: 2, k => {
   phase(k, 1)[
     #bullet[Agent = model + harness that *executes* code and feeds results back]
@@ -838,6 +840,7 @@ while not done:
 })
 
 // ── 3b. Addressing the objections ────────────────────────────
+// TRIM? (fhi)
 #phased-slide(title: "Common Objections", phases: 4, k => {
   twocol(
     [
@@ -876,6 +879,7 @@ while not done:
 })
 
 // ── 3c. Harder objections ─────────────────────────────────────
+// TRIM? (fhi)
 #phased-slide(title: "Harder Objections", phases: 4, k => {
   twocol(
     [
@@ -912,6 +916,7 @@ while not done:
 })
 
 // ── 4. Struggle as pedagogy ───────────────────────────────────
+// TRIM? (fhi)
 #slide(title: "Pedagogical Tensions")[
   #v(0.2em)
   #twocol(
@@ -940,6 +945,7 @@ while not done:
 ]
 
 // ── 4b. Where to draw the line ────────────────────────────────
+// TRIM? (fhi)
 #phased-slide(title: "Which friction is worth keeping?", phases: 2, k => {
   twocol(
     phase(k, 1)[
@@ -968,6 +974,7 @@ while not done:
 })
 
 // ── 5b. Speedup by education ──────────────────────────────────
+// TRIM? (fhi)
 #phased-slide(title: "Speedup grows with expertise – Anthropic Economic Index, Jan 2026", phases: 2, k => {
   v(0.3em)
   grid(columns: (1fr, 1fr), gutter: 1.5em,
@@ -1688,6 +1695,7 @@ while not done:
 ]
 
 // ── Wider landscape (shared) ─────────────────────────────────
+// TRIM? (fhi)
 #phased-slide(title: "The wider landscape: AI agents for science", phases: 5, k => {
   grid(columns: (1fr, 1fr), gutter: 0.8em,
     phase(k, 1)[
@@ -2020,7 +2028,7 @@ while not done:
       columns: (0.95fr, 1.05fr), gutter: 0.8em,
       text(size: 14pt)[
         #bullet[JAX implementation of ACE potentials: build, fit (Bayesian / POPS / conformal UQ) and evaluate, on CPU or GPU. `pip install ace-jax`]
-        #bullet[145 of 150 commits carry a Claude co-author trailer: agent co-authored throughout, the exceptions are a licence edit and squash merges]
+        #bullet[145 of 150 commits carry a Claude co-author trailer: agent co-authored throughout. The exceptions are the initial commit, a licence edit and three squash merges]
         #bullet[About 24.6k lines of source, 29.5k lines of tests: more test code than library]
         #bullet[Multi-language: Python/JAX; Julia compiled ahead of time into wheels; C++ and CUDA kernels]
         #bullet[Human work: design, choice of references, tolerances and benchmarks, certifying the results]
@@ -2102,6 +2110,7 @@ while not done:
         #bullet[Julia parity tested the evaluator on a model Julia built, never ace-jax's own builder]
         #bullet[Coupling parity compared columns only up to a permutation]
         #bullet[The one end-to-end test used the ordering on which the bug cannot occur]
+        #bullet[Most builder tests used a primed cache, never the live library]
         #bullet[No reference-free invariance test on a built basis]
       ]
       #phase(k, 3)[
@@ -2166,7 +2175,7 @@ while not done:
     #grid(
       columns: (1fr,) * 6, gutter: 0.4em,
       stage("31 Oct", "Spec + recon", [Spec written for Claude Code\; recon findings and open questions logged before any heavy compute]),
-      stage("31 Oct", "Software", [Delta rows checked against finite differences\; physics tests first]),
+      stage("31 Oct", "Software", [Delta rows checked against finite differences\; physics tests in the same session]),
       stage("31 Oct – 2 Nov", "Experiments", [Fits, committees, POPS sweep\; degenerate ARD replaced by BLR]),
       stage("1–3 Nov", "Analysis", [Defect bias, scale evidence, held-out cracks and dislocations]),
       stage("2–5 Nov", "Manuscript", [Paper generated from results files\; REVTeX\; references checked against publisher records]),
@@ -2174,7 +2183,7 @@ while not done:
     )
     #v(0.6em)
     #text(size: 15pt)[
-      #bullet[About 180 commits from 31 October to 8 November (62 on 2 November)\; 194 of 196 commits in the repository carry a Claude trailer]
+      #bullet[About 180 commits from 31 October to 8 November (62 on 2 November)\; 194 of 196 commits in the repository (revision branch) carry a Claude trailer]
       #bullet[Drove three fixes back into ace-jax (degenerate evidence floor, QR-based fit, POPS numerics)]
     ]
   ]
@@ -2828,7 +2837,7 @@ while not done:
         #bullet[*Favaro & Clark* – When AI builds itself (May 2026) #text(size: 9pt, style: "italic", fill: rgb("#666"))[· vendor view, directional]
           #linebreak()#text(size: 10pt, fill: accent)[#link("https://www.anthropic.com/institute/recursive-self-improvement")[anthropic.com/institute/recursive-self-improvement]]]
         #if version == "fhi" [
-        #bullet[*ace-jax* and the *silicon UQ paper* (code, spec and generator)
+        #bullet[*ace-jax and the silicon UQ paper* (code, spec and generator)
           #linebreak()#text(size: 10pt, fill: accent)[#link("https://github.com/ACEsuit/ace-jax")[github.com/ACEsuit/ace-jax] · #link("https://arxiv.org/abs/2611.08678")[arXiv:2611.08678]]]
         ] else [
         #bullet[*mograder* – autograder case study, written with agentic coding
