@@ -2475,43 +2475,6 @@ while not done:
   ]
 ])
 
-// ── CECAM 6: HetSys AI policy ────────────────────────────────
-// TRIM?
-#slide(title: "HetSys Centre for Doctoral Training AI policy")[
-  #v(-1em)
-  #text(size: 16pt)[
-  EPSRC Centre for Doctoral Training in Modelling of Heterogeneous Systems at Warwick, spanning physical sciences
-  with an emphasis on computational modelling. New AI policy for this academic year.
-  ]
-  #grid(
-    columns: (1.1fr, 1fr), gutter: 1.2em,
-    [
-      #text(size: 15pt)[
-        #bullet[Skill erosion is the central concern]
-        #bullet[Principles (adapted from DTU Physics and Vancouver Guidelines): all content is your responsibility, AI is not an author, and substantive use must be declared]
-        #bullet[Build foundations by hand in PhD years 1–2]
-        #bullet[Examples of checking for different modes of AI use\
-          e.g. tests should use physical laws and numerical tolerances you choose]
-        #bullet[Avoid "verification theatre": code looks verifiable but isn't]
-        #bullet[Declare substantive use: supervisors too, to normalise]
-        #bullet[Everyday test: would same help from a colleague be acceptable?]
-      ]
-    ],
-    [
-      #align(center)[
-        #image("figures/hetsys-schematic.png", height: 5cm)
-        #v(0.3em)
-        #image("figures/hetsys-jigsaw.png", height: 5cm)
-      ]
-    ],
-  )
-  #v(1fr)
-  #fhi-links(
-    ("warwick.ac.uk/hetsys", "https://warwick.ac.uk/fac/sci/hetsys/"),
-    ("AI policy", "https://warwick.ac.uk/fac/sci/hetsys/studentinformationhub/aipolicy/"),
-  )
-]
-
 ]
 
 // TRIM? (fhi): Outlook, Back to Struggle-as-Pedagogy, PhD advice, Responsible Use, Resources
@@ -2660,6 +2623,42 @@ while not done:
       ]
     ]
   })
+]
+
+// ── FHI: HetSys AI policy, next to Responsible Use ──────────
+// Streamlined: declaration/responsibility points are on the next slide,
+// foundations-by-hand on the PhD advice slide.
+// TRIM?
+#if version == "fhi" [
+#slide(title: "HetSys Centre for Doctoral Training AI policy")[
+  #v(-1em)
+  #text(size: 16pt)[
+  EPSRC Centre for Doctoral Training in Modelling of Heterogeneous Systems at Warwick, spanning physical sciences
+  with an emphasis on computational modelling. New AI policy for this academic year.
+  ]
+  #grid(
+    columns: (1.1fr, 1fr), gutter: 1.2em,
+    [
+      #text(size: 15pt)[
+        #bullet[Skill erosion is the central concern]
+        #bullet[Adapted from DTU Physics and the Vancouver Guidelines: AI is not an author]
+        #bullet[Checks matched to the mode of AI use, e.g. tests use physical laws and numerical tolerances you choose]
+        #bullet[Avoid "verification theatre": code looks verifiable but isn't]
+        #bullet[Supervisors declare their use too, to normalise it]
+        #bullet[Everyday test: would the same help from a colleague be acceptable?]
+      ]
+    ],
+    [
+      #align(center)[
+        #image("figures/hetsys-schematic.png", height: 5cm)
+        #v(0.3em)
+        #image("figures/hetsys-jigsaw.png", height: 5cm)
+      ]
+    ],
+  )
+  #v(1fr)
+  #text(size: 12pt, fill: accent)[#link("https://warwick.ac.uk/fac/sci/hetsys/")[warwick.ac.uk/hetsys] #h(0.3em)·#h(0.3em) #link("https://warwick.ac.uk/fac/sci/hetsys/studentinformationhub/aipolicy/")[AI policy]]
+]
 ]
 
 // ── Responsible Use (version-specific: Warwick-anchored vs. generic) ──
