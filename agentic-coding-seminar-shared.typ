@@ -1692,7 +1692,9 @@ while not done:
 })
 
 // ── Section break — Demo ─────────────────────────────────────
-#sectionslide("Demo – Claude Code live", subtitle: "Example but somewhat realistic test case")
+#if version != "fhi" [
+  #sectionslide("Demo – Claude Code live", subtitle: "Example but somewhat realistic test case")
+]
 
 // ── Demo 1: prompt ───────────────────────────────────────────
 #if version == "brookes" [
@@ -1735,7 +1737,7 @@ while not done:
     )
   })
 ] else [
-  #phased-slide(title: "Claude Code demo – pair potential from scratch", phases: 2, k => {
+  #phased-slide(title: if version == "fhi" { "Prompt dissection – pair potential from scratch" } else { "Claude Code demo – pair potential from scratch" }, phases: 2, k => {
     let c-spec  = rgb("#C62828")
     let c-tdd   = rgb("#E65100")
     let c-stage = rgb("#00695C")
@@ -1781,7 +1783,7 @@ while not done:
 // demo earlier in the deck is presented as a static walkthrough
 // (raw prompt → annotated prompt) without a live run, so a
 // reflection follow-up is no longer needed.
-#if version != "brookes" [
+#if version not in ("brookes", "fhi") [
   #phased-slide(title: "Here's one I made earlier...", phases: 2, k => {
     twocol(
       phase(k, 1)[
@@ -1811,6 +1813,55 @@ while not done:
       #text(size: 10pt, style: "italic", fill: rgb("#555"))[*Energy* – forward-pass work is on \~623 k *fresh* tokens (cached reads are KV lookups, \~0). Rough guess \~*0.1–1 kWh across the session* – a few kettle-boils. Dwarfed by one DFT run. JAX+padded kernel is 7.8× faster than ASE native LJ: one MD campaign repays it many times.
       Repo: #link("https://github.com/jameskermode/LJ-demo")[`github.com/jameskermode/LJ-demo`]]
     ]
+  })
+]
+
+// ── FHI: prompt dissection B — a real research spec ──────────
+// Excerpt (verbatim, with omissions) from si-qoi-uq-paper
+// docs/dev/specs/2026-10-31-silicon-qoi-uq-propagation.md.
+#if version == "fhi" [
+  #phased-slide(title: "Prompt dissection – a real research spec", phases: 2, k => {
+    let c-spec  = rgb("#C62828")
+    let c-tdd   = rgb("#E65100")
+    let c-stage = rgb("#00695C")
+    let c-hoard = rgb("#1565C0")
+    let c-tool  = rgb("#6A1B9A")
+    let m(col, body) = if k >= 2 { underline(stroke: 1.2pt + col, offset: 2pt, body) } else { body }
+    twocol(
+      [
+        *The spec (excerpt):*
+        #v(0.25em)
+        #block(
+          fill: code-bg, radius: 4pt,
+          inset: (x: 0.9em, y: 0.6em), width: 100%,
+          {
+            set par(leading: 0.38em)
+            text(font: "Monaco", size: 10.5pt)[
+              For Claude Code, working in the ace-jax repository. …
+              Test whether the ace-jax parameter-space uncertainty for linear ACE, #m(c-spec)[calibrated only on held-out energies, forces and virials (never on the QoIs themselves)], gives intervals that cover DFT reference values for the 21 silicon quantities of interest … Compare against … #m(c-hoard)[the Best et al. 2024 protocol]\; #m(c-hoard)[POPS]. \
+              #m(c-hoard)[Do NOT try to combine per-atom force ellipsoids into QoIs.] … \
+              *0. Reconnaissance* #m(c-stage)[(do first; report findings before heavy compute)] … If anything differs materially from this spec …, #m(c-stage)[stop and report rather than improvising.] … \
+              Unit tests: #m(c-tdd)[linearity: E(θ) == b_E · θ to machine precision] …\; #m(c-tdd)[agreement with finite differences in θ] for a random direction\; #m(c-tdd)[stress convention matches the fitted virial rows] … \
+              #m(c-tool)[Run in float64] (`jax_enable_x64`). #m(c-tool)[Fix and record all seeds.] … #m(c-hoard)[Do not differentiate through the optimiser's iterations.]
+            ]
+          }
+        )
+        #v(0.2em)
+        #text(size: 10pt, style: "italic", fill: rgb("#555"))[Full spec: 241 lines, written for Claude Code. It led to the UQ study later in this talk.]
+      ],
+      phase(k, 2)[
+        *Why the spec is shaped this way:*
+        #v(0.3em)
+        #text(size: 13pt)[
+          #bullet[#text(fill: c-spec, weight: "bold")[Spec first.] The rules are fixed before any result is seen: calibrate on held-out data, never on the target quantities.]
+          #bullet[#text(fill: c-hoard, weight: "bold")[Hoard.] The method choices are mine: propagate parameters, not per-atom ellipsoids. Named baselines, named pitfalls.]
+          #bullet[#text(fill: c-stage, weight: "bold")[Staged, with a gate.] Reconnaissance before heavy compute; stop and report rather than improvise.]
+          #bullet[#text(fill: c-tdd, weight: "bold")[Tests from physics.] Linearity, finite differences and the stress convention are tests the science defines, not the agent.]
+          #bullet[#text(fill: c-tool, weight: "bold")[Tooling \& context.] Precision and seeds stated, not hoped for.]
+        ]
+      ],
+      gutter: 1.2em
+    )
   })
 ]
 
