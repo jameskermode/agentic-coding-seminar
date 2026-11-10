@@ -502,14 +502,14 @@
     phase(k, 1)[
       #text(size: 13pt)[*GitHub contribution heatmap* (jameskermode · Nov 2024 – Nov 2026)]
       #v(-0.2em)
-      #align(center, image("figures/heatmap-2y-2026-11.png", width: 96%))
+      #align(center, image("figures/heatmap-aligned-2026-11.png", width: 96%))
       #align(right, text(size: 12pt, fill: gray)[2,598 Claude co-authored commits in the last 12 months, across 28 repositories with 10 or more each.])
     ]
     v(-0.3em)
     phase(k, 2)[
       #text(size: 13pt)[*Weekly commits: Claude co-authored vs other*]
       #v(-0.2em)
-      #align(center, image("figures/transition-2026-11.png", width: 96%))
+      #align(center, image("figures/transition-aligned-2026-11.png", width: 96%))
     ]
   })
 

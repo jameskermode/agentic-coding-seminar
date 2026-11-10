@@ -13,6 +13,10 @@ Produces:
 
 Pass --fig-suffix=-2026-10 (with "=", as the value starts with "-") to write figures/heatmap-2026-10.png etc. instead,
 leaving the figures used by earlier decks untouched.
+
+--aligned also writes heatmap-aligned/transition-aligned figures on one date
+window and layout, for stacking on a slide. --from-cache redraws figures from
+the JSON sidecars without calling GitHub (with --aligned, only the aligned pair).
 """
 
 from __future__ import annotations
@@ -464,6 +468,152 @@ def render_weekly_transition(timeseries: dict[str, dict[str, int]], path: Path) 
     fig.savefig(path, bbox_inches="tight", dpi=200, transparent=True)
     plt.close(fig)
 
+def _rolling_mean(x: np.ndarray, w: int = 4) -> np.ndarray:
+    """Centred rolling mean using the actual sample count at each position."""
+    out = np.empty_like(x)
+    half = w // 2
+    n = len(x)
+    for i in range(n):
+        lo = max(0, i - half)
+        hi = min(n, i + (w - half))
+        out[i] = x[lo:hi].mean()
+    return out
+
+
+# Shared layout for the aligned pair: same figure width and the same axes
+# left/right fractions, saved without a tight bbox, so two images placed at
+# the same width line up date for date.
+ALIGNED_FIG_W = 14.0
+ALIGNED_LEFT, ALIGNED_RIGHT = 0.065, 0.99
+
+
+def render_aligned_pair(days: dict[str, int],
+                        timeseries: dict[str, dict[str, int]],
+                        heat_path: Path, trans_path: Path) -> None:
+    """Heatmap and weekly Claude-vs-other plot over the heatmap's date window,
+    with identical horizontal geometry so they stack date-aligned."""
+    dates = sorted(days)
+    if not dates:
+        return
+    start = datetime.fromisoformat(dates[0])
+    start -= timedelta(days=(start.weekday() + 1) % 7)   # Sunday on/before
+    end = datetime.fromisoformat(dates[-1])
+    n_weeks = ((end - start).days // 7) + 1
+    x0, x1 = mdates.date2num(start), mdates.date2num(start + timedelta(weeks=n_weeks))
+    ax_w_in = ALIGNED_FIG_W * (ALIGNED_RIGHT - ALIGNED_LEFT)
+    week_in = ax_w_in / n_weeks                          # inches per week column
+
+    # ── Heatmap ──
+    grid = np.zeros((7, n_weeks), dtype=int)
+    for iso, count in days.items():
+        d = datetime.fromisoformat(iso)
+        col, row = (d - start).days // 7, (d.weekday() + 1) % 7
+        if 0 <= col < n_weeks:
+            grid[row, col] = count
+    max_count = max(1, int(grid.max()))
+    thresholds = [0, 1, max(2, max_count // 10), max(4, max_count // 4), max(8, max_count // 2)]
+    bucketed = np.zeros_like(grid)
+    for i in range(1, 5):
+        bucketed[grid >= thresholds[i]] = i
+    cmap = ListedColormap(GH_GREENS)
+
+    ax_h_in = 7 * week_in                                 # square cells
+    top_in, bottom_in = 0.32, 0.3
+    fig_h = ax_h_in + top_in + bottom_in
+    fig = plt.figure(figsize=(ALIGNED_FIG_W, fig_h), dpi=200)
+    fig.patch.set_alpha(0)
+    ax = fig.add_axes([ALIGNED_LEFT, bottom_in / fig_h,
+                       ALIGNED_RIGHT - ALIGNED_LEFT, ax_h_in / fig_h])
+    gap = 0.12
+    for (row, col), bucket in np.ndenumerate(bucketed):
+        ax.add_patch(Rectangle((x0 + 7 * col, 6 - row + gap / 2), 7 * (1 - gap), 1 - gap,
+                               facecolor=cmap(bucket), edgecolor="none"))
+    prev = None
+    for col in range(n_weeks):
+        d = start + timedelta(days=col * 7)
+        if d.month != prev and d.month in (1, 4, 7, 10):
+            ax.text(x0 + 7 * col, 7.15, d.strftime("%b %Y" if d.month == 1 else "%b"),
+                    ha="left", va="bottom", fontsize=10, color="#444", clip_on=False)
+        prev = d.month
+    for row, label in [(1, "Mon"), (3, "Wed"), (5, "Fri")]:
+        ax.text(x0 - 3, 6 - row + 0.5, label, ha="right", va="center",
+                fontsize=10, color="#444", clip_on=False)
+    mark = TRANSITION_MARK.replace(tzinfo=None)
+    # The mark sits on the week-column boundary before it, in both figures.
+    xm = x0 + 7 * ((mark - start).days // 7) - 7 * gap / 2
+    if start <= mark <= end:
+        ax.plot([xm, xm], [-0.2, 7.9], color="#0B4F8A", lw=1.4, ls="--", clip_on=False)
+    ax.text(x0, -0.25, f"{sum(days.values()):,} contributions, "
+            f"{start:%b %Y} – {end:%b %Y}", ha="left", va="top",
+            fontsize=10, color="#444", style="italic", clip_on=False)
+    ax.set_xlim(x0, x1)
+    ax.set_ylim(0, 7)
+    ax.axis("off")
+    fig.savefig(heat_path, dpi=200, transparent=True)
+    plt.close(fig)
+
+    # ── Weekly transition plot, same x window ──
+    weeks = sorted(timeseries)
+    wdates = [datetime.fromisoformat(w) for w in weeks]
+    claude = np.array([timeseries[w]["claude"] for w in weeks], dtype=float)
+    other = np.array([timeseries[w]["other"] for w in weeks], dtype=float)
+    cs, os_ = _rolling_mean(claude), _rolling_mean(other)
+    keep = np.array([start - timedelta(weeks=2) <= d <= end + timedelta(weeks=1) for d in wdates])
+    wd = [d for d, k in zip(wdates, keep) if k]
+
+    fig_h = 2.9
+    fig = plt.figure(figsize=(ALIGNED_FIG_W, fig_h), dpi=200)
+    fig.patch.set_alpha(0)
+    ax = fig.add_axes([ALIGNED_LEFT, 0.42 / fig_h,
+                       ALIGNED_RIGHT - ALIGNED_LEFT, (fig_h - 0.52) / fig_h])
+    ax.scatter(wd, claude[keep], s=14, color=ACCENT, alpha=0.25, zorder=2)
+    ax.scatter(wd, other[keep], s=14, color="#607D8B", alpha=0.25, zorder=2)
+    ax.plot(wd, cs[keep], color=ACCENT, lw=2.4, label="Claude co-authored (4-wk avg)", zorder=3)
+    ax.plot(wd, os_[keep], color="#607D8B", lw=2.4, label="other (4-wk avg)", zorder=3)
+    ax.axvline(xm, color=ACCENT2, ls="--", lw=1.4)
+
+    before = np.array([d < mark for d in wdates])
+    total = claude + other
+    def share(m):
+        return claude[m].sum() / max(1, total[m].sum()) * 100
+    ax.text(0.01, 0.95,
+            f"before Oct 2025:  {total[before].mean() if before.any() else 0:.1f} commits/wk  "
+            f"(Claude {share(before):.0f}%)\n"
+            f"after:            {total[~before].mean() if (~before).any() else 0:.1f} commits/wk  "
+            f"(Claude {share(~before):.0f}%)",
+            transform=ax.transAxes, ha="left", va="top", fontsize=10, family="monospace",
+            bbox=dict(facecolor="white", edgecolor="#CCC", boxstyle="round,pad=0.4"))
+    ax.legend(loc="upper left", bbox_to_anchor=(0.01, 0.62), frameon=False, fontsize=10)
+    ax.set_xlim(x0, x1)
+    ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=(1, 4, 7, 10)))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
+    ax.tick_params(axis="x", labelsize=10)
+    ax.set_ylabel("commits / week")
+    ax.set_ylim(bottom=0)
+    ax.grid(axis="y", alpha=0.3)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    fig.savefig(trans_path, dpi=200, transparent=True)
+    plt.close(fig)
+
+def render_figures(args, calendar: dict[str, int],
+                   weekly: dict[str, dict[str, int]], standard: bool = True) -> None:
+    print("\nRendering figures…")
+    if standard:
+        heatmap_png = FIG_DIR / f"heatmap{args.fig_suffix}.png"
+        transition_png = FIG_DIR / f"transition{args.fig_suffix}.png"
+        render_heatmap(calendar, heatmap_png, args.heatmap_years)
+        render_weekly_transition(weekly, transition_png)
+        print(f"  wrote {heatmap_png}")
+        print(f"  wrote {transition_png}")
+    if args.aligned:
+        h = FIG_DIR / f"heatmap-aligned{args.fig_suffix}.png"
+        t = FIG_DIR / f"transition-aligned{args.fig_suffix}.png"
+        render_aligned_pair(calendar, weekly, h, t)
+        print(f"  wrote {h}")
+        print(f"  wrote {t}")
+
+
 # ── Main ──────────────────────────────────────────────────────────────────────
 
 def main() -> None:
@@ -476,7 +626,24 @@ def main() -> None:
         "--heatmap-years", type=int, default=1,
         help="years of contributions in the heatmap (default 1, as on GitHub)",
     )
+    parser.add_argument(
+        "--aligned", action="store_true",
+        help="also write heatmap-aligned/transition-aligned figures: same date "
+             "window (the heatmap's) and same horizontal layout, to stack on a slide",
+    )
+    parser.add_argument(
+        "--from-cache", action="store_true",
+        help="redraw figures from the JSON sidecars of a previous run; no GitHub calls",
+    )
     args = parser.parse_args()
+
+    if args.from_cache:
+        calendar = json.loads((HERE / "contribution_calendar.json").read_text())["days"]
+        weekly = json.loads((HERE / "all_commits_timeseries.json").read_text())["weekly"]
+        # With --aligned, redraw only the aligned pair, so the cached run's
+        # standard figures (possibly committed) are not overwritten.
+        render_figures(args, calendar, weekly, standard=not args.aligned)
+        return
 
     preflight_auth()
     CLONE_DIR.mkdir(exist_ok=True)
@@ -600,18 +767,7 @@ def main() -> None:
         "days": calendar,
     }, indent=2))
 
-    # ── Figures ──
-    print("\nRendering figures…")
-    heatmap_png = FIG_DIR / f"heatmap{args.fig_suffix}.png"
-    transition_png = FIG_DIR / f"transition{args.fig_suffix}.png"
-    render_heatmap(calendar, heatmap_png, args.heatmap_years)
-    render_weekly_transition(
-        {k: timeseries[k] for k in sorted(timeseries)},
-        transition_png,
-    )
-    print(f"  wrote {heatmap_png}")
-    print(f"  wrote {transition_png}")
-
+    render_figures(args, calendar, {k: timeseries[k] for k in sorted(timeseries)})
 
 if __name__ == "__main__":
     main()
