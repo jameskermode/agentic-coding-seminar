@@ -1142,6 +1142,8 @@ while not done:
 ] else [
 
   // ── Research-version case-study section ────────────────────
+  // fhi: this region (heatmap → Atomistica) is replaced by fhi copies at the opening.
+  #if version != "fhi" [
   #sectionslide("Research codebases — some worked examples", subtitle: "ACEpotentials.jl · LAMMPS interface · GPU port · Atomistica")
 
   // ── Heatmap (2 phases) — cut from MPIP for time ────────────
@@ -1389,7 +1391,10 @@ while not done:
   })
   ]
 
+  ] // end fhi gate on the research case-study region
+
   // ── Three ways (research framing) ──────────────────────────
+  // TRIM? (fhi)
   #phased-slide(title: "Three ways Agentic Coding accelerates research", phases: 4, k => {
     v(0.2em)
     twocol(
@@ -1449,8 +1454,8 @@ while not done:
     )
   })
 
-  // ── Mograder case study (research: supporting role) — cut from MPIP for time ──
-  #if version != "mpip" [
+  // ── Mograder case study (research: supporting role) — cut from MPIP and FHI ──
+  #if version not in ("mpip", "fhi") [
   #sectionslide("A larger case study – mograder", subtitle: "AI-assisted tools for AI-assisted learning")
 
   // ── Mograder compressed intro ──────────────────────────────
@@ -2105,7 +2110,7 @@ while not done:
     In a research group context:
     #bullet[Don't push simulation code to a shared repo without running it and understanding it]
     #bullet[Review the *PR description* too: agents write convincing summaries]
-    #bullet[Include evidence of testing: a benchmark plot, diff against reference data, timing numbers]
+    #if version == "fhi" [#bullet[Include evidence of testing, and CI that fails rather than skips (ace-jax: `ACEJAX_REQUIRE_FIXTURES`)]] else [#bullet[Include evidence of testing: a benchmark plot, diff against reference data, timing numbers]]
   ]
   v(0.4em)
   phase(k, 3)[
@@ -2147,7 +2152,7 @@ while not done:
       *The scientific version is more dangerous:*
       #v(0.3em)
       #bullet[LAMMPS `pair_style` with wrong parameterisation – runs without error, wrong physics]
-      #bullet[ASE constraints that silently don't constrain what you think]
+      #if version == "fhi" [#bullet[Tests that compare a recompute with itself (ace-jax \#129: a wrong cache reuse passed three tests)]] else [#bullet[ASE constraints that silently don't constrain what you think]]
       #bullet[Units error in force constants: eV/Å vs eV/Å², off by a factor of ~3.8 Å]
     ]
     v(0.4em)
@@ -2165,6 +2170,7 @@ while not done:
 ]
 
 // ── Anti-pattern 3 — Stateful notebooks (shared) ─────────────
+// TRIM? (fhi)
 #phased-slide(title: "Anti-pattern 3 – Stateful notebooks", phases: 3, k => {
   phase(k, 1)[
     #note[
@@ -2236,6 +2242,128 @@ while not done:
   )
 })
 
+// ── FHI: close (copied from the CECAM branch) ────────────────
+#if version == "fhi" [
+#let fhi-links(..pairs) = text(size: 12pt, fill: accent,
+  pairs.pos().map(((label, url)) => link(url, label)).join([ #h(0.3em)·#h(0.3em) ]))
+
+#phased-slide(title: "Benchmark task: once fully specified, difficulty collapses", phases: 2, k => {
+  grid(
+    columns: (1fr, 8cm), gutter: 1em,
+    [
+      #phase(k, 1)[
+        #text(size: 14pt)[
+          *Terminal-Bench-Science* (TBS): my contributed `si-fracture-fbc` task. Si(111) crack tip, Stillinger–Weber, flexible continuum linear elastic boundary + Cauchy–Born corrector. Implement from scratch and locate lattice-trapping folds; 16–24~h expert estimate
+          #v(0.2em)
+          #table(
+            columns: (auto, 1fr, auto), stroke: 0.5pt + gray, inset: 4pt,
+            table.header([*Version*], [*Change*], [*Result*]),
+            [v0.1 (Aug)], [original task], [previous AI model generation: no valid pass],
+            [Repaired], [corrected a bug in reference], [GPT-6 Astra: passed, 21 min, \$6],
+            [Hardened], [mixed-mode $K_"I"$/$K_"II"$ crossover], [Astra: passed, 65 min],
+            [Hardened again], [reconstructed-branch fold], [Opus 5.5 ✓, Astra ✓, ≈1 h, \$7–13],
+            [3D follow-up], [crack-front kinks, free energy at 600 K (≈40~h expert task)], [Opus 5.5 ✓, ≈1.5 h, key physics unprompted],
+          )
+        ]
+      ]
+      #v(0.2em)
+      #phase(k, 2)[
+        #text(size: 13pt)[
+          *AI Labs now headline with science benchmarks like TBS*
+
+         Opus 5 29% → Opus 5.5 59%; GPT-5.6 Sol 22% → GPT-6 Astra 65%
+        ]
+      ]
+    ],
+    [
+      #image("figures/si-crack-sw-upper-fold.png", width: 100%)
+      #text(size: 10pt, fill: gray)[Reference solution at the upper fold (Stillinger–Weber), the last trapped state before the crack advances one lattice period. Gold: under-coordinated atoms.]
+      #v(0.3em)
+      #phase(k, 2)[
+        #warn-block[#text(size: 14pt)[Once a task is fully specified, the difficulty collapses. The human work is choosing the scientific question and validating results.]]
+      ]
+    ],
+  )
+  v(1fr)
+  fhi-links(
+    ("terminal-bench-science.ai", "https://www.terminal-bench-science.ai/"),
+    ("task: si-fracture-fbc", "https://github.com/harbor-framework/terminal-bench-science/tree/main/tasks/physical-sciences/materials-science/si-fracture-fbc"),
+  )
+})
+
+// ── CECAM 5: the turn ────────────────────────────────────────
+#phased-slide(title: "Where did we learn to do this?", phases: 3, k => [
+
+  #v(0.3em)
+  #phase(k, 1)[
+  #twocol(
+    block(fill: light, radius: 4pt, inset: 1em, width: 100%)[
+      *Asking the question*
+      #v(0.2em)
+      #text(size: 18pt)[TBS benchmark: specification is now the hard part, implementation is not.]
+    ],
+    block(fill: light, radius: 4pt, inset: 1em, width: 100%)[
+      *Deciding what counts as correct*
+      #v(0.2em)
+      #text(size: 18pt)[ace-jax: consistency checks are not correctness checks. Green CI ≠ right answer.]
+    ],
+  )
+  ]
+  #phase(k, 2)[
+  #v(0.8em)
+  #warn-block[
+    These skills came from struggle: years of debugging, deriving, and being wrong.
+    #v(0.2em)
+    Without the 'struggle-as-pedagogy' of a traditional PhD, they will not be automatic.
+    #v(0.2em)
+  ]
+  ]
+  #phase(k, 3)[
+  This doesn't mean preventing new researchers from using these tools at all, but rather
+  deciding deliberately which friction is educational and which can be removed without loss.
+  ]
+])
+
+// ── CECAM 6: HetSys AI policy ────────────────────────────────
+// TRIM?
+#slide(title: "HetSys Centre for Doctoral Training AI policy")[
+  #v(-1em)
+  #text(size: 16pt)[
+  EPSRC Centre for Doctoral Training in Modelling of Heterogeneous Systems at Warwick, spanning physical sciences
+  with an emphasis on computational modelling. New AI policy for this academic year.
+  ]
+  #grid(
+    columns: (1.1fr, 1fr), gutter: 1.2em,
+    [
+      #text(size: 15pt)[
+        #bullet[Skill erosion is the central concern]
+        #bullet[Principles (adapted from DTU Physics and Vancouver Guidelines): all content is your responsibility, AI is not an author, and substantive use must be declared]
+        #bullet[Build foundations by hand in PhD years 1–2]
+        #bullet[Examples of checking for different modes of AI use\
+          e.g. tests should use physical laws and numerical tolerances you choose]
+        #bullet[Avoid "verification theatre": code looks verifiable but isn't]
+        #bullet[Declare substantive use: supervisors too, to normalise]
+        #bullet[Everyday test: would same help from a colleague be acceptable?]
+      ]
+    ],
+    [
+      #align(center)[
+        #image("figures/hetsys-schematic.png", height: 5cm)
+        #v(0.3em)
+        #image("figures/hetsys-jigsaw.png", height: 5cm)
+      ]
+    ],
+  )
+  #v(1fr)
+  #fhi-links(
+    ("warwick.ac.uk/hetsys", "https://warwick.ac.uk/fac/sci/hetsys/"),
+    ("AI policy", "https://warwick.ac.uk/fac/sci/hetsys/studentinformationhub/aipolicy/"),
+  )
+]
+
+]
+
+// TRIM? (fhi): Outlook, Back to Struggle-as-Pedagogy, PhD advice, Responsible Use, Resources
 // ── Outlook (version-specific) ───────────────────────────────
 #if version == "brookes" [
   // Trimmed 5→3 bullets for time. Dropped: training-pipeline bullet
@@ -2503,6 +2631,31 @@ while not done:
       ]
     ]
   ]
+] else if version == "fhi" [
+  #slide(title: "Discussion")[
+    #block(fill: light, radius: 6pt, inset: 1.2em, width: 100%)[
+      #text(size: 22pt, weight: "bold")[
+        Who will train the researchers of the future, \
+        if we outsource all coding to agents now?
+      ]
+    ]
+    #v(1fr)
+    #grid(
+      columns: (auto, auto, 1fr, auto), gutter: 1em, align: horizon,
+      image("figures/repo_qr.png", width: 2.2cm),
+      [
+        #text(size: 14pt, weight: "bold")[Full talk, slides + source]
+        #v(0.1em)
+        #text(size: 11pt, fill: accent)[
+          #link("https://github.com/jameskermode/agentic-coding-seminar")[github.com/jameskermode/agentic-coding-seminar]
+        ]
+      ],
+      text(size: 10pt, fill: rgb("#444444"))[
+        *Acknowledgements:* Claude usage supported by credits from Anthropic's AI for Science program. HetSys is funded by EPSRC (EP/S022848/1, EP/Y035429/1). Thanks to Karsten Jacobsen (DTU Physics) for sharing AI guidelines that were starting point for HetSys policy, and to the HetSys staff and students who co-created it. Thanks to the ace-jax contributors, and to TBS team and reviewers. Benchmarks ran on Sulis (EPSRC EP/T022108/1, HPC Midlands+). Claude Code used for slide design; all opinions my own and all evidence verified.
+      ],
+      image("figures/ukri-epsrc-logo.png", width: 4.2cm),
+    )
+  ]
 ] else [
   #slide(title: "Discussion")[
     #v(1em)
@@ -2535,8 +2688,13 @@ while not done:
           #linebreak()#text(size: 10pt, fill: accent)[#link("https://missing.csail.mit.edu/2026/agentic-coding/")[missing.csail.mit.edu/2026/agentic-coding/]]]
         #bullet[*Favaro & Clark* – When AI builds itself (May 2026) #text(size: 9pt, style: "italic", fill: rgb("#666"))[· vendor view, directional]
           #linebreak()#text(size: 10pt, fill: accent)[#link("https://www.anthropic.com/institute/recursive-self-improvement")[anthropic.com/institute/recursive-self-improvement]]]
+        #if version == "fhi" [
+        #bullet[*ace-jax* and the *silicon UQ paper* (code, spec and generator)
+          #linebreak()#text(size: 10pt, fill: accent)[#link("https://github.com/ACEsuit/ace-jax")[github.com/ACEsuit/ace-jax] · #link("https://arxiv.org/abs/2611.08678")[arXiv:2611.08678]]]
+        ] else [
         #bullet[*mograder* – autograder case study, written with agentic coding
           #linebreak()#text(size: 10pt, fill: accent)[#link("https://jameskermode.github.io/mograder/")[jameskermode.github.io/mograder/]]]
+        ]
       ]
     ],
     [
