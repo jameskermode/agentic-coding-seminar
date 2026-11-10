@@ -2159,7 +2159,7 @@ while not done:
         gutter: 1em,
       )
     ]
-    #align(center, image("figures/uq-summary-o4d20.png", width: 78%))
+    #align(center, image("figures/uq-model-compare-disc.png", width: 74%))
     #v(1fr)
     #text(size: 10pt, fill: gray)[J. R. Kermode, Jackknife-conformal uncertainty for linear ACE potentials: calibrated forces and silicon properties compared with Bayesian and POPS baselines, arXiv:2611.08678 (2026). Code and data: Zenodo 10.5281/zenodo.23986930.]
   ]
