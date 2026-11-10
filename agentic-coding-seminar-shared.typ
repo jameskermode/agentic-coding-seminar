@@ -2130,12 +2130,13 @@ while not done:
   // TRIM?
   #slide(title: "ace-jax: performance")[
     #text(size: 15pt)[
-      #bullet[C++ XLA FFI kernel for CPU: 10–18× faster in JAX-MD, 37–48× for batched MD on 32 cores, against the JAX model]
-      #bullet[CUDA kernel for linear ACE (\#126): 2.9–8.0× over same-node XLA in float64, 2.3–5.3× in float32\; 2.0–3.2× over patched ML-PACE]
+      #bullet[C++ XLA FFI kernel for CPU: 10–23× the JAX model in LAMMPS, 10–18× in JAX-MD, 37–48× for batched MD\; 1.6× ML-PACE at o4d20]
+      #bullet[CUDA kernel for linear ACE (\#126): 2.9–8.0× over same-node XLA in float64, 2.3–5.3× in float32\; 2.0–3.2× over patched ML-PACE. The fastest linear ACE code on the A100 at every size]
+      #bullet[Not the cheapest model, though. Retimed on 10 Nov with Symmetrix 0.3.0, MACE c16L0 reaches the QoI target at 0.65 µs/atom-step against 1.23 for linear ACE o4d20 on the A100 (0.59 against 3.29 on CPU)\; grace-runtime made GRACE 6–39× faster. Benchmarks are snapshots]
       #bullet[One accuracy gate failed (o3d8: max force error 1.24×10#super[−9] > 10#super[−9] eV/Å). The agent reported it, traced it to roundoff in the tabulated radial basis, and moved kernel bundles to the existing splined-model tolerance (10#super[−8]). Whether that is justified is my call, not the agent's]
     ]
     #v(0.6em)
-    #text(size: 11pt, fill: gray)[CUDA kernel developed with an external contributor, also heavily Claude-assisted. Benchmarks on Sulis A100 (EPSRC EP/T022108/1).]
+    #text(size: 11pt, fill: gray)[CUDA kernel developed with an external contributor, also heavily Claude-assisted. Benchmarks on Sulis, one A100 GPU or one 128-core CPU node (EPSRC EP/T022108/1). GRACE and NEP in mixed precision, the rest float64. Source: ace-jax docs/dev/accuracy-cost-results.md.]
   ]
 ]
 
