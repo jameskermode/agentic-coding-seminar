@@ -1865,6 +1865,122 @@ while not done:
   })
 ]
 
+// ── FHI: ace-jax case study ──────────────────────────────────
+// Facts re-verified against ACEsuit/ace-jax origin/main (d2307ab, 9 Nov 2026).
+#if version == "fhi" [
+  #sectionslide("ace-jax", subtitle: "Agent-built, human-validated")
+
+  #slide(title: "ace-jax: what it is and how it was built")[
+    #set block(spacing: 0.6em)
+    #grid(
+      columns: (0.95fr, 1.05fr), gutter: 0.8em,
+      text(size: 14pt)[
+        #bullet[JAX implementation of ACE potentials: build, fit (Bayesian / POPS / conformal UQ) and evaluate, on CPU or GPU. `pip install ace-jax`]
+        #bullet[145 of 150 commits carry a Claude co-author trailer: agent co-authored throughout, the exceptions are a licence edit and squash merges]
+        #bullet[About 24.6k lines of source, 29.5k lines of tests: more test code than library]
+        #bullet[Multi-language: Python/JAX; Julia compiled ahead of time into wheels; C++ and CUDA kernels]
+        #bullet[Human work: design, choice of references, tolerances and benchmarks, certifying the results]
+      ],
+      [
+        #align(center, image("figures/acejax-si-pareto-a100.png", width: 92%))
+        #text(size: 9pt, fill: gray)[Linear ACE timed with a CUDA kernel developed with an external contributor, also heavily Claude-assisted.]
+      ],
+    )
+    #v(1fr)
+    #text(size: 9pt, fill: gray)[Data: GAP-18 (Bartók et al., Phys. Rev. X, 2018). Parity reference: ACEpotentials.jl (Witt et al., J. Chem. Phys. 2023). Compared: pacemaker (Bochkarev et al., Phys. Rev. Mater. 2022); MACE (Batatia et al., NeurIPS 2022) run by Symmetrix (W. C. Witt). #link("https://github.com/ACEsuit/ace-jax")[github.com/ACEsuit/ace-jax]]
+  ]
+
+  #phased-slide(title: "ace-jax: the validation ladder", phases: 3, k => {
+    text(size: 14pt)[
+      #twocol(
+        [
+          #phase(k, 1)[
+            *Reference implementations*
+            #bullet[ACEpotentials.jl regenerates bit-exact fixtures ("never hand-edit")]
+            #bullet[ML-PACE C++ and python-ace rebuilt from pinned sources: energies agree to 5×10#super[−14] eV/atom]
+            #bullet[Most tolerances 10#super[−12]–10#super[−14]]
+          ]
+          #v(0.4em)
+          #phase(k, 2)[
+            *Physical tests*
+            #bullet[Forces and gradients against finite differences]
+            #bullet[Rotation and permutation invariance of built bases\; equivariance of the force uncertainty]
+            #bullet[Virial sign convention\; no centre-of-mass drift in batched MD]
+          ]
+        ],
+        [
+          #phase(k, 3)[
+            *Calibrated uncertainties*
+            #bullet[Force coverage at nominal 0.90: 0.898 in distribution, 0.90 crack, 0.885 crack tip, 0.94 dislocations (none in training)]
+            #v(0.4em)
+            *CI: 9 workflows*
+            #bullet[Tests on Python 3.11–3.14\; docs run every tutorial]
+            #bullet[Julia, ML-PACE and prior parity\; Julia library compiled to wheels on 4 platforms]
+            #bullet[GPU tests still run by hand, not in CI]
+          ]
+        ],
+      )
+    ]
+  })
+
+  #slide(title: "ace-jax: the context the agent gets")[
+    #text(size: 15pt)[
+      #twocol(
+        [
+          *`CLAUDE.md` (167 lines)*
+          #bullet[Module map, test commands, CI anatomy]
+          #bullet[Which tests skip silently, and the environment variables that turn skips into failures]
+          #bullet[float64 policy\; style rules for user docs]
+          #bullet[Licence guard: "add no code derived from ML-PACE's GPL C++ to `src/`"]
+        ],
+        [
+          *Skills and design records*
+          #bullet[`skills/ace-jax/SKILL.md` (634 lines): how to use the package, kept in step with the API]
+          #bullet[`docs/dev/`: 14 dated specs, 16 plans, results reports and a post-mortem. Spec → plan → results]
+          #bullet[Throwaway spikes archived at a tag, not left on `main`]
+        ],
+      )
+    ]
+    #v(0.6em)
+    #note[The agent starts every session from zero. Whatever a new PhD student would need to be told, the agent needs written down.]
+  ]
+
+  #phased-slide(title: "ace-jax: every test green, wrong physics (#57)", phases: 3, k => {
+    text(size: 14pt)[
+      #phase(k, 1)[
+        #bad-block[
+          *Bug:* every basis built in Python paired coupling columns with the wrong products (229 of 230 columns permuted), so the basis functions were not rotation invariant.
+          Found from a fit (force RMSE floor 0.19 vs 0.13 eV/Å for ACEpotentials.jl), not by any test.
+        ]
+      ]
+      #phase(k, 2)[
+        *Post-mortem (\#70): five test layers each missed it*
+        #bullet[Julia parity tested the evaluator on a model Julia built, never ace-jax's own builder]
+        #bullet[Coupling parity compared columns only up to a permutation]
+        #bullet[The one end-to-end test used the ordering on which the bug cannot occur]
+        #bullet[No reference-free invariance test on a built basis]
+      ]
+      #phase(k, 3)[
+        #good-block[
+          *Fix:* built-basis parity against Julia (agrees to 2×10#super[−14]) plus rotation and permutation invariance tests\; missing reference data now fails instead of skipping.
+          The tests were right about the questions they asked. Choosing the questions is the human work.
+        ]
+      ]
+    ]
+  })
+
+  // TRIM?
+  #slide(title: "ace-jax: performance")[
+    #text(size: 15pt)[
+      #bullet[C++ XLA FFI kernel for CPU: 10–18× faster in JAX-MD, 37–48× for batched MD on 32 cores, against the JAX model]
+      #bullet[CUDA kernel for linear ACE (\#126): 2.9–8.0× over same-node XLA in float64, 2.3–5.3× in float32\; 2.0–3.2× over patched ML-PACE]
+      #bullet[One accuracy gate failed (o3d8: max force error 1.24×10#super[−9] > 10#super[−9] eV/Å). The agent reported it, traced it to roundoff in the tabulated radial basis, and moved kernel bundles to the existing splined-model tolerance (10#super[−8]). Whether that is justified is my call, not the agent's]
+    ]
+    #v(0.6em)
+    #text(size: 11pt, fill: gray)[CUDA kernel developed with an external contributor, also heavily Claude-assisted. Benchmarks on Sulis A100 (EPSRC EP/T022108/1).]
+  ]
+]
+
 // ── Section break — Anti-patterns ────────────────────────────
 #sectionslide("Anti-patterns", subtitle: "Where it's especially easy to go wrong")
 
