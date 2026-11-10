@@ -109,7 +109,11 @@ produced by the script; the QR code came from the `qrcode` library's `qr` CLI.
 the CECAM ace-jax figure from `figures/acejax-si-pareto-a100.json` (`--two-panel` writes
 `acejax-si-pareto-a100-2panel.png`, force RMSE and QoI side by side with NEP and GRACE added,
 for another talk), whose
-`source` field records how the points were extracted from ace-jax.
+`source` field records how the points were extracted from ace-jax. The FHI deck
+uses newer timings (ace-jax PR 152: GRACE in grace-runtime, MACE in Symmetrix 0.3.0)
+from `figures/acejax-si-pareto-a100-2026-11.json`, drawn tall with
+`--stacked --data figures/acejax-si-pareto-a100-2026-11.json`
+(writes `acejax-si-pareto-a100-2026-11-stacked.png`).
 The shared deck consumes the PNGs via `image("figures/...")`. The script
 authenticates through the `gh` CLI.
 

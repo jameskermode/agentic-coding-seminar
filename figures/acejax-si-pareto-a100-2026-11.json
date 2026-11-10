@@ -1,0 +1,404 @@
+{
+ "source": "ace-jax origin/main 0879867 (PR 152: GRACE retimed in grace-runtime 0.1.4, mixed precision; PACE partly in pace/runtime; MACE in Symmetrix 0.3.0): all series from docs/user/assets/benchmarks/si_accuracy_cost.json, the A100 force-RMSE panel (xaxis x: cost_us; customdata rmse_F, qoi, code). Sulis A100, LAMMPS float64 except NEP (GPUMD, mixed) and GRACE (grace-runtime, mixed). ace_ffi is ace-jax's CUDA kernel (PR 126). GRACE points are seed means. target_qoi and gap18_rmse_F carried over from figures/acejax-si-pareto-a100.json.",
+ "x": "A100 GPU cost, microseconds per atom per MD step (LAMMPS, float64)",
+ "y": "QoI error: geometric mean over 21 silicon QoIs of |error|/tolerance vs DFT",
+ "target_qoi": 0.5,
+ "series": {
+  "ace": {
+   "label": "linear ACE",
+   "points": [
+    {
+     "size": "o3d8",
+     "cost_us": 0.31900634765625,
+     "qoi": 2.943,
+     "rmse_F": 0.24376786649265061,
+     "code": "acejax-ace float64 lammps"
+    },
+    {
+     "size": "o3d10",
+     "cost_us": 0.3143829345703125,
+     "qoi": 1.896,
+     "rmse_F": 0.20215072128461195,
+     "code": "acejax-ace float64 lammps"
+    },
+    {
+     "size": "o3d12",
+     "cost_us": 0.5201141357421875,
+     "qoi": 1.029,
+     "rmse_F": 0.1583519958193472,
+     "code": "acejax-ace float64 lammps"
+    },
+    {
+     "size": "o4d12",
+     "cost_us": 0.5501571655273437,
+     "qoi": 0.756,
+     "rmse_F": 0.14385023712750578,
+     "code": "acejax-ace float64 lammps"
+    },
+    {
+     "size": "o4d14",
+     "cost_us": 0.590789794921875,
+     "qoi": 0.861,
+     "rmse_F": 0.11766282959020818,
+     "code": "acejax-ace float64 lammps dag:greedy"
+    },
+    {
+     "size": "o4d16",
+     "cost_us": 0.9227935791015626,
+     "qoi": 0.641,
+     "rmse_F": 0.10077649150223103,
+     "code": "acejax-ace float64 lammps dag:greedy"
+    },
+    {
+     "size": "o4d20",
+     "cost_us": 3.1203002929687504,
+     "qoi": 0.385,
+     "rmse_F": 0.0816149945670223,
+     "code": "acejax-ace float64 lammps dag:greedy"
+    }
+   ]
+  },
+  "ace_tab": {
+   "label": "linear ACE, run by ML-PACE",
+   "points": [
+    {
+     "size": "o4d12",
+     "cost_us": 0.27729644775390627,
+     "qoi": 0.756,
+     "rmse_F": 0.14385023712750578,
+     "code": "mlpace float64 lammps"
+    },
+    {
+     "size": "o4d14",
+     "cost_us": 0.44931488037109374,
+     "qoi": 0.861,
+     "rmse_F": 0.11766282959020818,
+     "code": "mlpace float64 lammps"
+    },
+    {
+     "size": "o4d16",
+     "cost_us": 0.8283645629882812,
+     "qoi": 0.641,
+     "rmse_F": 0.10077649150223103,
+     "code": "mlpace float64 lammps"
+    },
+    {
+     "size": "o4d20",
+     "cost_us": 4.1307525634765625,
+     "qoi": 0.385,
+     "rmse_F": 0.0816149945670223,
+     "code": "mlpace float64 lammps"
+    }
+   ]
+  },
+  "pace": {
+   "label": "PACE (pacemaker)",
+   "points": [
+    {
+     "size": "f50",
+     "cost_us": 0.1547637939453125,
+     "qoi": 2.109,
+     "rmse_F": 0.12531004389560715,
+     "code": "mlpace float64 lammps"
+    },
+    {
+     "size": "f100",
+     "cost_us": 0.20190582275390626,
+     "qoi": 1.926,
+     "rmse_F": 0.10353223623041964,
+     "code": "mlpace float64 lammps"
+    },
+    {
+     "size": "f200",
+     "cost_us": 0.23799133300781253,
+     "qoi": 1.481,
+     "rmse_F": 0.09255265710776113,
+     "code": "mlpace float64 lammps"
+    },
+    {
+     "size": "f400",
+     "cost_us": 0.28530273437500003,
+     "qoi": 0.839,
+     "rmse_F": 0.08450900910652544,
+     "code": "pace-rt float64 lammps"
+    },
+    {
+     "size": "f800",
+     "cost_us": 0.40022888183593747,
+     "qoi": 0.764,
+     "rmse_F": 0.08066732847400206,
+     "code": "pace-rt float64 lammps"
+    },
+    {
+     "size": "f1040",
+     "cost_us": 0.6105026245117188,
+     "qoi": 0.865,
+     "rmse_F": 0.0764908535247426,
+     "code": "pace-rt float64 lammps"
+    },
+    {
+     "size": "f1352",
+     "cost_us": 0.7182830810546875,
+     "qoi": 0.807,
+     "rmse_F": 0.07491427919998836,
+     "code": "pace-rt float64 lammps"
+    },
+    {
+     "size": "f1758",
+     "cost_us": 0.8704498291015624,
+     "qoi": 0.755,
+     "rmse_F": 0.07363723793057297,
+     "code": "pace-rt float64 lammps"
+    },
+    {
+     "size": "f2285",
+     "cost_us": 1.1151321411132813,
+     "qoi": 0.587,
+     "rmse_F": 0.07224793528370281,
+     "code": "pace-rt float64 lammps"
+    },
+    {
+     "size": "f2971",
+     "cost_us": 1.4632492065429685,
+     "qoi": 0.547,
+     "rmse_F": 0.07071443349270339,
+     "code": "pace-rt float64 lammps"
+    },
+    {
+     "size": "f3200",
+     "cost_us": 1.624053955078125,
+     "qoi": 0.583,
+     "rmse_F": 0.07044856290059445,
+     "code": "pace-rt float64 lammps"
+    }
+   ]
+  },
+  "mace_L0": {
+   "label": "MACE, L=0",
+   "points": [
+    {
+     "size": "c8L0",
+     "cost_us": 0.6177566528320313,
+     "qoi": 0.727,
+     "rmse_F": 0.07708326371833762,
+     "code": "mace-symx3 float64 lammps"
+    },
+    {
+     "size": "c16L0",
+     "cost_us": 0.6469482421875001,
+     "qoi": 0.415,
+     "rmse_F": 0.06988787072277002,
+     "code": "mace-symx3 float64 lammps"
+    },
+    {
+     "size": "c32L0",
+     "cost_us": 0.77249755859375,
+     "qoi": 0.38,
+     "rmse_F": 0.06419138865666829,
+     "code": "mace-symx3 float64 lammps"
+    }
+   ]
+  },
+  "mace_L1": {
+   "label": "MACE, L=1",
+   "points": [
+    {
+     "size": "c16L1",
+     "cost_us": 1.3689071655273437,
+     "qoi": 0.335,
+     "rmse_F": 0.05790733782015719,
+     "code": "mace-symx3 float64 lammps"
+    },
+    {
+     "size": "c32L1",
+     "cost_us": 1.604827880859375,
+     "qoi": 0.315,
+     "rmse_F": 0.05416422471938695,
+     "code": "mace-symx3 float64 lammps"
+    },
+    {
+     "size": "c64L1",
+     "cost_us": 2.5471191406249996,
+     "qoi": 0.31,
+     "rmse_F": 0.05327138402631376,
+     "code": "mace-symx3 float64 lammps"
+    }
+   ]
+  },
+  "ace_ffi": {
+   "label": "linear ACE, ace-jax CUDA kernel (FFI)",
+   "points": [
+    {
+     "size": "o3d8",
+     "cost_us": 0.041774291992187504,
+     "qoi": 2.943,
+     "rmse_F": 0.24376786649265061,
+     "code": "acejax-ace float64 lammps ffi"
+    },
+    {
+     "size": "o3d10",
+     "cost_us": 0.04511489868164062,
+     "qoi": 1.896,
+     "rmse_F": 0.20215072128461195,
+     "code": "acejax-ace float64 lammps ffi"
+    },
+    {
+     "size": "o3d12",
+     "cost_us": 0.0639373779296875,
+     "qoi": 1.029,
+     "rmse_F": 0.1583519958193472,
+     "code": "acejax-ace float64 lammps ffi"
+    },
+    {
+     "size": "o4d12",
+     "cost_us": 0.08031097412109375,
+     "qoi": 0.756,
+     "rmse_F": 0.14385023712750578,
+     "code": "acejax-ace float64 lammps ffi"
+    },
+    {
+     "size": "o4d14",
+     "cost_us": 0.1423638916015625,
+     "qoi": 0.861,
+     "rmse_F": 0.11766282959020818,
+     "code": "acejax-ace float64 lammps ffi"
+    },
+    {
+     "size": "o4d16",
+     "cost_us": 0.28612213134765624,
+     "qoi": 0.641,
+     "rmse_F": 0.10077649150223103,
+     "code": "acejax-ace float64 lammps ffi"
+    },
+    {
+     "size": "o4d20",
+     "cost_us": 1.2328353881835938,
+     "qoi": 0.385,
+     "rmse_F": 0.0816149945670223,
+     "code": "acejax-ace float64 lammps ffi"
+    }
+   ]
+  },
+  "nep": {
+   "label": "NEP (GPUMD)",
+   "points": [
+    {
+     "size": "n10",
+     "cost_us": 0.04075103759765625,
+     "qoi": 1.734,
+     "rmse_F": 0.14678726345650692,
+     "code": "nep-gpumd mixed gpumd"
+    },
+    {
+     "size": "n30",
+     "cost_us": 0.04865997314453125,
+     "qoi": 1.65,
+     "rmse_F": 0.12599383462900873,
+     "code": "nep-gpumd mixed gpumd"
+    },
+    {
+     "size": "n50",
+     "cost_us": 0.06611816406249998,
+     "qoi": 1.285,
+     "rmse_F": 0.11666472251929272,
+     "code": "nep-gpumd mixed gpumd"
+    },
+    {
+     "size": "n80",
+     "cost_us": 0.13418746948242188,
+     "qoi": 0.669,
+     "rmse_F": 0.10632899526813185,
+     "code": "nep-gpumd mixed gpumd"
+    },
+    {
+     "size": "n120",
+     "cost_us": 0.1442352294921875,
+     "qoi": 0.767,
+     "rmse_F": 0.1037500794608629,
+     "code": "nep-gpumd mixed gpumd"
+    },
+    {
+     "size": "n120b",
+     "cost_us": 0.1606048583984375,
+     "qoi": 0.662,
+     "rmse_F": 0.10283762375597284,
+     "code": "nep-gpumd mixed gpumd"
+    },
+    {
+     "size": "n120c",
+     "cost_us": 0.21985626220703125,
+     "qoi": 0.709,
+     "rmse_F": 0.10657427410375513,
+     "code": "nep-gpumd mixed gpumd"
+    }
+   ]
+  },
+  "grace": {
+   "label": "GRACE-1L (gracemaker)",
+   "points": [
+    {
+     "size": "c8l3",
+     "cost_us": 0.18947143554687498,
+     "qoi": 0.837,
+     "rmse_F": 0.09332985999447348,
+     "code": "grace-rt mixed lammps"
+    },
+    {
+     "size": "c16l3",
+     "cost_us": 0.23797760009765626,
+     "qoi": 0.746,
+     "rmse_F": 0.08696558604718714,
+     "code": "grace-rt mixed lammps"
+    },
+    {
+     "size": "c16l4",
+     "cost_us": 0.4124786376953125,
+     "qoi": 0.538,
+     "rmse_F": 0.0807563662324819,
+     "code": "grace-rt mixed lammps"
+    },
+    {
+     "size": "c32l4",
+     "cost_us": 0.7682434082031251,
+     "qoi": 0.501,
+     "rmse_F": 0.07792473009869659,
+     "code": "grace-rt mixed lammps"
+    },
+    {
+     "size": "c64l4",
+     "cost_us": 1.680816650390625,
+     "qoi": 0.464,
+     "rmse_F": 0.07638719365956996,
+     "code": "grace-rt mixed lammps"
+    }
+   ]
+  },
+  "grace_2l": {
+   "label": "GRACE-2L (gracemaker)",
+   "points": [
+    {
+     "size": "2l_c16",
+     "cost_us": 1.4648605346679688,
+     "qoi": 0.423,
+     "rmse_F": 0.06371466977689628,
+     "code": "grace-rt mixed lammps"
+    },
+    {
+     "size": "2l_small",
+     "cost_us": 2.098724365234375,
+     "qoi": 0.306,
+     "rmse_F": 0.056374786939175525,
+     "code": "grace-rt mixed lammps"
+    },
+    {
+     "size": "2l_medium",
+     "cost_us": 3.369171142578125,
+     "qoi": 0.324,
+     "rmse_F": 0.054533277482211644,
+     "code": "grace-rt mixed lammps"
+    }
+   ]
+  }
+ },
+ "gap18_rmse_F": 0.08248194031243626
+}

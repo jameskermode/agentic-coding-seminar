@@ -8,8 +8,13 @@ bench/si_qoi/plot_cost.py; see its "source" field) and writes
 figures/acejax-si-pareto-a100.png (panel B: QoI error, the CECAM figure) or,
 with --two-panel, figures/acejax-si-pareto-a100-2panel.png (force RMSE and QoI
 error side by side, each panel about square, adding NEP and GRACE-1L/-2L).
+--stacked draws the same two panels one above the other (a tall figure for a
+full-height slide column). --data reads another points file; the outputs are
+then named after its stem (<stem>.png, <stem>-2panel.png, <stem>-stacked.png).
+figures/acejax-si-pareto-a100-2026-11.json holds the timings after ace-jax
+PR 152 (GRACE in grace-runtime, MACE in Symmetrix 0.3.0) for the FHI deck.
 
-    uv run --with matplotlib plot_acejax_pareto.py [--two-panel]
+    uv run --with matplotlib plot_acejax_pareto.py [--two-panel | --stacked] [--data FILE]
 """
 
 from __future__ import annotations
@@ -45,6 +50,7 @@ STYLE_EXTRA = {
 }
 X_TICKS = [0.05, 0.1, 0.2, 0.5, 1, 2, 5]
 X_TICKS_WIDE = [0.1, 0.3, 1, 3, 10, 30]     # half-decades: GRACE-2L reaches ~54 µs
+X_TICKS_STACKED = [0.03, 0.1, 0.3, 1, 3]    # after PR 152 everything sits in 0.04-3.4 µs
 
 
 def draw(ax, d, key, ref, ref_label, y_ticks, ylabel, styles=STYLE, x_ticks=X_TICKS):
@@ -92,8 +98,31 @@ def legend(ax):
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--two-panel", action="store_true", help="force RMSE and QoI panels side by side")
+    ap.add_argument("--stacked", action="store_true", help="force RMSE and QoI panels one above the other")
+    ap.add_argument("--data", type=Path, default=DATA, help="points file (default: %(default)s)")
     args = ap.parse_args()
-    d = json.loads(DATA.read_text())
+    d = json.loads(args.data.read_text())
+    stem = args.data.with_suffix("")
+
+    if args.stacked:
+        fig, (ax_f, ax_q) = plt.subplots(2, 1, figsize=(4.6, 6.4), dpi=250, sharex=True)
+        styles = STYLE | STYLE_EXTRA
+        kw = {"styles": styles, "x_ticks": X_TICKS_STACKED}
+        draw_force(ax_f, d, **kw)
+        draw_qoi(ax_q, d, **kw)
+        ax_f.set_xlabel("")
+        ax_f.tick_params(labelbottom=True)
+        for ax, title in ((ax_f, "Force error"), (ax_q, "Property (QoI) error")):
+            ax.set_title(title, loc="left", fontsize=11.5, color=INK, fontweight="bold")
+        handles, labels = ax_f.get_legend_handles_labels()
+        fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False, fontsize=8.6,
+                   labelcolor=INK, handlelength=2.0, columnspacing=0.8)
+        fig.patch.set_alpha(0)
+        fig.tight_layout(rect=(0, 0.135, 1, 1), h_pad=0.6)
+        out = Path(f"{stem}-stacked.png")
+        fig.savefig(out, dpi=200, transparent=True)
+        print("wrote", out)
+        return
 
     if args.two_panel:
         fig, (ax_f, ax_q) = plt.subplots(1, 2, figsize=(9.0, 4.4), dpi=200)
@@ -103,12 +132,12 @@ def main() -> None:
         legend(ax_f)
         for ax, title in ((ax_f, "Force error"), (ax_q, "Property (QoI) error")):
             ax.set_title(title, loc="left", fontsize=11.5, color=INK, fontweight="bold")
-        out = OUT_2PANEL
+        out = OUT_2PANEL if args.data == DATA else Path(f"{stem}-2panel.png")
     else:
         fig, ax = plt.subplots(figsize=(5.4, 2.5), dpi=200)
         draw_qoi(ax, d)
         legend(ax)
-        out = OUT
+        out = OUT if args.data == DATA else Path(f"{stem}.png")
     fig.patch.set_alpha(0)
 
     fig.tight_layout()
