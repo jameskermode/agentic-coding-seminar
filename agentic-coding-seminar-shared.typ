@@ -475,6 +475,14 @@
     "15 June 2026 · Max Planck Institute for Polymer Research",
     disclaimer: warwick-disclaimer,
   )
+] else if version == "fhi" [
+  #titleslide(
+    "Effective Agentic Coding\nfor Scientific Computing",
+    "Lessons from Machine-Learned Interatomic Potentials",
+    "James Kermode · School of Engineering, University of Warwick",
+    "26 November 2026 · Fritz Haber Institute, Theory Department seminar, Berlin",
+    disclaimer: warwick-disclaimer,
+  )
 ] else [
   #titleslide(
     "Effective Agentic Coding\nfor Scientific Computing",

@@ -21,6 +21,8 @@ typst compile agentic-coding-seminar-mpip.typ              # MPIP live deck
 typst compile agentic-coding-seminar-mpip-handout.typ      # MPIP handout
 typst compile agentic-coding-seminar-cecam.typ             # CECAM live deck
 typst compile agentic-coding-seminar-cecam-handout.typ     # CECAM handout
+typst compile agentic-coding-seminar-fhi.typ               # FHI Berlin live deck
+typst compile agentic-coding-seminar-fhi-handout.typ       # FHI Berlin handout
 ```
 
 The handout PDFs are committed to the repo; the live-deck PDFs are
@@ -40,14 +42,14 @@ uv run github_claude_stats.py   # needs `gh auth login -s repo,read:org`
 
 ## Architecture
 
-All eight `.typ` shims are one-liners that `#import` `deck` from
+All ten `.typ` shims are one-liners that `#import` `deck` from
 `agentic-coding-seminar-shared.typ` and call `#deck(version, handout: ...)`.
 **`agentic-coding-seminar-shared.typ` is the single source of truth** — make
 content and layout edits there, not in the shims.
 
 `#deck(version, handout)` (defined at the top of the shared file) takes:
 
-- `version` — `"research"`, `"brookes"`, `"mpip"`, or `"cecam"`. The decks share most
+- `version` — `"research"`, `"brookes"`, `"mpip"`, `"fhi"`, or `"cecam"`. The decks share most
   content; audiences diverge at roughly a dozen `#if version == "brookes"`
   blocks (title, the Brookes-only thesis slide, the case-study ordering,
   anti-pattern examples, outlook, guides, responsible-use, closing question).
@@ -63,9 +65,15 @@ content and layout edits there, not in the shims.
   outside any top-level conditional can still differ between versions. When
   editing a slide, check which conditional (if any) it sits in, and recompile
   every version it affects.
+- `fhi` (FHI Berlin, 26 Nov 2026) also falls through to the research deck.
+  It adds fhi-only blocks (`#if version == "fhi"`: refreshed commit stats
+  up front, a second prompt dissection, ace-jax and UQ-workflow case studies,
+  CECAM-style close) and drops research slides with `version != "fhi"` or
+  `version not in ("mpip", "fhi")` gates. Slides marked `// TRIM?` are
+  candidates to cut after a dry run. Design and plan: `docs/superpowers/`.
 - `cecam` is different: a separate 10-minute talk that shares no slides. It
   branches right after the helpers (`#if version == "cecam" [...] else [...]`)
-  and the other three decks' slides all sit, unindented, in that `else`.
+  and the other four decks' slides all sit, unindented, in that `else`.
   Edits inside the cecam branch cannot affect the other decks; edits outside it
   cannot affect cecam. Design and plan: `docs/superpowers/`.
 - `handout` — when `true`, every `phased-slide` collapses to its final phase,

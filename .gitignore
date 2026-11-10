@@ -5,8 +5,9 @@ __pycache__/
 .venv/
 
 # Build artefacts. We commit the handout PDFs; the live-deck PDFs are
-# regenerated locally with `typst compile agentic-coding-seminar-{research,brookes,mpip,cecam}.typ`.
+# regenerated locally with `typst compile agentic-coding-seminar-{research,brookes,mpip,cecam,fhi}.typ`.
 agentic-coding-seminar-research.pdf
 agentic-coding-seminar-brookes.pdf
 agentic-coding-seminar-mpip.pdf
 agentic-coding-seminar-cecam.pdf
+agentic-coding-seminar-fhi.pdf
