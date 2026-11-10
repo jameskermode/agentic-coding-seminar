@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -250,27 +251,50 @@ def fetch_contribution_calendar(years: int = 1) -> dict[str, int]:
 
 # ── Categorisation ────────────────────────────────────────────────────────────
 
+# Order matters: a conventional-commit prefix (feat:, fix:, perf:, ENH:, …)
+# wins; otherwise the first category whose whole-word keywords match the
+# commit subject. Whole-word matching stops "ci" matching "precision" and
+# "ase" matching "release". Teaching and the two research categories were
+# added in Nov 2026, when "Other" had grown to 29% of commits.
+PREFIX = {
+    "feat": "New features", "feature": "New features", "enh": "New features", "add": "New features",
+    "fix": "Bug fixes", "bug": "Bug fixes", "hotfix": "Bug fixes", "revert": "Bug fixes",
+    "perf": "Performance",
+    "docs": "Documentation", "doc": "Documentation",
+    "test": "Tests", "tests": "Tests", "tst": "Tests",
+    "ci": "CI/CD & build", "build": "CI/CD & build", "bld": "CI/CD & build", "release": "CI/CD & build",
+    "chore": "CI/CD & build", "maint": "CI/CD & build", "deps": "CI/CD & build",
+    "refactor": "Refactor", "style": "Refactor",
+    "spec": "Planning & specs", "plan": "Planning & specs", "design": "Planning & specs",
+    "results": "Research runs & analysis", "data": "Research runs & analysis",
+    "analysis": "Research runs & analysis", "bench": "Performance",
+    "api": "API compat", "security": "Security",
+}
+KEYWORDS = {
+    "CI/CD & build": r"ci|workflows?|build|wheels?|cibuildwheel|meson|cmake|deploy|pypi|release|bump|lockfile|uv\.lock|runners?|github actions|pin(s|ned)?|lock|unpin",
+    "Bug fixes": r"fix(es|ed)?|bugs?|revert|workaround|patch|correct(s|ed)?|crash|regression",
+    "Tests": r"tests?|testing|pytest|tolerances?|fixtures?|parity",
+    "Documentation": r"docs?|document\w*|readme|tutorials?|comments?|mkdocs|citations?|how-?to|changelog",
+    "Planning & specs": r"plans?|spec|specification|design|roadmap|milestones?|proposal|brainstorm|recon|spike|phase \d|triage|study",
+    "Research runs & analysis": r"results?|record(s|ed)?|runs?|production|campaign|fits?|committees?|continuation|calibrat\w*|metrics?|qois?|relax\w*|dft|castep|vasp|neb|phonons?|s-curves?|sweeps?|datasets?|figures?|elf|magmom|k_window|vacancy|crack\w*|fracture|interstitials?|smoke|prod|ftol|branch(es)?|doublet|eos|equation of state|elastic|surface|defects?",
+    "New features": r"add(s|ed)?|implement\w*|new|support\w*|enable\w*|initial|introduce\w*|extend\w*|opt-in|show\w*|give\w*|set|store\w*|port|pass\w*|allow\w*|let|make\w*|create\w*|dedupe|pre-fill|mark\w*|per-\w+|mvp|import|export\w*",
+    "Refactor": r"refactor\w*|migrate\w*|cleanup|clean up|simplif\w*|remove\w*|rename\w*|replace\w*|drop\w*|trim\w*",
+    "API compat": r"api|numpy|ase|compatib\w*|deprecat\w*|jax \d|python 3\.\d+",
+    "Performance": r"optimi[sz]\w*|performance|benchmarks?|speed\w*|memory|faster|jit\w*|caching|cache",
+    "Security": r"security|rlimit|bwrap|sandbox\w*|harden\w*",
+    "Teaching": r"students?|grader|grading|formgrader|feedback|course|workshop|lecture|exam|moodle|hub|assignments?|instructor|tester|graded|room|e\d|l\d|gradebook|registration",
+    "Demo / viz": r"demo|dashboard|visuali[sz]\w*|plots?|wasm|marimo|notebooks?",
+}
+KW = {k: re.compile(r"\b(" + v + r")\b") for k, v in KEYWORDS.items()}
+PRE = re.compile(r"^\s*([a-z]+)(\([^)]*\))?!?:")
+
 def categorise(message: str) -> str:
-    msg = message.lower()
-    categories = {
-        "CI/CD & build":  ["ci", "workflow", "build", "wheel", "cibuildwheel",
-                           "meson", "deploy", "pypi", "release", "bump version", "ci:"],
-        "Bug fixes":      ["fix", "bug", "revert", "workaround", "patch", "bfg:"],
-        "Tests":          ["test", "tst:", "tolerance", "integration test"],
-        "Documentation":  ["doc", "readme", "tutorial", "comment", "mkdocs", "citation"],
-        "New features":   ["add", "implement", "new", "support", "enable",
-                           "initial", "phase ", "introduce"],
-        "Refactor":       ["refactor", "migrate", "cleanup", "clean up",
-                           "simplif", "remove"],
-        "API compat":     ["api:", "numpy", "ase", "compatibility", "deprecation"],
-        "Performance":    ["optimiz", "performance", "benchmark", "speed",
-                           "memory", "fast"],
-        "Security":       ["security", "rlimit", "bwrap", "sandbox", "harden"],
-        "Demo / viz":     ["demo", "dashboard", "visuali", "plot", "wasm",
-                           "marimo", "notebook"],
-    }
-    for cat, keywords in categories.items():
-        if any(k in msg for k in keywords):
+    msg = message.lower().splitlines()[0] if message else ""
+    m = PRE.match(msg)
+    if m and m.group(1) in PREFIX:
+        return PREFIX[m.group(1)]
+    for cat, rx in KW.items():
+        if rx.search(msg):
             return cat
     return "Other"
 

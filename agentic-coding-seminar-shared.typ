@@ -519,9 +519,10 @@
         *Main activity types:*
         #v(0.2em)
         #text(size: 15pt)[
-          #bullet[*Maintaining codebases*: CI/CD, bug fixes, API compat = 39% of commits – work that accumulates as debt otherwise]
-          #bullet[*New features*: 338 commits – e.g. ace-jax, the ETACE backend in ACEpotentials.jl, teaching repositories]
-          #bullet[*Bridging expertise gaps*: two-thirds of QUIP's 47 commits are CI/build in a Fortran/Python/Meson stack\; f90wrap similar]
+          #bullet[*Maintaining codebases*: CI/CD, bug fixes, API compat = 33% of commits – work that accumulates as debt otherwise]
+          #bullet[*New features*: 505 commits – e.g. ace-jax, the ETACE backend in ACEpotentials.jl, teaching repositories]
+          #bullet[*Doing the research*: runs, analysis, plans and specs = 16% of commits – the agent in the science loop, not just the software]
+          #bullet[*Bridging expertise gaps*: 60% of QUIP's 47 commits are CI/build in a Fortran/Python/Meson stack\; f90wrap similar]
         ]
       ],
       phase(k, 2)[
@@ -550,21 +551,21 @@
         *By repository: Claude co-authored commits*
         #v(0.3em)
         #let entries = (
-          ("mograder",                "CI · bugs · features",    416),
-          ("HetSys/PX914",            "bugs · features · CI",    345),
-          ("MLIP-school-2026",        "CI · bugs · features",    269),
-          ("si-fracture-continuation", "CI · bugs · features",   201),
-          ("si-qoi-uq-paper",         "docs · CI · bugs",        191),
-          ("ace-jax",                 "CI · bugs · perf",        145),
-          ("ace-jax-tt",              "CI · bugs · perf",        142),
-          ("vloxels",                 "features · tests · docs", 117),
-          ("kermodegroup/demos",      "CI · features · demos",    97),
-          ("libAtoms/extxyz",         "CI · bugs · features",     95),
-          ("HetSys/isg2026-amentum",  "features · CI · bugs",     87),
-          ("ACEpotentials.jl",        "bugs · features · CI",     62),
+          ("mograder",                "CI · features · bugs",       416),
+          ("HetSys/PX914",            "bugs · features · plans",    345),
+          ("MLIP-school-2026",        "research · features · bugs", 269),
+          ("si-fracture-continuation", "research · plans · bugs",   201),
+          ("si-qoi-uq-paper",         "docs · features · bugs",     191),
+          ("ace-jax",                 "CI · research · features",   145),
+          ("ace-jax-tt",              "CI · research · features",   142),
+          ("vloxels",                 "plans · features · docs",    117),
+          ("kermodegroup/demos",      "bugs · features · CI",        97),
+          ("libAtoms/extxyz",         "CI · bugs · features",        95),
+          ("HetSys/isg2026-amentum",  "research · features · bugs",  87),
+          ("ACEpotentials.jl",        "bugs · features · plans",     62),
         )
         #grid(
-          columns: (12.5em, 1fr, 2em), row-gutter: 6pt, column-gutter: 0.4em, align: horizon,
+          columns: (12.5em, 1fr, 2em), row-gutter: 4pt, column-gutter: 0.4em, align: horizon,
           ..entries.map(((r, k2, c)) => (
             stack(dir: ttb, spacing: 2pt,
               text(size: 10pt, r),
@@ -574,30 +575,32 @@
             text(size: 9pt, str(c)),
           )).flatten()
         )
-        #text(size: 8pt, style: "italic")[Top 12 of 54 repos · Claude co-author trailers · Oct 2025 – Nov 2026]
+        #text(size: 8pt, style: "italic")[Top 12 of 54 repos · Claude co-author trailers · Oct 2025 – Nov 2026 · not shown: API compat 24, security 7]
       ],
       [
         #phase(k, 2)[
           *By contribution type* (keyword classifier)
           #v(0.15em)
           #let cat(label, n, total, col) = grid(
-            columns: (8em, 2.2em, 1fr), gutter: 0.3em,
-            text(size: 12pt, label), text(size: 12pt, str(n)),
-            block(height: 0.75em, width: (100% * n / total), fill: col)
+            columns: (8em, 2.2em, 1fr), gutter: 0.22em,
+            text(size: 11pt, label), text(size: 11pt, str(n)),
+            block(height: 0.7em, width: (100% * n / total), fill: col)
           )
-          #cat("Other",          801, 801, rgb("#B0BEC5"))
-          #cat("CI/CD & build",  598, 801, rgb("#E57373"))
-          #cat("Bug fixes",      419, 801, rgb("#FFB74D"))
-          #cat("New features",   338, 801, accent)
-          #cat("Documentation",  197, 801, rgb("#81C784"))
-          #cat("Demo / viz",     133, 801, rgb("#9575CD"))
-          #cat("Tests",          111, 801, rgb("#4DB6AC"))
-          #cat("Refactor",        48, 801, rgb("#90A4AE"))
-          #cat("Performance",     47, 801, rgb("#F06292"))
-          #cat("API compat",      47, 801, rgb("#A1887F"))
+          #cat("New features",   505, 505, accent)
+          #cat("Bug fixes",      454, 505, rgb("#FFB74D"))
+          #cat("CI/CD & build",  421, 505, rgb("#E57373"))
+          #cat("Research runs",  296, 505, rgb("#7986CB"))
+          #cat("Other",          277, 505, rgb("#B0BEC5"))
+          #cat("Documentation",  237, 505, rgb("#81C784"))
+          #cat("Plans & specs",  147, 505, rgb("#4FC3F7"))
+          #cat("Tests",          108, 505, rgb("#4DB6AC"))
+          #cat("Refactor",        87, 505, rgb("#90A4AE"))
+          #cat("Teaching",        83, 505, rgb("#DCE775"))
+          #cat("Performance",     60, 505, rgb("#F06292"))
+          #cat("Demo / viz",      46, 505, rgb("#9575CD"))
           #v(0.2em)
           #warn-block[
-            #text(size: 11pt)[*22% is CI/CD + build infrastructure* – the unglamorous maintenance work that would otherwise never get done.]
+            #text(size: 11pt)[*A third is maintenance* (CI/CD, build, bug fixes) – the unglamorous work that would otherwise never get done.]
           ]
         ]
       ]
