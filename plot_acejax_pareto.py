@@ -48,9 +48,25 @@ STYLE_EXTRA = {
     "grace":    ("GRACE-1L (gracemaker)",     "#a0522d", "h", "-",  True),
     "grace_2l": ("GRACE-2L (gracemaker)",     "#a0522d", "8", "-.", True),
 }
+STYLE_ALL = STYLE | STYLE_EXTRA
 X_TICKS = [0.05, 0.1, 0.2, 0.5, 1, 2, 5]
 X_TICKS_WIDE = [0.1, 0.3, 1, 3, 10, 30]     # half-decades: GRACE-2L reaches ~54 µs
 X_TICKS_STACKED = [0.03, 0.1, 0.3, 1, 3]    # after PR 152 everything sits in 0.04-3.4 µs
+X_TICKS_CPU = [0.1, 1, 10, 100]             # CPU node: up to the GAP refit at ~500 µs
+
+# --stacked and --uq-front share one canvas and these axes positions (figure fractions), so on
+# consecutive slides at the same size the second figure's panels sit exactly over the first's.
+STACKED_FIGSIZE = (4.6, 6.4)
+STACKED_AX_POS = [(0.1691, 0.6266, 0.7983, 0.3179), (0.1691, 0.2268, 0.7983, 0.3179)]
+
+# --uq-front: which families have calibrated UQ (convex fits with closed-form leverage: linear ACE,
+# and the GAP refit, a sparse GP); every other family is drawn grey.
+UQ_STYLE = {
+    "ace_ffi": ("linear ACE (ace-jax)", "#2a78d6", "o", "-", True),
+    "gap":     ("GAP refit (sparse GP)", "#16a085", "s", "-", True),
+}
+NO_UQ_FAMILIES = ["pace", "mace_L0", "mace_L1", "nep", "grace", "grace_2l"]
+GREY = "#c3c8cf"
 
 
 def draw(ax, d, key, ref, ref_label, y_ticks, ylabel, styles=STYLE, x_ticks=X_TICKS):
@@ -95,17 +111,106 @@ def legend(ax):
     ax.legend(loc="upper right", frameon=False, fontsize=9, labelcolor=INK, handlelength=2.2, borderaxespad=0.2)
 
 
+def pareto(points):
+    """Points not dominated in (cost, qoi), cheapest first."""
+    front, best = [], float("inf")
+    for c, q in sorted(points):
+        if q < best:
+            front.append((c, q))
+            best = q
+    return front
+
+
+def draw_front(ax, front, **kw):
+    xmax = ax.get_xlim()[1]
+    xs = [c for c, _ in front] + [xmax]
+    ys = [q for _, q in front] + [front[-1][1]]
+    ax.step(xs, ys, where="post", **kw)
+
+
+def cheapest_at(front, target):
+    return min(c for c, q in front if q <= target)
+
+
+def uq_panel(ax, series, target, x_ticks, gap_arrow, price_side):
+    """One QoI panel: non-UQ families grey, UQ-capable in colour, both Pareto fronts, the price of UQ."""
+    grey = {f: ("", GREY, STYLE_ALL[f][2], "-", STYLE_ALL[f][4]) for f in NO_UQ_FAMILIES}
+    uq = {f: UQ_STYLE[f] for f in UQ_STYLE if f in series}
+    d = {"series": series, "target_qoi": target}
+    draw(ax, d, "qoi", target, "target", [0.3, 0.5, 1, 2, 3], "QoI error vs DFT", styles=grey | uq,
+         x_ticks=x_ticks)
+    for line in ax.lines:   # grey lines thinner, behind
+        if line.get_color() == GREY:
+            line.set_linewidth(1.3)
+            line.set_zorder(1.5)
+            line.set_markersize(4.5)
+    lim = ax.get_xlim()
+    pts = lambda fams: [(p["cost_us"], p["qoi"]) for f in fams for p in series[f]["points"]]
+    all_front = pareto(pts(NO_UQ_FAMILIES + list(uq)))
+    uq_front_ = pareto(pts(list(uq)))
+    draw_front(ax, uq_front_, color=UQ_STYLE["ace_ffi"][1], lw=6, alpha=0.18, zorder=2,
+               solid_capstyle="butt")
+    draw_front(ax, all_front, color=INK, lw=1.1, ls=(0, (4, 2)), zorder=4)
+    ax.set_xlim(lim)
+    # price of calibrated UQ at the target: cheapest model there, against cheapest UQ-capable model
+    x0, x1 = cheapest_at(all_front, target), cheapest_at(uq_front_, target)
+    ax.annotate("", xy=(x1, target), xytext=(x0, target), zorder=6,
+                arrowprops=dict(arrowstyle="<->", color=INK, lw=1.3, shrinkA=0, shrinkB=0))
+    tx, ha = (x1 * 1.15, "left") if price_side == "right" else (x0 / 1.15, "right")
+    ax.text(tx, target, f"UQ costs {x1 / x0:.1f}×", ha=ha, va="center", fontsize=9, color=INK, zorder=6,
+            bbox=dict(boxstyle="square,pad=0.15", fc="white", ec="none", alpha=0.9))
+    if gap_arrow:   # GAP at matched QoI error, against linear ACE o4d20
+        ace = min((p for p in series["ace_ffi"]["points"] if p["qoi"] <= target), key=lambda p: p["cost_us"])
+        gap = min(series["gap"]["points"], key=lambda p: abs(p["qoi"] - ace["qoi"]))
+        ratio = gap["cost_us"] / ace["cost_us"]
+        y = (target * max(ace["qoi"], gap["qoi"])) ** 0.5   # in the gap between the fronts and the target
+        ax.annotate("", xy=(ace["cost_us"] * 1.3, y), xytext=(gap["cost_us"] / 1.3, y),
+                    zorder=6, arrowprops=dict(arrowstyle="->", color=UQ_STYLE["gap"][1], lw=1.3))
+        ax.text((gap["cost_us"] * ace["cost_us"]) ** 0.5, y * 0.985, f"{ratio:.0f}× cheaper than GAP",
+                ha="center", va="top", fontsize=9, color=UQ_STYLE["gap"][1], zorder=6)
+
+
+def uq_front(d: dict, out: Path) -> None:
+    fig, (ax_c, ax_g) = plt.subplots(2, 1, figsize=STACKED_FIGSIZE, dpi=250)
+    target = d["target_qoi"]
+    uq_panel(ax_c, d["series_cpu"], target, X_TICKS_CPU, gap_arrow=True, price_side="right")
+    uq_panel(ax_g, d["series"], target, X_TICKS_STACKED, gap_arrow=False, price_side="left")
+    ax_c.set_xlabel("")
+    ax_c.set_title("QoI error against CPU-node cost", loc="left", fontsize=11.5, color=INK, fontweight="bold")
+    ax_g.set_title("QoI error against A100 cost", loc="left", fontsize=11.5, color=INK, fontweight="bold")
+    from matplotlib.lines import Line2D
+    handles = [Line2D([], [], color=c, marker=m, lw=2, ms=6, label=lab) for lab, c, m, _, _ in UQ_STYLE.values()]
+    handles += [Line2D([], [], color=GREY, marker="D", lw=1.3, ms=4.5, label="MACE, GRACE, NEP, PACE"),
+                Line2D([], [], color=UQ_STYLE["ace_ffi"][1], lw=6, alpha=0.18, label="best with calibrated UQ"),
+                Line2D([], [], color=INK, lw=1.1, ls=(0, (4, 2)), label="best of all models")]
+    fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False, fontsize=8.0, labelcolor=INK,
+               handlelength=2.0, columnspacing=0.8)
+    fig.patch.set_alpha(0)
+    for ax, pos in zip((ax_c, ax_g), STACKED_AX_POS):
+        ax.set_position(pos)
+    fig.savefig(out, dpi=200, transparent=True)
+    return fig
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--two-panel", action="store_true", help="force RMSE and QoI panels side by side")
     ap.add_argument("--stacked", action="store_true", help="force RMSE and QoI panels one above the other")
+    ap.add_argument("--uq-front", action="store_true",
+                    help="QoI error on CPU (with GAP) over A100, UQ-capable models in colour, both Pareto fronts")
     ap.add_argument("--data", type=Path, default=DATA, help="points file (default: %(default)s)")
     args = ap.parse_args()
     d = json.loads(args.data.read_text())
     stem = args.data.with_suffix("")
 
+    if args.uq_front:
+        out = Path(f"{stem}-uq-front.png")
+        uq_front(d, out)
+        print("wrote", out)
+        return
+
     if args.stacked:
-        fig, (ax_f, ax_q) = plt.subplots(2, 1, figsize=(4.6, 6.4), dpi=250, sharex=True)
+        fig, (ax_f, ax_q) = plt.subplots(2, 1, figsize=STACKED_FIGSIZE, dpi=250, sharex=True)
         styles = STYLE | STYLE_EXTRA
         kw = {"styles": styles, "x_ticks": X_TICKS_STACKED}
         draw_force(ax_f, d, **kw)
@@ -118,7 +223,8 @@ def main() -> None:
         fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False, fontsize=8.6,
                    labelcolor=INK, handlelength=2.0, columnspacing=0.8)
         fig.patch.set_alpha(0)
-        fig.tight_layout(rect=(0, 0.135, 1, 1), h_pad=0.6)
+        for ax, pos in zip((ax_f, ax_q), STACKED_AX_POS):
+            ax.set_position(pos)
         out = Path(f"{stem}-stacked.png")
         fig.savefig(out, dpi=200, transparent=True)
         print("wrote", out)

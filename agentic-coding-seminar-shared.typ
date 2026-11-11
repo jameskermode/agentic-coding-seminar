@@ -2082,6 +2082,27 @@ while not done:
     )
   ]
 
+  // Same grid, offset and image height as the slide before, so the figure overlays the previous one
+  // (plot_acejax_pareto.py --uq-front shares --stacked's canvas and axes positions; the A100 panel
+  // has identical limits).
+  #slide(title: "Pareto-optimal among MLIPs with calibrated UQ")[
+    #v(-0.5em)
+    #grid(
+      columns: (1fr, auto), gutter: 1em,
+      [
+        #text(size: 14pt)[
+          #bullet[In colour, the models with calibrated UQ: convex fits with closed-form leverage (linear ACE, and a GAP refit as a sparse GP). In grey, MACE, GRACE, NEP and PACE]
+          #bullet[Linear ACE in ace-jax is the front among UQ-capable models at every accuracy: 63× cheaper than GAP on the CPU at matched QoI error]
+          #bullet[The price of calibrated UQ at the QoI target, against the cheapest model of all (MACE c16L0, Symmetrix 0.3.0): 1.9× on the A100, 5.6× on the CPU]
+          #bullet[Silicon, this benchmark. GAP was timed on the CPU only. Last-layer POPS on a frozen MACE would be a UQ-capable MPNN, not timed here]
+        ]
+        #v(0.6em)
+        #text(size: 10pt, fill: gray)[Same fits and timings as the previous slide (ace-jax 0879867\; CPU: one 128-core Sulis node, A100: one GPU). Fronts: models no other model beats on both cost and QoI error. Arrows at the target: cheapest of all against cheapest with calibrated UQ.]
+      ],
+      image("figures/acejax-si-pareto-a100-2026-11-uq-front.png", height: 13.3cm),
+    )
+  ]
+
   #phased-slide(title: "ace-jax: the validation ladder", phases: 3, k => {
     text(size: 14pt)[
       #twocol(
