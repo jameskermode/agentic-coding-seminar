@@ -114,6 +114,10 @@ uses newer timings (ace-jax PR 152: GRACE in grace-runtime, MACE in Symmetrix 0.
 from `figures/acejax-si-pareto-a100-2026-11.json`, drawn tall with
 `--stacked --data figures/acejax-si-pareto-a100-2026-11.json`
 (writes `acejax-si-pareto-a100-2026-11-stacked.png`).
+`plot_acejax_speed_history.py` draws the FHI ace-jax performance-over-time figure
+(`figures/acejax-speed-history.png`) from `figures/acejax-speed-history.json`;
+`--extract ~/gits/ace-jax` re-reads that JSON from ace-jax's git history of
+`bench/accuracy_cost/results/**.jsonl`.
 The shared deck consumes the PNGs via `image("figures/...")`. The script
 authenticates through the `gh` CLI.
 

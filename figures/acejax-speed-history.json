@@ -1,0 +1,159 @@
+{
+ "source": "ACEsuit/ace-jax origin/main (0879867): fastest Sulis ace-jax row, linear ACE o4d20 float64, \u00b5s/atom-step = step_s * 1e6 / n_atoms, at each commit touching bench/accuracy_cost/results/**.jsonl",
+ "points": [
+  {
+   "commit": "fc8f638",
+   "date": "2026-10-14T10:42:48+02:00",
+   "subject": "Silicon accuracy-cost benchmark, and its results on the Performance page (#94)",
+   "gpu": 5.6277,
+   "cpu": 50.0233,
+   "rows": {
+    "gpu": "sulis-gpu-memfrac-0.jsonl",
+    "cpu": "sulis-cpu-128x1-dag.jsonl"
+   }
+  },
+  {
+   "commit": "1550957",
+   "date": "2026-10-14T16:21:10+02:00",
+   "subject": "Silicon accuracy-cost: linear ACE run by ACEpotentials.jl (trim library) on the CPU (#96)",
+   "gpu": 5.6277,
+   "cpu": 50.0233,
+   "rows": {
+    "gpu": "sulis-gpu-memfrac-0.jsonl",
+    "cpu": "sulis-cpu-128x1-dag.jsonl"
+   }
+  },
+  {
+   "commit": "1bd687b",
+   "date": "2026-10-16T07:38:41+01:00",
+   "subject": "Silicon accuracy-cost: NEP (GPUMD) (#99)",
+   "gpu": 5.6277,
+   "cpu": 50.0233,
+   "rows": {
+    "gpu": "sulis-gpu-memfrac-0.jsonl",
+    "cpu": "sulis-cpu-128x1-dag.jsonl"
+   }
+  },
+  {
+   "commit": "864babd",
+   "date": "2026-10-16T15:20:59+01:00",
+   "subject": "Silicon accuracy-cost: patched ML-PACE on CPU and A100 (#102)",
+   "gpu": 5.6277,
+   "cpu": 50.0233,
+   "rows": {
+    "gpu": "sulis-gpu-memfrac-0.jsonl",
+    "cpu": "sulis-cpu-128x1-dag.jsonl"
+   }
+  },
+  {
+   "commit": "18d71cb",
+   "date": "2026-10-16T19:44:10+01:00",
+   "subject": "aa_dag=\"auto\": DAG product basis chosen per model, and the switch on the cost figure (#103)",
+   "gpu": 3.1203,
+   "cpu": 50.0233,
+   "rows": {
+    "gpu": "sulis-gpu-acejax-auto.jsonl",
+    "cpu": "sulis-cpu-128x1-dag.jsonl"
+   }
+  },
+  {
+   "commit": "2312a29",
+   "date": "2026-10-18T20:50:58+01:00",
+   "subject": "float32 on GPUs: inference fixes, float32 design rows for fitting, and when float32 is safe (#105)",
+   "gpu": 3.1203,
+   "cpu": 50.0233,
+   "rows": {
+    "gpu": "sulis-gpu-acejax-auto.jsonl",
+    "cpu": "sulis-cpu-128x1-dag.jsonl"
+   }
+  },
+  {
+   "commit": "8db1bf7",
+   "date": "2026-10-19T15:39:17+01:00",
+   "subject": "JAX-MD adapter (ace_jax.jaxmd) (#104)",
+   "gpu": 3.0521,
+   "cpu": 50.0233,
+   "rows": {
+    "gpu": "sulis-gpu-jaxmd-tight-o4d20-lammps.jsonl",
+    "cpu": "sulis-cpu-128x1-dag.jsonl"
+   }
+  },
+  {
+   "commit": "a35cabf",
+   "date": "2026-10-21T22:57:50+01:00",
+   "subject": "GRACE-1L and GRACE-FS in the Si accuracy-cost benchmark (#110)",
+   "gpu": 3.0521,
+   "cpu": 50.0233,
+   "rows": {
+    "gpu": "sulis-gpu-jaxmd-tight-o4d20-lammps.jsonl",
+    "cpu": "sulis-cpu-128x1-dag.jsonl"
+   }
+  },
+  {
+   "commit": "efa9b94",
+   "date": "2026-10-22T18:19:01+01:00",
+   "subject": "C++ XLA FFI kernel for linear ACE in CPU LAMMPS bundles (#112)",
+   "gpu": 3.0521,
+   "cpu": 3.2862,
+   "rows": {
+    "gpu": "sulis-gpu-jaxmd-tight-o4d20-lammps.jsonl",
+    "cpu": "sulis-cpu-128x1-ffi.jsonl"
+   }
+  },
+  {
+   "commit": "39c18e2",
+   "date": "2026-10-22T21:42:47+01:00",
+   "subject": "GRACE-2L in the Si accuracy-cost benchmark (#117)",
+   "gpu": 3.0521,
+   "cpu": 3.2862,
+   "rows": {
+    "gpu": "sulis-gpu-jaxmd-tight-o4d20-lammps.jsonl",
+    "cpu": "sulis-cpu-128x1-ffi.jsonl"
+   }
+  },
+  {
+   "commit": "180536b",
+   "date": "2026-10-22T22:19:13+01:00",
+   "subject": "cuequivariance product basis (aa_dag=\"cueq\") for single-species and TrACE models (#118)",
+   "gpu": 1.6093,
+   "cpu": 3.2862,
+   "rows": {
+    "gpu": "sulis-gpu-cueq.jsonl",
+    "cpu": "sulis-cpu-128x1-ffi.jsonl"
+   }
+  },
+  {
+   "commit": "a8215ee",
+   "date": "2026-10-23T11:46:53+01:00",
+   "subject": "NEP two-stage training test on Si GAP-18 (#120)",
+   "gpu": 1.6093,
+   "cpu": 3.2862,
+   "rows": {
+    "gpu": "sulis-gpu-cueq.jsonl",
+    "cpu": "sulis-cpu-128x1-ffi.jsonl"
+   }
+  },
+  {
+   "commit": "7ab6a8b",
+   "date": "2026-10-27T10:53:59Z",
+   "subject": "CUDA kernel for linear ACE (calculator, batches, LAMMPS); cueq removed (#126)",
+   "gpu": 1.2328,
+   "cpu": 3.2862,
+   "rows": {
+    "gpu": "sulis-gpu-cudak.jsonl",
+    "cpu": "sulis-cpu-128x1-ffi.jsonl"
+   }
+  },
+  {
+   "commit": "0879867",
+   "date": "2026-11-10T12:45:30Z",
+   "subject": "Retime GRACE, PACE and MACE with grace-runtime and Symmetrix 0.3.0 (#152)",
+   "gpu": 1.2328,
+   "cpu": 3.2862,
+   "rows": {
+    "gpu": "sulis-gpu-cudak.jsonl",
+    "cpu": "sulis-cpu-128x1-ffi.jsonl"
+   }
+  }
+ ]
+}

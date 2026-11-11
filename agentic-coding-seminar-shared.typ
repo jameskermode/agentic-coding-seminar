@@ -2164,16 +2164,25 @@ while not done:
 
   // TRIM?
   #slide(title: "ace-jax: performance")[
-    #text(size: 15pt)[
-      #bullet[C++ XLA FFI kernel for CPU: 10–23× the JAX model in LAMMPS, 10–18× in JAX-MD, 37–48× for batched MD\; 1.6× ML-PACE at o4d20]
-      #bullet[CUDA kernel for linear ACE (\#126): 2.9–8.0× over same-node XLA in float64, 2.3–5.3× in float32\; 2.0–3.2× over patched ML-PACE. The fastest linear ACE code on the A100 at every size]
-      #bullet[The aim is not to be the absolute fastest, but linear(ish) models with accuracy and cost comparable to message-passing networks, keeping convex fits and calibrated UQ]
-      #bullet[At the QoI target: linear ACE o4d20 1.23 µs/atom-step against MACE c16L0 0.65 (Symmetrix 0.3.0, A100)\; on CPU 3.29 against 0.59. Same order on the GPU, behind on the CPU. MPNN runtimes are improving fast too (Symmetrix 0.3.0, grace-runtime: November 2026)]
-      #bullet[One accuracy gate failed (o3d8: max force error 1.24×10#super[−9] > 10#super[−9] eV/Å). The agent reported it, traced it to roundoff in the tabulated radial basis, and moved kernel bundles to the existing splined-model tolerance (10#super[−8]). Whether that is justified is my call, not the agent's]
-    ]
-    #v(0.6em)
-    #text(size: 11pt, fill: gray)[CUDA kernel developed with an external contributor, also heavily Claude-assisted. Benchmarks on Sulis, one A100 GPU or one 128-core CPU node (EPSRC EP/T022108/1). GRACE and NEP in mixed precision, the rest float64. Source: ace-jax docs/dev/accuracy-cost-results.md.]
+    #v(-0.4em)
+    #grid(
+      columns: (1fr, 1.08fr), gutter: 0.9em,
+      text(size: 13pt)[
+        #bullet[CPU: C++ XLA FFI kernel (\#112), 15× the JAX program at o4d20\; 1.6× ML-PACE]
+        #bullet[GPU: per-model DAG product basis (\#103), then a CUDA kernel (\#126): 4.6× in two weeks\; 2.0–3.2× patched ML-PACE, the fastest linear ACE code on the A100]
+        #bullet[The aim is not the absolute fastest, but linear(ish) models with accuracy and cost comparable to message-passing networks, keeping convex fits and calibrated UQ]
+        #bullet[At the QoI target, A100: linear ACE o4d20 1.23 µs/atom-step, MACE c16L0 0.65 (Symmetrix 0.3.0)\; CPU: 3.29 against 0.59]
+        #bullet[One accuracy gate failed (o3d8: 1.24×10#super[−9] > 10#super[−9] eV/Å). The agent traced it to roundoff in the tabulated radials and moved kernels to the splined-model tolerance (10#super[−8]). Whether that is justified is my call]
+      ],
+      [
+        #image("figures/acejax-speed-history.png", width: 100%)
+        #text(size: 9pt, fill: gray)[Fastest ace-jax float64 timing of linear ACE o4d20 in ace-jax's Si accuracy-cost results, at each commit that changed them\; 1 µs/atom-step = 86,400 million atom-steps/day.]
+      ],
+    )
+    #v(1fr)
+    #text(size: 9pt, fill: gray)[CUDA kernel developed with an external contributor, also heavily Claude-assisted. Sulis: one A100 GPU or one 128-core CPU node (EPSRC EP/T022108/1). Source: ace-jax docs/dev/accuracy-cost-results.md and bench/accuracy_cost/results.]
   ]
+
 ]
 
 // ── FHI: the UQ paper as an end-to-end agentic study ─────────
