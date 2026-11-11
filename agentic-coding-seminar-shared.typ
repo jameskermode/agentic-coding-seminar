@@ -2173,11 +2173,10 @@ while not done:
         #bullet[The aim is not the absolute fastest, but linear(ish) models with accuracy and cost comparable to message-passing networks, keeping convex fits and calibrated UQ]
         #bullet[At the QoI target, A100: linear ACE o4d20 1.23 µs/atom-step, MACE c16L0 0.65 (Symmetrix 0.3.0)\; CPU: 3.29 against 0.59]
         #bullet[One accuracy gate failed (o3d8: 1.24×10#super[−9] > 10#super[−9] eV/Å). The agent traced it to roundoff in the tabulated radials and moved kernels to the splined-model tolerance (10#super[−8]). Whether that is justified is my call]
+        #v(0.4em)
+        #text(size: 9pt, fill: gray)[Right: fastest timing at each ace-jax commit that changed its Si results. Faint: each other family's model nearest the QoI target (GRACE in mixed precision from 10 Nov).]
       ],
-      [
-        #image("figures/acejax-speed-history.png", width: 100%)
-        #text(size: 9pt, fill: gray)[Fastest timing at each commit that changed ace-jax's Si accuracy-cost results: ace-jax linear ACE o4d20 (float64), and faint, each other family's model nearest the QoI target (fastest code\; GRACE in mixed precision from 10 Nov). 1 µs/atom-step = 86,400 million atom-steps/day.]
-      ],
+      image("figures/acejax-speed-history.png", width: 100%),
     )
     #v(1fr)
     #text(size: 9pt, fill: gray)[CUDA kernel developed with an external contributor, also heavily Claude-assisted. Sulis: one A100 GPU or one 128-core CPU node (EPSRC EP/T022108/1). Source: ace-jax docs/dev/accuracy-cost-results.md and bench/accuracy_cost/results.]

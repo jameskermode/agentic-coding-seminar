@@ -35,9 +35,12 @@ RESULTS = "bench/accuracy_cost/results"
 SIZE, DTYPE = "o4d20", "float64"
 MIN_SPEEDUP = 1.25
 US_PER_DAY = 86400e6
-# Where each GPU label sits (the CPU label goes beside its rise). The x range is only a few
-# weeks, so labels right of a rise run into the next one: place them by hand.
-GPU_LABEL = {"#103": "below-right", "#118": "above-left"}   # default "above-right"
+# Speed-up labels sit in the empty space of each panel, (date, million atom-steps/day) of the
+# label's top-left corner, with an arrow to the top of the step. The x range is only a few weeks,
+# so placing them next to the steps crowds them: place them by hand.
+LABEL_POS = {"#103": ("2026-10-14T03:00", 140e3), "#118": ("2026-10-19T21:00", 140e3),
+             "#126": ("2026-10-25T06:00", 140e3), "#112": ("2026-10-24T00:00", 100e3)}
+LABEL_WRAP = {"#112": 22}
 
 
 def throughput(us: float) -> float:
@@ -46,7 +49,7 @@ def throughput(us: float) -> float:
 
 INK, MUTED, GRID = "#1f2328", "#57606a", "#e6e6e6"
 EXTEND_DAYS = 3
-LINESTYLE = {"gpu": "-", "cpu": "--"}
+PANELS = {"gpu": "A100 GPU", "cpu": "CPU node, 128 cores"}
 ACE_COLOUR = "#2a78d6"
 OTHERS = {   # SERIES name -> (legend label, colour); colours as in plot_acejax_pareto.py
     "MACE c16L0": ("MACE c16L0 (Symmetrix)", "#4a3aa7"),
@@ -127,80 +130,66 @@ def plot(d: dict) -> None:
     pts = d["points"]
     dates = [datetime.fromisoformat(p["date"]) for p in pts]
     end = dates[-1] + timedelta(days=EXTEND_DAYS)   # carry the last level on, so the final jumps show
-    fig, ax = plt.subplots(figsize=(5.6, 3.95), dpi=300)
+    fig, axes = plt.subplots(2, 1, figsize=(5.6, 5.0), dpi=300, sharex=True)
 
     def series(get):
         xs = [t for t, p in zip(dates, pts) if get(p) is not None]
         ys = [throughput(get(p)) for p in pts if get(p) is not None]
         return xs, ys
 
-    # faint comparison lines first, so ace-jax draws on top
-    for name, (label, col) in OTHERS.items():
-        for dev, ls in LINESTYLE.items():
+    for ax, (dev, title) in zip(axes, PANELS.items()):
+        top = 0.0
+        # faint comparison lines first, so ace-jax draws on top
+        jumps = []
+        for name, (label, col) in OTHERS.items():
             xs, ys = series(lambda p: p.get("others", {}).get(f"{name}:{dev}"))
             if xs:
-                ax.step(xs + [end], ys + [ys[-1]], where="post", color=col, lw=1.4, ls=ls, alpha=0.55, zorder=2)
-
-    # label the comparison lines' biggest jump (all of them move in one retiming PR)
-    jumps = []
-    for name in OTHERS:
-        for dev in LINESTYLE:
-            xs, ys = series(lambda p: p.get("others", {}).get(f"{name}:{dev}"))
-            jumps += [(ys[i] / ys[i - 1], i, xs[i]) for i in range(1, len(ys))]
-    if jumps:
-        _, _, t = max(jumps)
-        p = pts[dates.index(t)]
-        pr, _ = short_title(p["subject"])
-        ax.annotate(f"{pr} retiming:\nSymmetrix 0.3.0,\ngrace-runtime,\npace/runtime", xy=(t, 1.7e5), xytext=(-5, 0),
-                    textcoords="offset points", ha="right", va="center", fontsize=7.0, color=MUTED, linespacing=1.05)
-
-    col = ACE_COLOUR
-    for dev, ls in LINESTYLE.items():
+                ax.step(xs + [end], ys + [ys[-1]], where="post", color=col, lw=1.5, alpha=0.55, zorder=2)
+                top = max(top, *ys)
+                jumps += [(ys[i] / ys[i - 1], xs[i]) for i in range(1, len(ys))]
+        col = ACE_COLOUR
         xs, ys = series(lambda p: p.get(dev))
-        ax.step(xs + [end], ys + [ys[-1]], where="post", color=col, lw=2.4, ls=ls, zorder=3)
+        top = max(top, *ys)
+        ax.step(xs + [end], ys + [ys[-1]], where="post", color=col, lw=2.4, zorder=3)
         ax.plot(xs, ys, "o", color=col, ms=3.2, zorder=4)
         for i in range(1, len(ys)):
             if ys[i] / ys[i - 1] >= MIN_SPEEDUP:
                 p = [q for q in pts if q.get(dev) is not None][i]
-                pr, title = short_title(p["subject"])
-                text = f"{pr} {ys[i] / ys[i - 1]:.1f}×\n" + "\n".join(textwrap.wrap(title, 14))
-                ha = "left"
-                where = "beside" if dev == "cpu" else GPU_LABEL.get(pr, "above-right")
-                if where == "beside":             # half way up the rise
-                    xy, off, va = (xs[i], (ys[i - 1] * ys[i]) ** 0.5), (6, 0), "center"
-                elif where == "below-right":      # under the new level
-                    xy, off, va = (xs[i], ys[i]), (5, -5), "top"
-                elif where == "above-left":       # over the old level, left of the rise
-                    xy, off, va, ha = (xs[i], ys[i - 1]), (-5, 5), "bottom", "right"
-                else:                             # over the new level
-                    xy, off, va = (xs[i], ys[i]), (6, 5), "bottom"
-                ax.annotate(text, xy=xy, xytext=off, textcoords="offset points", fontsize=7.2, color=col,
-                            va=va, ha=ha, linespacing=1.05, zorder=5)
-    ax.set_yscale("log")
-    ax.set_ylim(800, 400_000)
-    ax.set_yticks([1e3, 3e3, 1e4, 3e4, 1e5, 3e5])
-    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
-    ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+                pr, title_ = short_title(p["subject"])
+                text = f"{pr} {ys[i] / ys[i - 1]:.1f}×\n" + "\n".join(textwrap.wrap(title_, LABEL_WRAP.get(pr, 16)))
+                tx, ty = LABEL_POS[pr]
+                ax.annotate(text, xy=(xs[i], ys[i]), xytext=(datetime.fromisoformat(tx), ty), textcoords="data",
+                            fontsize=7.2, color=col, va="top", ha="left", linespacing=1.05, zorder=5,
+                            arrowprops=dict(arrowstyle="-", color=col, lw=0.7, alpha=0.6, shrinkA=2, shrinkB=2,
+                                            relpos=(0.15, 0)))
+        if jumps and dev == "gpu":   # the comparison codes all move in one retiming PR: label it once
+            t = max(jumps)[1]
+            pr, _ = short_title(pts[dates.index(t)]["subject"])
+            ax.annotate(f"{pr} retiming: Symmetrix 0.3.0,\ngrace-runtime, pace/runtime", xy=(t, top * 1.02),
+                        xytext=(-5, 0), textcoords="offset points", ha="right", va="center", fontsize=7.0,
+                        color=MUTED, linespacing=1.05)
+        ax.set_ylim(0, top * 1.12)
+        ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1000:g}k" if v else "0"))
+        ax.set_title(title, loc="left", fontsize=10, color=INK, fontweight="bold")
+        ax.tick_params(labelsize=9, colors=MUTED)
+        ax.grid(True, which="major", color=GRID, lw=0.8)
+        ax.set_axisbelow(True)
+        for sp in ("top", "right"):
+            ax.spines[sp].set_visible(False)
+        for sp in ("left", "bottom"):
+            ax.spines[sp].set_color(MUTED)
+        ax.set_ylabel("million atom-steps / day", fontsize=8.5, color=INK)
+    ax = axes[-1]
     ax.xaxis.set_major_locator(mdates.WeekdayLocator(byweekday=mdates.MO))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%-d %b"))
     ax.set_xlim(dates[0].replace(hour=0, minute=0), end)
-    ax.set_ylabel("million atom-steps / day", fontsize=9.5, color=INK)
     ax.set_xlabel("2026 (date the timing landed in ace-jax)", fontsize=9, color=INK)
-    ax.tick_params(labelsize=9.5, colors=MUTED)
-    ax.grid(True, which="major", color=GRID, lw=0.8)
-    ax.set_axisbelow(True)
-    for s in ("top", "right"):
-        ax.spines[s].set_visible(False)
-    for s in ("left", "bottom"):
-        ax.spines[s].set_color(MUTED)
     handles = [Line2D([], [], color=ACE_COLOUR, lw=2.4, label=f"ace-jax, linear ACE {SIZE}")]
-    handles += [Line2D([], [], color=c, lw=1.4, alpha=0.55, label=lab) for lab, c in OTHERS.values()]
-    handles += [Line2D([], [], color=MUTED, lw=1.4, ls=LINESTYLE["gpu"], label="A100 GPU"),
-                Line2D([], [], color=MUTED, lw=1.4, ls=LINESTYLE["cpu"], label="CPU node, 128 cores")]
-    ax.legend(handles=handles, loc="lower right", frameon=False, fontsize=6.6, labelcolor=INK, ncol=2,
-              handlelength=2.2, columnspacing=1.0)
+    handles += [Line2D([], [], color=c, lw=1.5, alpha=0.55, label=lab) for lab, c in OTHERS.values()]
+    axes[1].legend(handles=handles, loc="upper left", frameon=False, fontsize=7, labelcolor=INK, ncol=2,
+                   handlelength=1.8, columnspacing=1.0, borderaxespad=0.1)
     fig.patch.set_alpha(0)
-    fig.tight_layout()
+    fig.tight_layout(h_pad=0.8)
     fig.savefig(OUT, dpi=300, transparent=True)
     print("wrote", OUT)
 
