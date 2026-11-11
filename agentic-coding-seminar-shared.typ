@@ -2025,6 +2025,23 @@ while not done:
 #if version == "fhi" [
   #sectionslide("ace-jax", subtitle: "Agent-built, human-validated")
 
+  // From the MMM12 Jeju talk (10 Nov 2026), slide 7; illustration cropped
+  // from the PDF with the template background whitened.
+  #slide(title: "Sources of uncertainty in MLIPs")[
+    #grid(
+      columns: (1.55fr, 1fr), gutter: 1.2em,
+      image("figures/mlip-uq-sources.png", width: 100%),
+      text(size: 16pt)[
+        #v(0.8em)
+        #bullet[*Aleatoric:* small, because DFT data are nearly noise free]
+        #bullet[*Finite data:* addressable with active learning, but you must decide when and where to refine or fine-tune]
+        #bullet[*Misspecification* (model-form error): finite cutoff, truncated body order, missing long-range physics, XC functional. Dominant]
+      ],
+    )
+    #v(1fr)
+    #text(size: 10pt, fill: gray)[Forthcoming review of UQ in MLIPs: G. I. Simmons, T. Hudson, T. D. Swinburne and J. R. Kermode (2026).]
+  ]
+
   // Science framing from the MMM12 Jeju talk (10 Nov 2026), slide 6.
   #slide(title: "Why linear ACE? UQ with guarantees")[
     #grid(
