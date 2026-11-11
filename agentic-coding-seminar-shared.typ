@@ -2176,7 +2176,7 @@ while not done:
       ],
       [
         #image("figures/acejax-speed-history.png", width: 100%)
-        #text(size: 9pt, fill: gray)[Fastest ace-jax float64 timing of linear ACE o4d20 in ace-jax's Si accuracy-cost results, at each commit that changed them\; 1 µs/atom-step = 86,400 million atom-steps/day.]
+        #text(size: 9pt, fill: gray)[Fastest timing at each commit that changed ace-jax's Si accuracy-cost results: ace-jax linear ACE o4d20 (float64), and faint, each other family's model nearest the QoI target (fastest code\; GRACE in mixed precision from 10 Nov). 1 µs/atom-step = 86,400 million atom-steps/day.]
       ],
     )
     #v(1fr)
