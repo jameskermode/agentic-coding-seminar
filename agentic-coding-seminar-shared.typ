@@ -2048,8 +2048,9 @@ while not done:
     #grid(
       columns: (1fr, auto), gutter: 1em,
       [
-        #text(size: 15pt)[
+        #text(size: 14pt)[
           #bullet[JAX implementation of ACE potentials: build, fit (Bayesian / POPS / conformal UQ) and evaluate, on CPU or GPU. `pip install ace-jax`]
+          #bullet[Why a rewrite: ACEpotentials.jl, the Julia reference, was hard to adopt for Python users, and its LAMMPS export had been dropped some years ago]
           #bullet[145 of 150 commits carry a Claude co-author trailer: agent co-authored throughout. The exceptions are the initial commit, a licence edit and three squash merges]
           #bullet[About 24.6k lines of source, 29.5k lines of tests: more test code than library]
           #bullet[Multi-language: Python/JAX; Julia compiled ahead of time into wheels; #box[C++] and CUDA kernels]
