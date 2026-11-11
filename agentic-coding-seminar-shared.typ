@@ -2025,6 +2025,23 @@ while not done:
 #if version == "fhi" [
   #sectionslide("ace-jax", subtitle: "Agent-built, human-validated")
 
+  // Science framing from the MMM12 Jeju talk (10 Nov 2026), slide 6.
+  #slide(title: "Why linear ACE? UQ with guarantees")[
+    #grid(
+      columns: (1.25fr, 1fr), gutter: 1em,
+      image("figures/mlip-uq-survey.png", width: 100%),
+      text(size: 15pt)[
+        #v(0.8em)
+        #bullet[Survey of 35 MLIP UQ works: the methods with real guarantees sit on linear and kernel models\; the dominant architectures (message-passing NNs) get geometric, ensemble or approximate-Bayesian UQ]
+        #bullet[Rather than retrofit guarantees onto MPNNs, make models that already have them expressive and fast enough]
+        #bullet[Linear(ish) models keep convex fits and closed-form leverage, so leave-one-out and conformal calibration are cheap]
+        #bullet[Needs: calibrated UQ on QoIs, misspecification, physical constraints]
+      ],
+    )
+    #v(1fr)
+    #text(size: 10pt, fill: gray)[Forthcoming review of UQ in MLIPs: G. I. Simmons, T. Hudson, T. D. Swinburne and J. R. Kermode (2026).]
+  ]
+
   #slide(title: "ace-jax: what it is and how it was built")[
     #set block(spacing: 0.6em)
     #v(-0.5em)
@@ -2039,7 +2056,7 @@ while not done:
           #bullet[Human work: design, choice of references, tolerances and benchmarks, certifying the results]
         ]
         #v(0.6em)
-        #text(size: 10pt, fill: gray)[Silicon, GAP-18 database; cost on one A100 GPU. Linear ACE timed with a CUDA kernel developed with an external contributor, also heavily Claude-assisted. All in LAMMPS at float64 except NEP (GPUMD) and GRACE (grace-runtime), both mixed precision.]
+        #text(size: 10pt, fill: gray)[Silicon, GAP-18 database; cost on one A100 GPU. Same cutoff and train/test split for every model, all fitted by me from scratch, not expert-tuned. Linear ACE timed with a CUDA kernel developed with an external contributor, also heavily Claude-assisted. All in LAMMPS at float64 except NEP (GPUMD) and GRACE (grace-runtime), both mixed precision.]
         #v(0.4em)
         #text(size: 9pt, fill: gray)[Data: GAP-18 (Bartók et al., Phys. Rev. X, 2018). Parity reference: ACEpotentials.jl (Witt et al., J. Chem. Phys. 2023). Compared: pacemaker (Bochkarev et al., Phys. Rev. Mater. 2022); MACE (Batatia et al., NeurIPS 2022) run by Symmetrix (W. C. Witt); NEP (Fan et al., Phys. Rev. B 2021); GRACE (Bochkarev et al., Phys. Rev. X 2024). #link("https://github.com/ACEsuit/ace-jax")[github.com/ACEsuit/ace-jax]]
       ],
@@ -2132,7 +2149,8 @@ while not done:
     #text(size: 15pt)[
       #bullet[C++ XLA FFI kernel for CPU: 10–23× the JAX model in LAMMPS, 10–18× in JAX-MD, 37–48× for batched MD\; 1.6× ML-PACE at o4d20]
       #bullet[CUDA kernel for linear ACE (\#126): 2.9–8.0× over same-node XLA in float64, 2.3–5.3× in float32\; 2.0–3.2× over patched ML-PACE. The fastest linear ACE code on the A100 at every size]
-      #bullet[Not the cheapest model, though. Retimed on 10 Nov with Symmetrix 0.3.0, MACE c16L0 reaches the QoI target at 0.65 µs/atom-step against 1.23 for linear ACE o4d20 on the A100 (0.59 against 3.29 on CPU)\; grace-runtime made GRACE 6–39× faster. Benchmarks are snapshots]
+      #bullet[The aim is not to be the absolute fastest, but linear(ish) models with accuracy and cost comparable to message-passing networks, keeping convex fits and calibrated UQ]
+      #bullet[At the QoI target: linear ACE o4d20 1.23 µs/atom-step against MACE c16L0 0.65 (Symmetrix 0.3.0, A100)\; on CPU 3.29 against 0.59. Same order on the GPU, behind on the CPU. MPNN runtimes are improving fast too (Symmetrix 0.3.0, grace-runtime: November 2026)]
       #bullet[One accuracy gate failed (o3d8: max force error 1.24×10#super[−9] > 10#super[−9] eV/Å). The agent reported it, traced it to roundoff in the tabulated radial basis, and moved kernel bundles to the existing splined-model tolerance (10#super[−8]). Whether that is justified is my call, not the agent's]
     ]
     #v(0.6em)
@@ -2165,6 +2183,20 @@ while not done:
     #align(center, image("figures/uq-model-compare-disc.png", width: 74%))
     #v(1fr)
     #text(size: 10pt, fill: gray)[J. R. Kermode, Jackknife-conformal uncertainty for linear ACE potentials: calibrated forces and silicon properties compared with Bayesian and POPS baselines, arXiv:2611.08678 (2026). Code and data: Zenodo 10.5281/zenodo.23986930.]
+  ]
+
+  // From the MMM12 Jeju talk (10 Nov 2026), slide 25; figure from
+  // si-qoi-uq-paper bench/si_qoi_uq/figures/talk/talk_dumbbell.png.
+  // TRIM?
+  #slide(title: "Why CR3, when POPS covers the properties as well?")[
+    #align(center, image("figures/uq-cr3-pops-dumbbell.png", width: 80%))
+    #v(0.3em)
+    #text(size: 15pt)[
+      #bullet[POPS matches or beats CR3 on the properties (17/20 against 15/20 at o4d20), but on forces it loses calibration as the model grows (87 → 51 % for the worst type, 89 → 59 % on held-out cracks and dislocations)\; CR3 reaches 91 % there]
+      #bullet[Next: more expressive linear(ish) models to compete with MPNNs\; multivariate conformal guarantees on QoIs]
+    ]
+    #v(1fr)
+    #text(size: 10pt, fill: gray)[Open circles o3d12, filled o4d20. J. R. Kermode, arXiv:2611.08678 (2026). POPS: Swinburne & Perez, MLST (2025).]
   ]
 
   #slide(title: "Six days from spec to preprint")[
