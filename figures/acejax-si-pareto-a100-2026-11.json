@@ -428,31 +428,31 @@
     },
     {
      "size": "o4d12",
-     "cost_us": 0.15126220703124998,
+     "cost_us": 0.147109375,
      "qoi": 0.756,
      "rmse_F": 0.14385023712750578,
-     "code": "acejax-ace float64 lammps ffi"
+     "code": "acejax-ace float64 lammps ffi ffi_precision=mixed"
     },
     {
      "size": "o4d14",
-     "cost_us": 0.21679809570312503,
+     "cost_us": 0.19549560546874997,
      "qoi": 0.861,
      "rmse_F": 0.11766282959020818,
-     "code": "acejax-ace float64 lammps ffi"
+     "code": "acejax-ace float64 lammps ffi ffi_precision=mixed"
     },
     {
      "size": "o4d16",
-     "cost_us": 0.34934814453125,
+     "cost_us": 0.30162353515624996,
      "qoi": 0.641,
      "rmse_F": 0.10077649150223103,
-     "code": "acejax-ace float64 lammps ffi"
+     "code": "acejax-ace float64 lammps ffi ffi_precision=mixed"
     },
     {
      "size": "o4d20",
-     "cost_us": 1.5249389648437501,
+     "cost_us": 1.133133544921875,
      "qoi": 0.385,
      "rmse_F": 0.0816149945670223,
-     "code": "acejax-ace float64 lammps ffi"
+     "code": "acejax-ace float64 lammps ffi ffi_precision=mixed"
     }
    ]
   },
@@ -737,5 +737,5 @@
    ]
   }
  },
- "source_cpu": "series_cpu: the CPU QoI panel (xaxis x4: cost_us on one 128-core Sulis CPU node; customdata qoi, rmse_F, code) of ace-jax 41dea40 docs/user/assets/benchmarks/si_accuracy_cost.json; ace_ffi there is ace-jax's C++ kernel (SIMD lanes, PR 157); gap is the GAP refit (glue), CPU only."
+ "source_cpu": "series_cpu: the CPU QoI panel (xaxis x4: cost_us on one 128-core Sulis CPU node; customdata qoi, rmse_F, code) of ace-jax 41dea40 docs/user/assets/benchmarks/si_accuracy_cost.json; ace_ffi there is ace-jax's C++ kernel (SIMD lanes, PR 157); gap is the GAP refit (glue), CPU only. Then each ace_ffi size takes the faster of that and the opt-in mixed-precision kernel (ace-jax 9115405 PR 159, small models 30deb33 PR 163: product-basis DAG in float32, the rest float64), from bench/accuracy_cost/results/sulis/sulis-cpu-128x1-ffi-mixed.jsonl (node051; its float64 control there: 0.217 / 0.333 / 1.572); their qoi and rmse_F are the float64 values (PR 159: no QoI moves by more than 0.013 tolerance). Mixed is faster from o4d12 up (o4d12 0.147 against 0.151, within run-to-run noise); o3d10 and o3d12 stay float64, o3d8 has no mixed row (parity failed)."
 }

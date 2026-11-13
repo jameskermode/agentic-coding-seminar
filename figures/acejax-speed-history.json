@@ -345,7 +345,7 @@
    "date": "2026-11-13T04:04:34Z",
    "subject": "Mixed precision for the C++ and CUDA kernels (opt-in) (#159)",
    "gpu": 0.7476,
-   "cpu": 1.5249,
+   "cpu": 1.1331,
    "others": {
     "MACE c16L0:gpu": 0.6469,
     "GRACE-2L 2l_c16:cpu": 0.8078,
@@ -357,7 +357,7 @@
    "rows": {
     "ace-jax:gpu": "sulis-gpu-cudak.jsonl acejax-ace float64",
     "MACE c16L0:gpu": "sulis-gpu-symx3.jsonl mace-symx3 float64",
-    "ace-jax:cpu": "sulis-cpu-128x1-ffi.jsonl acejax-ace float64",
+    "ace-jax:cpu": "sulis-cpu-128x1-ffi-mixed.jsonl acejax-ace float64 ffi_precision=mixed",
     "GRACE-2L 2l_c16:cpu": "sulis-cpu-32x4-gracert.jsonl grace-rt mixed",
     "PACE f2971:cpu": "sulis-cpu-32x4-gracert.jsonl pace-rt float64",
     "MACE c16L0:cpu": "sulis-cpu-32x4-symx3.jsonl mace-symx3 float64",
@@ -370,7 +370,7 @@
    "date": "2026-11-13T09:45:34Z",
    "subject": "bench: plot the kernel's mixed-precision line for the small models (#163)",
    "gpu": 0.7476,
-   "cpu": 1.5249,
+   "cpu": 1.1331,
    "others": {
     "MACE c16L0:gpu": 0.6469,
     "GRACE-2L 2l_c16:cpu": 0.8078,
@@ -382,7 +382,7 @@
    "rows": {
     "ace-jax:gpu": "sulis-gpu-cudak.jsonl acejax-ace float64",
     "MACE c16L0:gpu": "sulis-gpu-symx3.jsonl mace-symx3 float64",
-    "ace-jax:cpu": "sulis-cpu-128x1-ffi.jsonl acejax-ace float64",
+    "ace-jax:cpu": "sulis-cpu-128x1-ffi-mixed.jsonl acejax-ace float64 ffi_precision=mixed",
     "GRACE-2L 2l_c16:cpu": "sulis-cpu-32x4-gracert.jsonl grace-rt mixed",
     "PACE f2971:cpu": "sulis-cpu-32x4-gracert.jsonl pace-rt float64",
     "MACE c16L0:cpu": "sulis-cpu-32x4-symx3.jsonl mace-symx3 float64",
