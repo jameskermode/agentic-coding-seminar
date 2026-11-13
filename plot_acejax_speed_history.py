@@ -38,9 +38,13 @@ US_PER_DAY = 86400e6
 # Speed-up labels sit in the empty space of each panel, (date, million atom-steps/day) of the
 # label's top-left corner, with an arrow to the top of the step. The x range is only a few weeks,
 # so placing them next to the steps crowds them: place them by hand.
-LABEL_POS = {"#103": ("2026-10-14T03:00", 140e3), "#118": ("2026-10-19T21:00", 140e3),
-             "#126": ("2026-10-25T06:00", 140e3), "#112": ("2026-10-24T00:00", 100e3)}
+LABEL_POS = {"#103:gpu": ("2026-10-14T03:00", 140e3), "#118:gpu": ("2026-10-20T12:00", 140e3),
+             "#126:gpu": ("2026-10-26T12:00", 140e3), "#157:gpu": ("2026-11-02T00:00", 140e3),
+             "#112:cpu": ("2026-10-24T00:00", 100e3), "#157:cpu": ("2026-11-03T00:00", 100e3)}
 LABEL_WRAP = {"#112": 22}
+RETIME_Y = 90e3   # the GPU panel's note on the comparison codes' retiming, below the #157 label
+# A PR whose title covers both devices gets a title per panel.
+LABEL_TEXT = {"#157:gpu": "CUDA DAG pass without atomic adds", "#157:cpu": "C++ kernel in SIMD lanes"}
 
 
 def throughput(us: float) -> float:
@@ -156,8 +160,9 @@ def plot(d: dict) -> None:
             if ys[i] / ys[i - 1] >= MIN_SPEEDUP:
                 p = [q for q in pts if q.get(dev) is not None][i]
                 pr, title_ = short_title(p["subject"])
+                title_ = LABEL_TEXT.get(f"{pr}:{dev}", title_)
                 text = f"{pr} {ys[i] / ys[i - 1]:.1f}×\n" + "\n".join(textwrap.wrap(title_, LABEL_WRAP.get(pr, 16)))
-                tx, ty = LABEL_POS[pr]
+                tx, ty = LABEL_POS[f"{pr}:{dev}"]
                 ax.annotate(text, xy=(xs[i], ys[i]), xytext=(datetime.fromisoformat(tx), ty), textcoords="data",
                             fontsize=7.2, color=col, va="top", ha="left", linespacing=1.05, zorder=5,
                             arrowprops=dict(arrowstyle="-", color=col, lw=0.7, alpha=0.6, shrinkA=2, shrinkB=2,
@@ -165,7 +170,7 @@ def plot(d: dict) -> None:
         if jumps and dev == "gpu":   # the comparison codes all move in one retiming PR: label it once
             t = max(jumps)[1]
             pr, _ = short_title(pts[dates.index(t)]["subject"])
-            ax.annotate(f"{pr} retiming: Symmetrix 0.3.0,\ngrace-runtime, pace/runtime", xy=(t, top * 1.02),
+            ax.annotate(f"{pr} retiming: Symmetrix 0.3.0,\ngrace-runtime, pace/runtime", xy=(t, RETIME_Y),
                         xytext=(-5, 0), textcoords="offset points", ha="right", va="center", fontsize=7.0,
                         color=MUTED, linespacing=1.05)
         ax.set_ylim(0, top * 1.12)

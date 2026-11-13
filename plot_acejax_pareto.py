@@ -132,7 +132,7 @@ def cheapest_at(front, target):
     return min(c for c, q in front if q <= target)
 
 
-def uq_panel(ax, series, target, x_ticks, gap_arrow, price_side):
+def uq_panel(ax, series, target, x_ticks, gap_arrow, price_side, price_label_at=None):
     """One QoI panel: non-UQ families grey, UQ-capable in colour, both Pareto fronts, the price of UQ."""
     grey = {f: ("", GREY, STYLE_ALL[f][2], "-", STYLE_ALL[f][4]) for f in NO_UQ_FAMILIES}
     uq = {f: UQ_STYLE[f] for f in UQ_STYLE if f in series}
@@ -156,9 +156,15 @@ def uq_panel(ax, series, target, x_ticks, gap_arrow, price_side):
     x0, x1 = cheapest_at(all_front, target), cheapest_at(uq_front_, target)
     ax.annotate("", xy=(x1, target), xytext=(x0, target), zorder=6,
                 arrowprops=dict(arrowstyle="<->", color=INK, lw=1.3, shrinkA=0, shrinkB=0))
-    tx, ha = (x1 * 1.15, "left") if price_side == "right" else (x0 / 1.15, "right")
-    ax.text(tx, target, f"UQ costs {x1 / x0:.1f}×", ha=ha, va="center", fontsize=9, color=INK, zorder=6,
-            bbox=dict(boxstyle="square,pad=0.15", fc="white", ec="none", alpha=0.9))
+    label = f"UQ costs {x1 / x0:.1f}×"
+    box = dict(boxstyle="square,pad=0.15", fc="white", ec="none", alpha=0.9)
+    if price_label_at:   # a short arrow: label in free space, with a leader to the arrow's middle
+        ax.annotate(label, xy=((x0 * x1) ** 0.5, target), xytext=price_label_at, ha="right", va="center",
+                    fontsize=9, color=INK, zorder=6, bbox=box,
+                    arrowprops=dict(arrowstyle="-", color=INK, lw=0.7, shrinkA=0, shrinkB=3))
+    else:
+        tx, ha = (x1 * 1.15, "left") if price_side == "right" else (x0 / 1.15, "right")
+        ax.text(tx, target, label, ha=ha, va="center", fontsize=9, color=INK, zorder=6, bbox=box)
     if gap_arrow:   # GAP at matched QoI error, against linear ACE o4d20
         ace = min((p for p in series["ace_ffi"]["points"] if p["qoi"] <= target), key=lambda p: p["cost_us"])
         gap = min(series["gap"]["points"], key=lambda p: abs(p["qoi"] - ace["qoi"]))
@@ -174,7 +180,8 @@ def uq_front(d: dict, out: Path) -> None:
     fig, (ax_c, ax_g) = plt.subplots(2, 1, figsize=STACKED_FIGSIZE, dpi=250)
     target = d["target_qoi"]
     uq_panel(ax_c, d["series_cpu"], target, X_TICKS_CPU, gap_arrow=True, price_side="right")
-    uq_panel(ax_g, d["series"], target, X_TICKS_STACKED, gap_arrow=False, price_side="left")
+    uq_panel(ax_g, d["series"], target, X_TICKS_STACKED, gap_arrow=False, price_side="left",
+             price_label_at=(0.5, 0.37))   # empty, below the fronts and left of o4d20
     ax_c.set_xlabel("")
     ax_c.set_title("QoI error against CPU-node cost", loc="left", fontsize=11.5, color=INK, fontweight="bold")
     ax_g.set_title("QoI error against A100 cost", loc="left", fontsize=11.5, color=INK, fontweight="bold")

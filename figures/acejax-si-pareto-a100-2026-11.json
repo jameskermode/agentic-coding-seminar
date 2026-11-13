@@ -1,5 +1,5 @@
 {
- "source": "ace-jax origin/main 0879867 (PR 152: GRACE retimed in grace-runtime 0.1.4, mixed precision; PACE partly in pace/runtime; MACE in Symmetrix 0.3.0): all series from docs/user/assets/benchmarks/si_accuracy_cost.json, the A100 force-RMSE panel (xaxis x: cost_us; customdata rmse_F, qoi, code). Sulis A100, LAMMPS float64 except NEP (GPUMD, mixed) and GRACE (grace-runtime, mixed). ace_ffi is ace-jax's CUDA kernel (PR 126). GRACE points are seed means. target_qoi and gap18_rmse_F carried over from figures/acejax-si-pareto-a100.json.",
+ "source": "ace-jax origin/main 41dea40 (PR 157 retimed ace-jax's kernels; PR 152: GRACE retimed in grace-runtime 0.1.4, mixed precision; PACE partly in pace/runtime; MACE in Symmetrix 0.3.0): all series from docs/user/assets/benchmarks/si_accuracy_cost.json, the A100 force-RMSE panel (xaxis x: cost_us; customdata rmse_F, qoi, code). Sulis A100, LAMMPS float64 except NEP (GPUMD, mixed) and GRACE (grace-runtime, mixed). ace_ffi is ace-jax's CUDA kernel (PR 126, retimed after PR 157's DAG pass without atomic adds). GRACE points are seed means. target_qoi and gap18_rmse_F carried over from figures/acejax-si-pareto-a100.json.",
  "x": "A100 GPU cost, microseconds per atom per MD step (LAMMPS, float64)",
  "y": "QoI error: geometric mean over 21 silicon QoIs of |error|/tolerance vs DFT",
  "target_qoi": 0.5,
@@ -230,49 +230,49 @@
    "points": [
     {
      "size": "o3d8",
-     "cost_us": 0.041774291992187504,
+     "cost_us": 0.041044921875,
      "qoi": 2.943,
      "rmse_F": 0.24376786649265061,
      "code": "acejax-ace float64 lammps ffi"
     },
     {
      "size": "o3d10",
-     "cost_us": 0.04511489868164062,
+     "cost_us": 0.04579254150390625,
      "qoi": 1.896,
      "rmse_F": 0.20215072128461195,
      "code": "acejax-ace float64 lammps ffi"
     },
     {
      "size": "o3d12",
-     "cost_us": 0.0639373779296875,
+     "cost_us": 0.05782577514648438,
      "qoi": 1.029,
      "rmse_F": 0.1583519958193472,
      "code": "acejax-ace float64 lammps ffi"
     },
     {
      "size": "o4d12",
-     "cost_us": 0.08031097412109375,
+     "cost_us": 0.06935455322265625,
      "qoi": 0.756,
      "rmse_F": 0.14385023712750578,
      "code": "acejax-ace float64 lammps ffi"
     },
     {
      "size": "o4d14",
-     "cost_us": 0.1423638916015625,
+     "cost_us": 0.11523773193359374,
      "qoi": 0.861,
      "rmse_F": 0.11766282959020818,
      "code": "acejax-ace float64 lammps ffi"
     },
     {
      "size": "o4d16",
-     "cost_us": 0.28612213134765624,
+     "cost_us": 0.19002380371093747,
      "qoi": 0.641,
      "rmse_F": 0.10077649150223103,
      "code": "acejax-ace float64 lammps ffi"
     },
     {
      "size": "o4d20",
-     "cost_us": 1.2328353881835938,
+     "cost_us": 0.7475830078125,
      "qoi": 0.385,
      "rmse_F": 0.0816149945670223,
      "code": "acejax-ace float64 lammps ffi"
@@ -407,49 +407,49 @@
    "points": [
     {
      "size": "o3d8",
-     "cost_us": 0.137293701171875,
+     "cost_us": 0.10771618652343751,
      "qoi": 2.943,
      "rmse_F": 0.24376786649265061,
      "code": "acejax-ace float64 lammps ffi"
     },
     {
      "size": "o3d10",
-     "cost_us": 0.16029663085937498,
+     "cost_us": 0.1140943603515625,
      "qoi": 1.896,
      "rmse_F": 0.20215072128461195,
      "code": "acejax-ace float64 lammps ffi"
     },
     {
      "size": "o3d12",
-     "cost_us": 0.295211181640625,
+     "cost_us": 0.138494873046875,
      "qoi": 1.029,
      "rmse_F": 0.1583519958193472,
      "code": "acejax-ace float64 lammps ffi"
     },
     {
      "size": "o4d12",
-     "cost_us": 0.23608032226562503,
+     "cost_us": 0.15126220703124998,
      "qoi": 0.756,
      "rmse_F": 0.14385023712750578,
      "code": "acejax-ace float64 lammps ffi"
     },
     {
      "size": "o4d14",
-     "cost_us": 0.410703125,
+     "cost_us": 0.21679809570312503,
      "qoi": 0.861,
      "rmse_F": 0.11766282959020818,
      "code": "acejax-ace float64 lammps ffi"
     },
     {
      "size": "o4d16",
-     "cost_us": 0.7381713867187499,
+     "cost_us": 0.34934814453125,
      "qoi": 0.641,
      "rmse_F": 0.10077649150223103,
      "code": "acejax-ace float64 lammps ffi"
     },
     {
      "size": "o4d20",
-     "cost_us": 3.2862426757812493,
+     "cost_us": 1.5249389648437501,
      "qoi": 0.385,
      "rmse_F": 0.0816149945670223,
      "code": "acejax-ace float64 lammps ffi"
@@ -737,5 +737,5 @@
    ]
   }
  },
- "source_cpu": "series_cpu: the CPU QoI panel (xaxis x4: cost_us on one 128-core Sulis CPU node; customdata qoi, rmse_F, code) of ace-jax 0879867 docs/user/assets/benchmarks/si_accuracy_cost.json; ace_ffi there is ace-jax's C++ kernel; gap is the GAP refit (glue), CPU only."
+ "source_cpu": "series_cpu: the CPU QoI panel (xaxis x4: cost_us on one 128-core Sulis CPU node; customdata qoi, rmse_F, code) of ace-jax 41dea40 docs/user/assets/benchmarks/si_accuracy_cost.json; ace_ffi there is ace-jax's C++ kernel (SIMD lanes, PR 157); gap is the GAP refit (glue), CPU only."
 }

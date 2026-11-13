@@ -110,7 +110,8 @@ the CECAM ace-jax figure from `figures/acejax-si-pareto-a100.json` (`--two-panel
 `acejax-si-pareto-a100-2panel.png`, force RMSE and QoI side by side with NEP and GRACE added,
 for another talk), whose
 `source` field records how the points were extracted from ace-jax. The FHI deck
-uses newer timings (ace-jax PR 152: GRACE in grace-runtime, MACE in Symmetrix 0.3.0)
+uses newer timings (ace-jax PR 152: GRACE in grace-runtime, MACE in Symmetrix 0.3.0;
+PR 157: ace-jax's faster C++ and CUDA kernels)
 from `figures/acejax-si-pareto-a100-2026-11.json`, drawn tall with
 `--stacked --data figures/acejax-si-pareto-a100-2026-11.json`
 (writes `acejax-si-pareto-a100-2026-11-stacked.png`). `--uq-front` on the same data file writes
