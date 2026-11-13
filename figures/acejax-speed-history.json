@@ -1,5 +1,5 @@
 {
- "source": "ACEsuit/ace-jax origin/main (41dea40): fastest Sulis row per series and device (ace-jax: linear ACE o4d20 float64; others: see SERIES in plot_acejax_speed_history.py), \u00b5s/atom-step = step_s * 1e6 / n_atoms, at each commit touching bench/accuracy_cost/results/**.jsonl",
+ "source": "ACEsuit/ace-jax origin/main (9115405): fastest Sulis row per series and device (ace-jax: linear ACE o4d20 float64; others: see SERIES in plot_acejax_speed_history.py), \u00b5s/atom-step = step_s * 1e6 / n_atoms, at each commit touching bench/accuracy_cost/results/**.jsonl",
  "points": [
   {
    "commit": "fc8f638",
@@ -333,6 +333,31 @@
     "ace-jax:gpu": "sulis-gpu-cudak.jsonl acejax-ace float64",
     "MACE c16L0:gpu": "sulis-gpu-symx3.jsonl mace-symx3 float64",
     "ace-jax:cpu": "sulis-cpu-128x1-ffi.jsonl acejax-ace float64",
+    "GRACE-2L 2l_c16:cpu": "sulis-cpu-32x4-gracert.jsonl grace-rt mixed",
+    "PACE f2971:cpu": "sulis-cpu-32x4-gracert.jsonl pace-rt float64",
+    "MACE c16L0:cpu": "sulis-cpu-32x4-symx3.jsonl mace-symx3 float64",
+    "GRACE-2L 2l_c16:gpu": "sulis-gpu-gracert.jsonl grace-rt mixed",
+    "PACE f2971:gpu": "sulis-gpu-gracert.jsonl pace-rt float64"
+   }
+  },
+  {
+   "commit": "9115405",
+   "date": "2026-11-13T04:04:34Z",
+   "subject": "Mixed precision for the C++ and CUDA kernels (opt-in) (#159)",
+   "gpu": 0.7476,
+   "cpu": 1.1331,
+   "others": {
+    "MACE c16L0:gpu": 0.6469,
+    "GRACE-2L 2l_c16:cpu": 0.8078,
+    "PACE f2971:cpu": 1.7098,
+    "MACE c16L0:cpu": 0.59,
+    "GRACE-2L 2l_c16:gpu": 1.4649,
+    "PACE f2971:gpu": 1.4632
+   },
+   "rows": {
+    "ace-jax:gpu": "sulis-gpu-cudak.jsonl acejax-ace float64",
+    "MACE c16L0:gpu": "sulis-gpu-symx3.jsonl mace-symx3 float64",
+    "ace-jax:cpu": "sulis-cpu-128x1-ffi-mixed.jsonl acejax-ace float64 ffi_precision=mixed",
     "GRACE-2L 2l_c16:cpu": "sulis-cpu-32x4-gracert.jsonl grace-rt mixed",
     "PACE f2971:cpu": "sulis-cpu-32x4-gracert.jsonl pace-rt float64",
     "MACE c16L0:cpu": "sulis-cpu-32x4-symx3.jsonl mace-symx3 float64",

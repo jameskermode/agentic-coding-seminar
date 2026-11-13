@@ -4,7 +4,9 @@
 For every ace-jax commit that touched bench/accuracy_cost/results/**.jsonl, reads
 all timing rows in that tree and keeps the fastest ace-jax row for linear ACE
 o4d20 (the model at the QoI target) in float64, per device (A100 GPU, 128-core
-CPU node). Faint lines track the fastest MACE c16L0 (Symmetrix, float64), GRACE-2L
+CPU node). Rows with the kernel's opt-in ffi_precision="mixed" (#159: the product-basis
+DAG in float32, the rest float64; dtype stays "float64") count too, so from #159 the
+CPU line is mixed precision. Faint lines track the fastest MACE c16L0 (Symmetrix, float64), GRACE-2L
 2l_c16 (float64 or grace-runtime mixed) and PACE f2971 (ML-PACE or pace/runtime)
 rows the same way. Only Sulis rows count (host *.sulis.hpc; the memfrac-artefact rows
 are excluded); any LAMMPS mode counts (plain, -tight, -cueq). The JSON keeps
@@ -40,11 +42,13 @@ US_PER_DAY = 86400e6
 # so placing them next to the steps crowds them: place them by hand.
 LABEL_POS = {"#103:gpu": ("2026-10-14T03:00", 140e3), "#118:gpu": ("2026-10-20T12:00", 140e3),
              "#126:gpu": ("2026-10-26T12:00", 140e3), "#157:gpu": ("2026-11-02T00:00", 140e3),
-             "#112:cpu": ("2026-10-24T00:00", 100e3), "#157:cpu": ("2026-11-03T00:00", 100e3)}
+             "#112:cpu": ("2026-10-24T00:00", 100e3), "#157:cpu": ("2026-11-02T00:00", 98e3),
+             "#159:cpu": ("2026-11-02T00:00", 135e3)}   # #157 and #159 landed two hours apart
 LABEL_WRAP = {"#112": 22}
 RETIME_Y = 90e3   # the GPU panel's note on the comparison codes' retiming, below the #157 label
 # A PR whose title covers both devices gets a title per panel.
-LABEL_TEXT = {"#157:gpu": "CUDA DAG pass without atomic adds", "#157:cpu": "C++ kernel in SIMD lanes"}
+LABEL_TEXT = {"#157:gpu": "CUDA DAG pass without atomic adds", "#157:cpu": "C++ kernel in SIMD lanes",
+              "#159:cpu": "opt-in mixed precision"}
 
 
 def throughput(us: float) -> float:
@@ -102,7 +106,8 @@ def extract(repo: Path, ref: str) -> dict:
                         key = f"{name}:{r['device']}"
                         us = r["step_s"] * 1e6 / r["n_atoms"]
                         if key not in best or us < best[key][0]:
-                            best[key] = (us, f"{f.rsplit('/', 1)[-1]} {r.get('code')} {r.get('dtype')}")
+                            prec = f" ffi_precision={r['ffi_precision']}" if r.get("ffi_precision") else ""
+                            best[key] = (us, f"{f.rsplit('/', 1)[-1]} {r.get('code')} {r.get('dtype')}{prec}")
         ace = {k.split(":")[1]: v for k, v in best.items() if k.startswith("ace-jax:")}
         points.append({"commit": sha, "date": date, "subject": subject,
                        **{dev: round(v[0], 4) for dev, v in ace.items()},
