@@ -3,8 +3,9 @@
 
 For every ace-jax commit that touched bench/accuracy_cost/results/**.jsonl, reads
 all timing rows in that tree and keeps the fastest ace-jax row for linear ACE
-o4d20 (the model at the QoI target) in float64, per device (A100 GPU, 128-core
-CPU node). Faint lines track the fastest MACE c16L0 (Symmetrix, float64), GRACE-2L
+o4d20 (the model at the QoI target) in float64 (rows with the kernel's opt-in
+ffi_precision="mixed", #159, are left out), per device (A100 GPU, 128-core
+CPU node). Faint lines track the fastest MACE c16L0 (Symmetrix, not Symmetrix-XL, float64), GRACE-2L
 2l_c16 (float64 or grace-runtime mixed) and PACE f2971 (ML-PACE or pace/runtime)
 rows the same way. Only Sulis rows count (host *.sulis.hpc; the memfrac-artefact rows
 are excluded); any LAMMPS mode counts (plain, -tight, -cueq). The JSON keeps
@@ -70,8 +71,9 @@ def git(repo: Path, *args: str) -> str:
 # drawn faint for comparison, each family's model at or nearest the QoI target, fastest code.
 SERIES = {
     "ace-jax": lambda r: (str(r.get("code", "")).startswith("acejax") and r.get("family") == "ace"
-                          and r.get("size") == SIZE and r.get("dtype") == DTYPE),
-    "MACE c16L0": lambda r: (r.get("family") == "mace" and r.get("code") in ("mace", "mace-xl", "mace-symx3")
+                          and r.get("size") == SIZE and r.get("dtype") == DTYPE
+                          and not r.get("ffi_precision")),   # float64 throughout: no opt-in mixed kernel (#159)
+    "MACE c16L0": lambda r: (r.get("family") == "mace" and r.get("code") in ("mace", "mace-symx3")   # Symmetrix, not Symmetrix-XL
                              and r.get("size") == "c16L0" and r.get("dtype") == "float64"),
     "GRACE-2L 2l_c16": lambda r: (r.get("family") == "grace_2l" and str(r.get("size", "")).startswith("2l_c16")),
     "PACE f2971": lambda r: (r.get("family") == "pace" and r.get("code") in ("mlpace", "pace-rt")

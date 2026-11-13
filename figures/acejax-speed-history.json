@@ -1,5 +1,5 @@
 {
- "source": "ACEsuit/ace-jax origin/main (41dea40): fastest Sulis row per series and device (ace-jax: linear ACE o4d20 float64; others: see SERIES in plot_acejax_speed_history.py), \u00b5s/atom-step = step_s * 1e6 / n_atoms, at each commit touching bench/accuracy_cost/results/**.jsonl",
+ "source": "ACEsuit/ace-jax origin/main (30deb33): fastest Sulis row per series and device (ace-jax: linear ACE o4d20 float64; others: see SERIES in plot_acejax_speed_history.py), \u00b5s/atom-step = step_s * 1e6 / n_atoms, at each commit touching bench/accuracy_cost/results/**.jsonl",
  "points": [
   {
    "commit": "fc8f638",
@@ -8,16 +8,16 @@
    "gpu": 5.6277,
    "cpu": 50.0233,
    "others": {
-    "MACE c16L0:gpu": 1.2331,
-    "MACE c16L0:cpu": 2.1912,
+    "MACE c16L0:gpu": 1.9279,
+    "MACE c16L0:cpu": 2.3566,
     "PACE f2971:cpu": 3.628,
     "PACE f2971:gpu": 3.0712
    },
    "rows": {
     "ace-jax:gpu": "sulis-gpu-memfrac-0.jsonl acejax-ace float64",
-    "MACE c16L0:gpu": "sulis-gpu-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:gpu": "sulis-gpu-v2.jsonl mace float64",
     "ace-jax:cpu": "sulis-cpu-128x1-dag.jsonl acejax-ace float64",
-    "MACE c16L0:cpu": "sulis-cpu-128x1-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:cpu": "sulis-cpu-128x1-mace.jsonl mace float64",
     "PACE f2971:cpu": "sulis-cpu-128x1.jsonl mlpace float64",
     "PACE f2971:gpu": "sulis-gpu-pace-dev.jsonl mlpace float64"
    }
@@ -29,16 +29,16 @@
    "gpu": 5.6277,
    "cpu": 50.0233,
    "others": {
-    "MACE c16L0:gpu": 1.2331,
-    "MACE c16L0:cpu": 2.1912,
+    "MACE c16L0:gpu": 1.9279,
+    "MACE c16L0:cpu": 2.3566,
     "PACE f2971:cpu": 3.628,
     "PACE f2971:gpu": 3.0712
    },
    "rows": {
     "ace-jax:gpu": "sulis-gpu-memfrac-0.jsonl acejax-ace float64",
-    "MACE c16L0:gpu": "sulis-gpu-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:gpu": "sulis-gpu-v2.jsonl mace float64",
     "ace-jax:cpu": "sulis-cpu-128x1-dag.jsonl acejax-ace float64",
-    "MACE c16L0:cpu": "sulis-cpu-128x1-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:cpu": "sulis-cpu-128x1-mace.jsonl mace float64",
     "PACE f2971:cpu": "sulis-cpu-128x1.jsonl mlpace float64",
     "PACE f2971:gpu": "sulis-gpu-pace-dev.jsonl mlpace float64"
    }
@@ -50,16 +50,16 @@
    "gpu": 5.6277,
    "cpu": 50.0233,
    "others": {
-    "MACE c16L0:gpu": 1.2331,
-    "MACE c16L0:cpu": 2.1912,
+    "MACE c16L0:gpu": 1.9279,
+    "MACE c16L0:cpu": 2.3566,
     "PACE f2971:cpu": 3.628,
     "PACE f2971:gpu": 3.0712
    },
    "rows": {
     "ace-jax:gpu": "sulis-gpu-memfrac-0.jsonl acejax-ace float64",
-    "MACE c16L0:gpu": "sulis-gpu-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:gpu": "sulis-gpu-v2.jsonl mace float64",
     "ace-jax:cpu": "sulis-cpu-128x1-dag.jsonl acejax-ace float64",
-    "MACE c16L0:cpu": "sulis-cpu-128x1-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:cpu": "sulis-cpu-128x1-mace.jsonl mace float64",
     "PACE f2971:cpu": "sulis-cpu-128x1.jsonl mlpace float64",
     "PACE f2971:gpu": "sulis-gpu-pace-dev.jsonl mlpace float64"
    }
@@ -71,16 +71,16 @@
    "gpu": 5.6277,
    "cpu": 50.0233,
    "others": {
-    "MACE c16L0:gpu": 1.2331,
-    "MACE c16L0:cpu": 2.1912,
+    "MACE c16L0:gpu": 1.9279,
+    "MACE c16L0:cpu": 2.3566,
     "PACE f2971:cpu": 3.628,
     "PACE f2971:gpu": 3.0712
    },
    "rows": {
     "ace-jax:gpu": "sulis-gpu-memfrac-0.jsonl acejax-ace float64",
-    "MACE c16L0:gpu": "sulis-gpu-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:gpu": "sulis-gpu-v2.jsonl mace float64",
     "ace-jax:cpu": "sulis-cpu-128x1-dag.jsonl acejax-ace float64",
-    "MACE c16L0:cpu": "sulis-cpu-128x1-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:cpu": "sulis-cpu-128x1-mace.jsonl mace float64",
     "PACE f2971:cpu": "sulis-cpu-128x1.jsonl mlpace float64",
     "PACE f2971:gpu": "sulis-gpu-pace-dev.jsonl mlpace float64"
    }
@@ -92,16 +92,16 @@
    "gpu": 3.1203,
    "cpu": 50.0233,
    "others": {
-    "MACE c16L0:gpu": 1.2331,
-    "MACE c16L0:cpu": 2.1912,
+    "MACE c16L0:gpu": 1.9279,
+    "MACE c16L0:cpu": 2.3566,
     "PACE f2971:cpu": 3.628,
     "PACE f2971:gpu": 3.0712
    },
    "rows": {
     "ace-jax:gpu": "sulis-gpu-acejax-auto.jsonl acejax-ace float64",
-    "MACE c16L0:gpu": "sulis-gpu-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:gpu": "sulis-gpu-v2.jsonl mace float64",
     "ace-jax:cpu": "sulis-cpu-128x1-dag.jsonl acejax-ace float64",
-    "MACE c16L0:cpu": "sulis-cpu-128x1-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:cpu": "sulis-cpu-128x1-mace.jsonl mace float64",
     "PACE f2971:cpu": "sulis-cpu-128x1.jsonl mlpace float64",
     "PACE f2971:gpu": "sulis-gpu-pace-dev.jsonl mlpace float64"
    }
@@ -113,16 +113,16 @@
    "gpu": 3.1203,
    "cpu": 50.0233,
    "others": {
-    "MACE c16L0:gpu": 1.2331,
-    "MACE c16L0:cpu": 2.1912,
+    "MACE c16L0:gpu": 1.9279,
+    "MACE c16L0:cpu": 2.3566,
     "PACE f2971:cpu": 3.628,
     "PACE f2971:gpu": 3.0712
    },
    "rows": {
     "ace-jax:gpu": "sulis-gpu-acejax-auto.jsonl acejax-ace float64",
-    "MACE c16L0:gpu": "sulis-gpu-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:gpu": "sulis-gpu-v2.jsonl mace float64",
     "ace-jax:cpu": "sulis-cpu-128x1-dag.jsonl acejax-ace float64",
-    "MACE c16L0:cpu": "sulis-cpu-128x1-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:cpu": "sulis-cpu-128x1-mace.jsonl mace float64",
     "PACE f2971:cpu": "sulis-cpu-128x1.jsonl mlpace float64",
     "PACE f2971:gpu": "sulis-gpu-pace-dev.jsonl mlpace float64"
    }
@@ -134,16 +134,16 @@
    "gpu": 3.0521,
    "cpu": 50.0233,
    "others": {
-    "MACE c16L0:gpu": 1.2331,
-    "MACE c16L0:cpu": 2.1912,
+    "MACE c16L0:gpu": 1.9279,
+    "MACE c16L0:cpu": 2.3566,
     "PACE f2971:cpu": 3.628,
     "PACE f2971:gpu": 3.0712
    },
    "rows": {
     "ace-jax:gpu": "sulis-gpu-jaxmd-tight-o4d20-lammps.jsonl acejax-ace float64",
-    "MACE c16L0:gpu": "sulis-gpu-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:gpu": "sulis-gpu-v2.jsonl mace float64",
     "ace-jax:cpu": "sulis-cpu-128x1-dag.jsonl acejax-ace float64",
-    "MACE c16L0:cpu": "sulis-cpu-128x1-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:cpu": "sulis-cpu-128x1-mace.jsonl mace float64",
     "PACE f2971:cpu": "sulis-cpu-128x1.jsonl mlpace float64",
     "PACE f2971:gpu": "sulis-gpu-pace-dev.jsonl mlpace float64"
    }
@@ -155,16 +155,16 @@
    "gpu": 3.0521,
    "cpu": 50.0233,
    "others": {
-    "MACE c16L0:gpu": 1.2331,
-    "MACE c16L0:cpu": 2.1912,
+    "MACE c16L0:gpu": 1.9279,
+    "MACE c16L0:cpu": 2.3566,
     "PACE f2971:cpu": 3.628,
     "PACE f2971:gpu": 3.0712
    },
    "rows": {
     "ace-jax:gpu": "sulis-gpu-jaxmd-tight-o4d20-lammps.jsonl acejax-ace float64",
-    "MACE c16L0:gpu": "sulis-gpu-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:gpu": "sulis-gpu-v2.jsonl mace float64",
     "ace-jax:cpu": "sulis-cpu-128x1-dag.jsonl acejax-ace float64",
-    "MACE c16L0:cpu": "sulis-cpu-128x1-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:cpu": "sulis-cpu-128x1-mace.jsonl mace float64",
     "PACE f2971:cpu": "sulis-cpu-128x1.jsonl mlpace float64",
     "PACE f2971:gpu": "sulis-gpu-pace-dev.jsonl mlpace float64"
    }
@@ -176,16 +176,16 @@
    "gpu": 3.0521,
    "cpu": 3.2862,
    "others": {
-    "MACE c16L0:gpu": 1.2331,
-    "MACE c16L0:cpu": 2.1912,
+    "MACE c16L0:gpu": 1.9279,
+    "MACE c16L0:cpu": 2.3566,
     "PACE f2971:cpu": 3.628,
     "PACE f2971:gpu": 3.0712
    },
    "rows": {
     "ace-jax:gpu": "sulis-gpu-jaxmd-tight-o4d20-lammps.jsonl acejax-ace float64",
-    "MACE c16L0:gpu": "sulis-gpu-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:gpu": "sulis-gpu-v2.jsonl mace float64",
     "ace-jax:cpu": "sulis-cpu-128x1-ffi.jsonl acejax-ace float64",
-    "MACE c16L0:cpu": "sulis-cpu-128x1-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:cpu": "sulis-cpu-128x1-mace.jsonl mace float64",
     "PACE f2971:cpu": "sulis-cpu-128x1.jsonl mlpace float64",
     "PACE f2971:gpu": "sulis-gpu-pace-dev.jsonl mlpace float64"
    }
@@ -197,19 +197,19 @@
    "gpu": 3.0521,
    "cpu": 3.2862,
    "others": {
-    "MACE c16L0:gpu": 1.2331,
+    "MACE c16L0:gpu": 1.9279,
     "GRACE-2L 2l_c16:cpu": 24.0355,
-    "MACE c16L0:cpu": 2.1912,
+    "MACE c16L0:cpu": 2.3566,
     "PACE f2971:cpu": 3.628,
     "GRACE-2L 2l_c16:gpu": 8.9594,
     "PACE f2971:gpu": 3.0712
    },
    "rows": {
     "ace-jax:gpu": "sulis-gpu-jaxmd-tight-o4d20-lammps.jsonl acejax-ace float64",
-    "MACE c16L0:gpu": "sulis-gpu-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:gpu": "sulis-gpu-v2.jsonl mace float64",
     "ace-jax:cpu": "sulis-cpu-128x1-ffi.jsonl acejax-ace float64",
     "GRACE-2L 2l_c16:cpu": "sulis-cpu-64x2-grace2l.jsonl grace-2l float64",
-    "MACE c16L0:cpu": "sulis-cpu-128x1-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:cpu": "sulis-cpu-128x1-mace.jsonl mace float64",
     "PACE f2971:cpu": "sulis-cpu-128x1.jsonl mlpace float64",
     "GRACE-2L 2l_c16:gpu": "sulis-gpu-grace2l.jsonl grace-2l float64",
     "PACE f2971:gpu": "sulis-gpu-pace-dev.jsonl mlpace float64"
@@ -222,19 +222,19 @@
    "gpu": 1.6093,
    "cpu": 3.2862,
    "others": {
-    "MACE c16L0:gpu": 1.2331,
+    "MACE c16L0:gpu": 1.9279,
     "GRACE-2L 2l_c16:cpu": 24.0355,
-    "MACE c16L0:cpu": 2.1912,
+    "MACE c16L0:cpu": 2.3566,
     "PACE f2971:cpu": 3.628,
     "GRACE-2L 2l_c16:gpu": 8.9594,
     "PACE f2971:gpu": 3.0712
    },
    "rows": {
     "ace-jax:gpu": "sulis-gpu-cueq.jsonl acejax-ace float64",
-    "MACE c16L0:gpu": "sulis-gpu-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:gpu": "sulis-gpu-v2.jsonl mace float64",
     "ace-jax:cpu": "sulis-cpu-128x1-ffi.jsonl acejax-ace float64",
     "GRACE-2L 2l_c16:cpu": "sulis-cpu-64x2-grace2l.jsonl grace-2l float64",
-    "MACE c16L0:cpu": "sulis-cpu-128x1-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:cpu": "sulis-cpu-128x1-mace.jsonl mace float64",
     "PACE f2971:cpu": "sulis-cpu-128x1.jsonl mlpace float64",
     "GRACE-2L 2l_c16:gpu": "sulis-gpu-grace2l.jsonl grace-2l float64",
     "PACE f2971:gpu": "sulis-gpu-pace-dev.jsonl mlpace float64"
@@ -247,19 +247,19 @@
    "gpu": 1.6093,
    "cpu": 3.2862,
    "others": {
-    "MACE c16L0:gpu": 1.2331,
+    "MACE c16L0:gpu": 1.9279,
     "GRACE-2L 2l_c16:cpu": 24.0355,
-    "MACE c16L0:cpu": 2.1912,
+    "MACE c16L0:cpu": 2.3566,
     "PACE f2971:cpu": 3.628,
     "GRACE-2L 2l_c16:gpu": 8.9594,
     "PACE f2971:gpu": 3.0712
    },
    "rows": {
     "ace-jax:gpu": "sulis-gpu-cueq.jsonl acejax-ace float64",
-    "MACE c16L0:gpu": "sulis-gpu-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:gpu": "sulis-gpu-v2.jsonl mace float64",
     "ace-jax:cpu": "sulis-cpu-128x1-ffi.jsonl acejax-ace float64",
     "GRACE-2L 2l_c16:cpu": "sulis-cpu-64x2-grace2l.jsonl grace-2l float64",
-    "MACE c16L0:cpu": "sulis-cpu-128x1-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:cpu": "sulis-cpu-128x1-mace.jsonl mace float64",
     "PACE f2971:cpu": "sulis-cpu-128x1.jsonl mlpace float64",
     "GRACE-2L 2l_c16:gpu": "sulis-gpu-grace2l.jsonl grace-2l float64",
     "PACE f2971:gpu": "sulis-gpu-pace-dev.jsonl mlpace float64"
@@ -272,19 +272,19 @@
    "gpu": 1.2328,
    "cpu": 3.2862,
    "others": {
-    "MACE c16L0:gpu": 1.2331,
+    "MACE c16L0:gpu": 1.9279,
     "GRACE-2L 2l_c16:cpu": 24.0355,
-    "MACE c16L0:cpu": 2.1912,
+    "MACE c16L0:cpu": 2.3566,
     "PACE f2971:cpu": 3.628,
     "GRACE-2L 2l_c16:gpu": 8.9594,
     "PACE f2971:gpu": 3.0712
    },
    "rows": {
     "ace-jax:gpu": "sulis-gpu-cudak.jsonl acejax-ace float64",
-    "MACE c16L0:gpu": "sulis-gpu-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:gpu": "sulis-gpu-v2.jsonl mace float64",
     "ace-jax:cpu": "sulis-cpu-128x1-ffi.jsonl acejax-ace float64",
     "GRACE-2L 2l_c16:cpu": "sulis-cpu-64x2-grace2l.jsonl grace-2l float64",
-    "MACE c16L0:cpu": "sulis-cpu-128x1-mace_xl.jsonl mace-xl float64",
+    "MACE c16L0:cpu": "sulis-cpu-128x1-mace.jsonl mace float64",
     "PACE f2971:cpu": "sulis-cpu-128x1.jsonl mlpace float64",
     "GRACE-2L 2l_c16:gpu": "sulis-gpu-grace2l.jsonl grace-2l float64",
     "PACE f2971:gpu": "sulis-gpu-pace-dev.jsonl mlpace float64"
@@ -319,6 +319,56 @@
    "commit": "41dea40",
    "date": "2026-11-13T01:51:53Z",
    "subject": "Faster C++ and CUDA kernels: SIMD lanes on the CPU, a DAG pass without atomic adds on the GPU (#157)",
+   "gpu": 0.7476,
+   "cpu": 1.5249,
+   "others": {
+    "MACE c16L0:gpu": 0.6469,
+    "GRACE-2L 2l_c16:cpu": 0.8078,
+    "PACE f2971:cpu": 1.7098,
+    "MACE c16L0:cpu": 0.59,
+    "GRACE-2L 2l_c16:gpu": 1.4649,
+    "PACE f2971:gpu": 1.4632
+   },
+   "rows": {
+    "ace-jax:gpu": "sulis-gpu-cudak.jsonl acejax-ace float64",
+    "MACE c16L0:gpu": "sulis-gpu-symx3.jsonl mace-symx3 float64",
+    "ace-jax:cpu": "sulis-cpu-128x1-ffi.jsonl acejax-ace float64",
+    "GRACE-2L 2l_c16:cpu": "sulis-cpu-32x4-gracert.jsonl grace-rt mixed",
+    "PACE f2971:cpu": "sulis-cpu-32x4-gracert.jsonl pace-rt float64",
+    "MACE c16L0:cpu": "sulis-cpu-32x4-symx3.jsonl mace-symx3 float64",
+    "GRACE-2L 2l_c16:gpu": "sulis-gpu-gracert.jsonl grace-rt mixed",
+    "PACE f2971:gpu": "sulis-gpu-gracert.jsonl pace-rt float64"
+   }
+  },
+  {
+   "commit": "9115405",
+   "date": "2026-11-13T04:04:34Z",
+   "subject": "Mixed precision for the C++ and CUDA kernels (opt-in) (#159)",
+   "gpu": 0.7476,
+   "cpu": 1.5249,
+   "others": {
+    "MACE c16L0:gpu": 0.6469,
+    "GRACE-2L 2l_c16:cpu": 0.8078,
+    "PACE f2971:cpu": 1.7098,
+    "MACE c16L0:cpu": 0.59,
+    "GRACE-2L 2l_c16:gpu": 1.4649,
+    "PACE f2971:gpu": 1.4632
+   },
+   "rows": {
+    "ace-jax:gpu": "sulis-gpu-cudak.jsonl acejax-ace float64",
+    "MACE c16L0:gpu": "sulis-gpu-symx3.jsonl mace-symx3 float64",
+    "ace-jax:cpu": "sulis-cpu-128x1-ffi.jsonl acejax-ace float64",
+    "GRACE-2L 2l_c16:cpu": "sulis-cpu-32x4-gracert.jsonl grace-rt mixed",
+    "PACE f2971:cpu": "sulis-cpu-32x4-gracert.jsonl pace-rt float64",
+    "MACE c16L0:cpu": "sulis-cpu-32x4-symx3.jsonl mace-symx3 float64",
+    "GRACE-2L 2l_c16:gpu": "sulis-gpu-gracert.jsonl grace-rt mixed",
+    "PACE f2971:gpu": "sulis-gpu-gracert.jsonl pace-rt float64"
+   }
+  },
+  {
+   "commit": "30deb33",
+   "date": "2026-11-13T09:45:34Z",
+   "subject": "bench: plot the kernel's mixed-precision line for the small models (#163)",
    "gpu": 0.7476,
    "cpu": 1.5249,
    "others": {
