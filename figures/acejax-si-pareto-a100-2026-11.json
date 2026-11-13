@@ -435,24 +435,24 @@
     },
     {
      "size": "o4d14",
-     "cost_us": 0.19549560546874997,
+     "cost_us": 0.21679809570312503,
      "qoi": 0.861,
      "rmse_F": 0.11766282959020818,
-     "code": "acejax-ace float64 lammps ffi ffi_precision=mixed"
+     "code": "acejax-ace float64 lammps ffi"
     },
     {
      "size": "o4d16",
-     "cost_us": 0.30162353515624996,
+     "cost_us": 0.34934814453125,
      "qoi": 0.641,
      "rmse_F": 0.10077649150223103,
-     "code": "acejax-ace float64 lammps ffi ffi_precision=mixed"
+     "code": "acejax-ace float64 lammps ffi"
     },
     {
      "size": "o4d20",
-     "cost_us": 1.133133544921875,
+     "cost_us": 1.5249389648437501,
      "qoi": 0.385,
      "rmse_F": 0.0816149945670223,
-     "code": "acejax-ace float64 lammps ffi ffi_precision=mixed"
+     "code": "acejax-ace float64 lammps ffi"
     }
    ]
   },
@@ -737,5 +737,5 @@
    ]
   }
  },
- "source_cpu": "series_cpu: the CPU QoI panel (xaxis x4: cost_us on one 128-core Sulis CPU node; customdata qoi, rmse_F, code) of ace-jax 41dea40 docs/user/assets/benchmarks/si_accuracy_cost.json; ace_ffi there is ace-jax's C++ kernel (SIMD lanes, PR 157); gap is the GAP refit (glue), CPU only. Then ace_ffi o4d14, o4d16 and o4d20 replaced by the opt-in mixed-precision kernel (ace-jax 9115405, PR 159: product-basis DAG in float32, the rest float64), from bench/accuracy_cost/results/sulis/sulis-cpu-128x1-ffi-mixed.jsonl (node051; its float64 control there: 0.217 / 0.333 / 1.572); their qoi and rmse_F are the float64 values (PR 159: no QoI moves by more than 0.013 tolerance). Smaller models were not timed mixed (order 3: no gain)."
+ "source_cpu": "series_cpu: the CPU QoI panel (xaxis x4: cost_us on one 128-core Sulis CPU node; customdata qoi, rmse_F, code) of ace-jax 41dea40 docs/user/assets/benchmarks/si_accuracy_cost.json; ace_ffi there is ace-jax's C++ kernel (SIMD lanes, PR 157); gap is the GAP refit (glue), CPU only."
 }
