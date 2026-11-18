@@ -13,8 +13,13 @@ full-height slide column). --data reads another points file; the outputs are
 then named after its stem (<stem>.png, <stem>-2panel.png, <stem>-stacked.png).
 figures/acejax-si-pareto-a100-2026-11.json holds the timings after ace-jax
 PR 152 (GRACE in grace-runtime, MACE in Symmetrix 0.3.0) for the FHI deck.
+figures/acejax-si-pareto-a100-2026-12.json adds the foundation models of ace-jax
+PR 165 (MACE-MH-1, GRACE-OMAT; zero-shot and fine-tuned; see its "source_fm").
+--fm draws them on the stacked canvas (<stem>-fm.png, CPU over A100, FHI deck);
+--poster draws the A100 panel alone as a vector figure with type sized for the
+A0 poster (figures/acejax-si-pareto-poster.pdf).
 
-    uv run --with matplotlib plot_acejax_pareto.py [--two-panel | --stacked] [--data FILE]
+    uv run --with matplotlib plot_acejax_pareto.py [--two-panel | --stacked | --uq-front | --fm | --poster] [--data FILE]
 """
 
 from __future__ import annotations
@@ -199,16 +204,128 @@ def uq_front(d: dict, out: Path) -> None:
     return fig
 
 
+# --fm / --poster: foundation models, zero-shot -> fine-tuned, against the bespoke models.
+FM_STYLE = {"mace_fm": ("#4a3aa7", "*", 13), "grace_fm": ("#a0522d", "s", 7.5)}
+FM_BESPOKE = ["pace", "mace_L0", "mace_L1", "nep", "grace", "grace_2l"]
+X_TICKS_FM = [0.03, 0.1, 0.3, 1, 3, 10]
+# label anchor per (panel, model): (x factor, y factor on the zero-shot point, ha)
+FM_LABEL = {
+    ("gpu", "MACE-MH-1"): (1.25, 1.0, "left"), ("gpu", "GRACE-2L-OMAT"): (0.86, 1.0, "right"),
+    ("gpu", "GRACE-1L-OMAT"): (0.86, 1.0, "right"),
+    ("cpu", "MACE-MH-1"): (1.25, 1.0, "left"), ("cpu", "GRACE-2L-OMAT"): (0.86, 1.0, "right"),
+    ("cpu", "GRACE-1L-OMAT"): (0.86, 1.0, "right"),
+}
+
+
+def fm_panel(ax, series, target, x_ticks, which, fs=1.0, xlabel=None, xmax=None):
+    """QoI error against cost: linear ACE in colour, other bespoke models grey, each foundation
+    model as an arrow from its zero-shot point (hollow) to its fine-tuned one (filled, seed range)."""
+    grey = {f: ("", GREY, STYLE_ALL[f][2], "-", STYLE_ALL[f][4]) for f in FM_BESPOKE}
+    col = {f: UQ_STYLE[f] for f in UQ_STYLE if f in series}
+    draw(ax, {"series": series, "target_qoi": target}, "qoi", target, "target",
+         [0.2, 0.3, 0.5, 1, 2, 3], "QoI error vs DFT", styles=grey | col, x_ticks=x_ticks)
+    for line in ax.lines:
+        if line.get_color() == GREY:
+            line.set_linewidth(1.3 * fs)
+            line.set_zorder(1.5)
+            line.set_markersize(4.5 * fs)
+        elif line.get_marker() not in (None, "None", ""):
+            line.set_linewidth(2 * fs)
+            line.set_markersize(6 * fs)
+    for fam, (c, mk, ms) in FM_STYLE.items():
+        pts = [p for p in series[fam]["points"] if p.get("precision") != "mixed-extra"]
+        for model in dict.fromkeys(p["model"] for p in pts):
+            z = next(p for p in pts if p["model"] == model and p["stage"] == "zero-shot")
+            f = next(p for p in pts if p["model"] == model and p["stage"] == "fine-tuned")
+            ax.annotate("", xy=(f["cost_us"], f["qoi_max"] * 1.06), xytext=(z["cost_us"], z["qoi"] / 1.08),
+                        zorder=5, arrowprops=dict(arrowstyle="-|>", color=c, lw=1.6 * fs, mutation_scale=11 * fs))
+            ax.plot([z["cost_us"]], [z["qoi"]], marker=mk, ms=ms * fs, mfc="white", mec=c, mew=1.6 * fs, ls="", zorder=6)
+            ax.plot([f["cost_us"]] * 2, [f["qoi_min"], f["qoi_max"]], color=c, lw=1.6 * fs, zorder=6,
+                    solid_capstyle="butt")
+            ax.plot([f["cost_us"]], [f["qoi"]], marker=mk, ms=ms * fs, mfc=c, mec=c, ls="", zorder=7)
+            kx, ky, ha = FM_LABEL[(which, model)]
+            ax.text(z["cost_us"] * kx, z["qoi"] * ky, model, ha=ha, va="center", fontsize=9 * fs, color=c,
+                    zorder=7, bbox=dict(boxstyle="square,pad=0.1", fc="white", ec="none", alpha=0.85))
+    if xmax:
+        ax.set_xlim(right=xmax)
+    if xlabel:
+        ax.set_xlabel(xlabel, fontsize=10.5 * fs, color=INK)
+    ax.set_ylabel("QoI error vs DFT", fontsize=10.5 * fs, color=INK)
+    ax.tick_params(labelsize=10 * fs)
+    for t in ax.texts:
+        if t.get_text() == "target":
+            t.set_fontsize(10 * fs)
+
+
+def fm_legend_handles(series, fs=1.0):
+    from matplotlib.lines import Line2D
+    h = [Line2D([], [], color=c, marker=m, lw=2 * fs, ms=6 * fs, label=lab)
+         for f, (lab, c, m, _, _) in UQ_STYLE.items() if f in series]
+    h += [Line2D([], [], color=GREY, marker="D", lw=1.3 * fs, ms=4.5 * fs, label="MACE, GRACE, NEP, PACE from scratch"),
+          Line2D([], [], color=MUTED, marker="s", mfc="white", ls="", ms=7 * fs, mew=1.6 * fs, label="foundation model, zero-shot"),
+          Line2D([], [], color=MUTED, marker="s", ls="", ms=7 * fs, label="fine-tuned (3 seeds)")]
+    return h
+
+
+def fm_stacked(d: dict, out: Path) -> None:
+    """FHI slide: CPU panel over A100 panel, on the --stacked canvas."""
+    fig, (ax_c, ax_g) = plt.subplots(2, 1, figsize=STACKED_FIGSIZE, dpi=250)
+    fm_panel(ax_c, d["series_cpu"], d["target_qoi"], X_TICKS_CPU, "cpu")
+    fm_panel(ax_g, d["series"], d["target_qoi"], X_TICKS_FM, "gpu", xmax=40)
+    ax_c.set_xlabel("")
+    ax_c.set_title("QoI error against CPU-node cost", loc="left", fontsize=11.5, color=INK, fontweight="bold")
+    ax_g.set_title("QoI error against A100 cost", loc="left", fontsize=11.5, color=INK, fontweight="bold")
+    fig.legend(handles=fm_legend_handles(d["series_cpu"]), loc="lower center", ncol=2, frameon=False,
+               fontsize=7.4, labelcolor=INK, handlelength=1.6, columnspacing=0.6)
+    fig.patch.set_alpha(0)
+    for ax, pos in zip((ax_c, ax_g), STACKED_AX_POS):
+        ax.set_position(pos)
+    fig.savefig(out, dpi=200, transparent=True)
+
+
+def fm_poster(d: dict, out: Path) -> None:
+    """A0 poster: the A100 panel alone, vector, white background. Placed about 250 mm wide, so
+    1 pt here prints as about 1.5 pt: the smallest type (13.5 pt) prints at 20 pt."""
+    plt.rcParams["pdf.fonttype"] = 42
+    plt.rcParams["font.family"] = ["Arial", "Helvetica", "DejaVu Sans"]
+    fs = 1.5
+    fig, ax = plt.subplots(figsize=(6.6, 5.0))
+    fm_panel(ax, d["series"], d["target_qoi"], X_TICKS_FM, "gpu", fs=fs, xmax=45,
+             xlabel="cost on one A100 GPU (µs per atom per MD step)")
+    ax.set_ylabel("error on 21 silicon properties vs DFT", fontsize=10.5 * fs, color=INK)
+    ax.set_ylim(bottom=0.085)   # room for the legend under the data
+    ax.legend(handles=fm_legend_handles(d["series"], fs), loc="lower left", frameon=True, facecolor="white",
+              edgecolor="none", framealpha=0.9, fontsize=9 * fs, labelcolor=INK, handlelength=1.8, borderaxespad=0.3)
+    fig.tight_layout(pad=0.4)
+    fig.savefig(out, facecolor="white")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--two-panel", action="store_true", help="force RMSE and QoI panels side by side")
     ap.add_argument("--stacked", action="store_true", help="force RMSE and QoI panels one above the other")
     ap.add_argument("--uq-front", action="store_true",
                     help="QoI error on CPU (with GAP) over A100, UQ-capable models in colour, both Pareto fronts")
+    ap.add_argument("--fm", action="store_true",
+                    help="foundation models zero-shot -> fine-tuned, CPU over A100, stacked canvas (needs the 2026-12 data)")
+    ap.add_argument("--poster", action="store_true",
+                    help="foundation-model A100 panel as a vector figure for the A0 poster (needs the 2026-12 data)")
     ap.add_argument("--data", type=Path, default=DATA, help="points file (default: %(default)s)")
     args = ap.parse_args()
     d = json.loads(args.data.read_text())
     stem = args.data.with_suffix("")
+
+    if args.fm:
+        out = Path(f"{stem}-fm.png")
+        fm_stacked(d, out)
+        print("wrote", out)
+        return
+
+    if args.poster:
+        out = HERE / "figures" / "acejax-si-pareto-poster.pdf"
+        fm_poster(d, out)
+        print("wrote", out)
+        return
 
     if args.uq_front:
         out = Path(f"{stem}-uq-front.png")
