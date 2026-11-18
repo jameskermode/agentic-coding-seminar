@@ -216,7 +216,7 @@
 // ── evidence 1 and 2 ─────────────────────────────────────────
 #grid(
   columns: (1fr, 1fr), column-gutter: gap,
-  evidence(1, [8 weeks], [ace-jax: a new simulation code], height: 291mm)[
+  evidence(1, [8 weeks], [ace-jax: ACE potentials ported to JAX], height: 291mm)[
     #grid(
       columns: (190mm, 1fr), column-gutter: 7mm,
       [
@@ -229,7 +229,7 @@
         #v(4mm)
         *Bespoke* models are fitted from scratch for one material. *Foundation* models are pre-trained broadly, then fine-tuned.
         #v(4mm)
-        *ace-jax* fits bespoke MLIPs with calibrated error bars:
+        *ace-jax* ports a bespoke MLIP to JAX and adds calibrated error bars:
         #v(3mm)
         #bullet[164 of 169 commits co-authored with Claude]
         #v(2mm)
@@ -242,7 +242,7 @@
     #grid(
       columns: (auto, 1fr), column-gutter: 5mm, row-gutter: 3mm, align: horizon,
       chip(c-phys)[Physics], [Forces match finite differences\; energy invariant to rotation],
-      chip(c-ref)[Reference], [Agrees with two independent codes to 5×10#super[−14] eV/atom],
+      chip(c-ref)[Reference], [Matches ACEpotentials.jl#super[1] and ML-PACE#super[2] to 5×10#super[−14] eV/atom],
       chip(c-uq)[Error bars], [90% intervals cover 88–94% of forces, even on unseen defects],
     )
     #v(4mm)
@@ -370,7 +370,7 @@
     #v(3mm)
     #cap[*Thanks* to the ace-jax contributors and my group. HetSys is funded by EPSRC (EP/S022848/1, EP/Y035429/1). Computing: Sulis (EPSRC EP/T022108/1). Claude usage supported by an Anthropic AI for Science grant.]
     #v(3mm)
-    #cap[Preprint: J. R. Kermode, arXiv:2611.08678 (2026)\; Zenodo 10.5281/zenodo.23986930. Benchmark: terminal-bench-science.ai. Data: GAP-18, Bartók et al., Phys. Rev. X (2018).]
+    #cap[#super[1]Witt et al., J. Chem. Phys. (2023). #super[2]Lysogorskiy et al., npj Comput. Mater. (2021). Preprint: J. R. Kermode, arXiv:2611.08678 (2026)\; Zenodo 10.5281/zenodo.23986930. Benchmark: terminal-bench-science.ai. Data: GAP-18, Bartók et al., Phys. Rev. X (2018).]
     #v(1fr)
     #image("figures/ukri-epsrc-logo.png", width: 80mm)
   ],
