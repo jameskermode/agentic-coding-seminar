@@ -225,13 +225,17 @@
         #cap[Lower left is better. Grey: other from-scratch models. Arrows: foundation models, as published → fine-tuned (6 Å cutoff, not 5 Å\; shared-node timings).]
       ],
       [
-        Machine-learned force fields with calibrated error bars, written from scratch and open source.
-        #v(6mm)
+        *MLIPs* (machine-learned interatomic potentials) predict the forces on atoms, trained on quantum-mechanical data.
+        #v(4mm)
+        *Bespoke* models are fitted from scratch for one material. *Foundation* models are pre-trained broadly, then fine-tuned.
+        #v(4mm)
+        *ace-jax* fits bespoke MLIPs with calibrated error bars:
+        #v(3mm)
         #bullet[164 of 169 commits co-authored with Claude]
-        #v(5mm)
-        #bullet[More tests than library: 30.8k against 24.7k lines]
-        #v(5mm)
-        #bullet[Fine-tuned foundation models reach or beat its accuracy, at 2–8× the cost]
+        #v(2mm)
+        #bullet[More test code than library code]
+        #v(2mm)
+        #bullet[Fine-tuned foundation models reach or beat it, at 2–8× the cost]
       ],
     )
     #v(4mm)
@@ -345,18 +349,19 @@
       box(width: 15mm, height: 15mm, fill: white, radius: 7.5mm, align(center + horizon, text(size: heading-size, weight: "bold", fill: accent2, n))),
       align(horizon, body),
     )
-    #step([1])[Pick a bug to plant in ace-jax: a scrambled symmetry coupling, a flipped stress sign or a wrong force.]
-    #v(10mm)
-    #step([2])[Watch the physics checks catch it in seconds.]
-    #v(10mm)
-    #step([3])[Watch Claude Code find the cause and fix it, without touching the tests.]
     #v(1fr)
+    #step([1])[Pick a bug to plant in ace-jax: a scrambled symmetry coupling, a flipped stress sign or a wrong force.]
+    #v(1fr)
+    #step([2])[Watch the physics checks catch it in seconds.]
+    #v(1fr)
+    #step([3])[Watch Claude Code find the cause and fix it, without touching the tests.]
+    #v(1.4fr)
     #text(size: body-size, fill: rgb("#CFE3F5"))[About 90 seconds. The loop from the top of this poster, live.]
   ],
   block(height: 210mm, width: 100%)[
     #grid(columns: 3, column-gutter: 1fr,
       qr("figures/qr-acejax.png", [ace-jax code]),
-      qr("figures/qr-arxiv.png", [The preprint]),
+      qr("figures/qr-arxiv.png", [Calibrated UQ preprint]),
       qr("figures/qr-repo.png", [Slides and this poster]),
     )
     #v(4mm)
