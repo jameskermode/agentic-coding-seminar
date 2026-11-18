@@ -92,7 +92,9 @@ named `*-size` constants at its top. `./check_poster.sh [preview.png]` compiles 
 `agentic-science-poster.pdf` (committed) and fails if the result is not exactly one A0
 page, a font is not embedded, a raster image is under 150 dpi at placed size (100 dpi
 for the `figures/poster-app-*` photographs), or a type size falls below 20 pt (28 pt
-body). Overflow inside a panel still has to be checked by eye on the preview. A laptop
+body). Overflow inside a panel still has to be checked by eye on the preview. `poster-loop-figure.typ` imports the poster's `loop-diagram` and compiles it alone to
+`figures/closed-loop.pdf` (`typst compile poster-loop-figure.typ figures/closed-loop.pdf`),
+which the FHI deck shows after the Agentic Loop slide; recompile it if the diagram changes. A laptop
 demo ("Break the physics") is planned in `poster-demo/`. Design and plan:
 `docs/superpowers/`.
 
