@@ -148,9 +148,9 @@
 // ── headline ─────────────────────────────────────────────────
 #block(height: 114mm, width: 100%, fill: accent2, radius: 5mm, inset: (x: 12mm, y: 8mm), align(horizon)[
   #set par(leading: 0.32em)
-  #text(size: headline-size, weight: "bold", fill: white)[In atomistic materials modelling, an AI agent can check \ its science in software.]
+  #text(size: headline-size, weight: "bold", fill: white)[In atomistic materials modelling, an AI agent can close \ the loop on its science in software.]
   #v(4mm)
-  #text(size: sub-size, fill: rgb("#CFE3F5"))[Our models are fast surrogates for quantum mechanics, so the reference answer exists, at a known (high) cost. That lets physical laws, reference codes and calibrated error bars close the loop in minutes.]
+  #text(size: sub-size, fill: rgb("#CFE3F5"))[Our models are fast surrogates for quantum mechanics, so the reference answer exists, at a known (high) cost. That lets physical laws, reference codes and calibrated error bars check each result in minutes.]
 ])
 #v(gap)
 
