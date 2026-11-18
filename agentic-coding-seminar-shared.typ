@@ -2236,8 +2236,6 @@ while not done:
     ]
   })
 
-  // CUT (fhi trim): set fhi-trimmed = false at the top of this file to restore
-  #if not cut-fhi [
   // TRIM?
   #slide(title: "ace-jax: performance")[
     #v(-0.4em)
@@ -2257,7 +2255,6 @@ while not done:
     #v(1fr)
     #text(size: 9pt, fill: gray)[CUDA kernel developed with an external contributor, also heavily Claude-assisted\; \#157 and \#159 by me with Claude. Sulis: one A100 GPU or one 128-core CPU node (EPSRC EP/T022108/1). Source: ace-jax docs/dev/accuracy-cost-results.md and bench/accuracy_cost/results.]
   ]
-  ] // end CUT (fhi trim)
 
 ]
 
