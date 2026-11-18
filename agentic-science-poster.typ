@@ -18,7 +18,7 @@
 
 // Every type size on the sheet is one of these. Floors (check_poster.sh): body 28 pt, anything 20 pt.
 #let title-size = 50pt
-#let headline-size = 82pt
+#let headline-size = 78pt
 #let sub-size = 37pt
 #let heading-size = 36pt
 #let number-size = 54pt
@@ -131,10 +131,10 @@
 // ═════════════════════════ the sheet ═════════════════════════
 
 // ── title band ───────────────────────────────────────────────
-#block(height: 70mm, width: 100%, grid(
+#block(height: 62mm, width: 100%, grid(
   columns: (1fr, auto, auto), column-gutter: 10mm, align: horizon,
   [
-    #text(size: title-size, weight: "bold", fill: accent2)[Agentic Science with Claude Code: From Software to Paper in Materials Modelling]
+    #text(size: title-size, weight: "bold", fill: accent2)[Agentic Science with Claude Code: \ From Software to Paper in Materials Modelling]
     #v(5mm)
     #text(size: body-size)[*James Kermode* · Warwick Centre for Predictive Modelling, School of Engineering, University of Warwick]
     #h(1fr)
@@ -146,11 +146,11 @@
 #v(gap)
 
 // ── headline ─────────────────────────────────────────────────
-#block(height: 100mm, width: 100%, fill: accent2, radius: 5mm, inset: (x: 12mm, y: 9mm), align(horizon)[
+#block(height: 114mm, width: 100%, fill: accent2, radius: 5mm, inset: (x: 12mm, y: 8mm), align(horizon)[
   #set par(leading: 0.32em)
-  #text(size: headline-size, weight: "bold", fill: white)[In materials modelling, an AI agent can check its science in software.]
+  #text(size: headline-size, weight: "bold", fill: white)[In atomistic materials modelling, an AI agent can check \ its science in software.]
   #v(4mm)
-  #text(size: sub-size, fill: rgb("#CFE3F5"))[Physical laws, independent reference codes and calibrated error bars close the loop in minutes, with no self-driving lab.]
+  #text(size: sub-size, fill: rgb("#CFE3F5"))[Our models are fast surrogates for quantum mechanics, so the reference answer exists, at a known (high) cost. That lets physical laws, reference codes and calibrated error bars close the loop in minutes.]
 ])
 #v(gap)
 
@@ -165,7 +165,7 @@
     [
       #heading[Why model materials?]
       #v(5mm)
-      Simulating atoms lets us discover and design materials in silico and, my focus, understand and prevent how they fail: fracture, friction, plasticity, hydrogen embrittlement. Machine-learned force fields, trained on quantum-mechanical (DFT) reference data, now make million-atom simulations of these processes accurate and affordable.
+      Atomistic simulation lets us discover and design materials in silico and, my focus, understand and prevent how they fail: fracture, friction, plasticity, hydrogen embrittlement. Machine-learned force fields, trained on quantum-mechanical (DFT) reference data, now make million-atom simulations of these processes accurate and affordable.
     ],
     [
       #grid(columns: 6, column-gutter: 5mm,
@@ -199,15 +199,15 @@
     #cap[My GitHub contributions, Nov 2024 – Nov 2026. Claude Code from Oct 2025.]
     #v(5mm)
     #text(size: number-size, weight: "bold", fill: accent)[2,598] #h(2mm) Claude co-authored commits in 12 months\; 28 repositories with ten or more each
-    #v(10mm)
+    #v(7mm)
     #callout("note")[
-      #text(weight: "bold", fill: muted)[Self-driving lab loop] \
-      Robots, samples, consumables. Hours to days per iteration.
+      #text(weight: "bold", fill: muted)[Self-driving labs] \
+      A harder problem: discovering new materials, where only experiment can give the answer.
     ]
     #v(7mm)
     #callout("good")[
       #text(weight: "bold", fill: rgb("#1B5E20"))[This loop] \
-      A laptop or one GPU node. Seconds to minutes per iteration.
+      Problems DFT could solve in principle, but that are too big or too slow for it. The reference exists, so every check runs on a computer.
     ]
   ],
 )
@@ -269,7 +269,7 @@
 #v(gap)
 
 // ── evidence 3: Terminal-Bench-Science ───────────────────────
-#evidence(3, [≈1 hour, \$7–13], [Terminal-Bench-Science: once fully specified, difficulty collapses], height: 132mm)[
+#evidence(3, [≈1 hour, \$7–13], [Terminal-Bench-Science: once fully specified, difficulty collapses], height: 126mm)[
   #grid(
     columns: (1fr, 380mm, 96mm), column-gutter: 7mm,
     [
@@ -314,12 +314,20 @@
     #set text(size: large-size)
     The loop still needs two things from a person: asking the right question, and deciding what counts as correct.
     #v(7mm)
-    We learned both through struggle: years of debugging, deriving and being wrong. For new researchers they will not come automatically, so choose deliberately which friction to keep.
-    #v(14mm)
+    We learned both through struggle: years of debugging, deriving and being wrong. New researchers need that friction chosen deliberately.
+    #v(9mm)
     #grid(
       columns: (1fr, auto), column-gutter: 6mm, align: horizon,
       [
-        *Warwick's HetSys doctoral centre:* foundations by hand in years 1–2\; substantive AI use declared\; understanding assessed by random mini-vivas on submitted code.
+        *HetSys doctoral centre AI policy:*
+        #v(5mm)
+        #bullet(col: rgb("#8A4B00"))[The author is responsible for all content]
+        #v(4mm)
+        #bullet(col: rgb("#8A4B00"))[AI is not an author]
+        #v(4mm)
+        #bullet(col: rgb("#8A4B00"))[Substantive use is declared]
+        #v(6mm)
+        #text(size: body-size)[Plus: foundations by hand in years 1–2, and mini-vivas on submitted code.]
       ],
       stack(spacing: 2mm,
         block(fill: white, inset: 1mm, image("figures/qr-hetsys-policy.png", width: 60mm)),
@@ -355,7 +363,7 @@
     #set par(leading: 0.42em)
     #cap[*Provenance.* The software for these studies was written and run with Claude Code. I specified the analyses, checked the code, results and text, and take responsibility for them. This poster was built the same way, from the repository above.]
     #v(3mm)
-    #cap[*Thanks* to the ace-jax contributors and my group. Computing: Sulis (EPSRC EP/T022108/1). Claude usage supported by an Anthropic AI for Science grant.]
+    #cap[*Thanks* to the ace-jax contributors and my group. HetSys is funded by EPSRC (EP/S022848/1, EP/Y035429/1). Computing: Sulis (EPSRC EP/T022108/1). Claude usage supported by an Anthropic AI for Science grant.]
     #v(3mm)
     #cap[Preprint: J. R. Kermode, arXiv:2611.08678 (2026)\; Zenodo 10.5281/zenodo.23986930. Benchmark: terminal-bench-science.ai. Data: GAP-18, Bartók et al., Phys. Rev. X (2018).]
     #v(1fr)
