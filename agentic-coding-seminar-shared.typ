@@ -814,16 +814,6 @@ while not done:
   )
 ]
 
-// ── FHI: the closed loop (the poster's diagram, figures/closed-loop.pdf from poster-loop-figure.typ) ──
-#if version == "fhi" [
-  #slide(title: "Closing the loop: every check runs on a computer")[
-    #v(-0.2em)
-    #align(center, image("figures/closed-loop.pdf", width: 100%))
-    #v(1fr)
-    #note[#text(size: 15pt)[Wrap the agentic loop in checks the scientist chooses. The patterns that follow are how to build them.]]
-  ]
-]
-
 // ── Agentic vs. Vibe Coding – key differences ────────────────
 // Phase-2 payoff is discipline-specific: "physically correct" for research audiences;
 // generalised to domain correctness for the cross-discipline Brookes audience.
@@ -2855,6 +2845,16 @@ while not done:
   ]
 ]
 ] // end CUT (fhi trim)
+
+// ── FHI: the closed loop (the poster's diagram, figures/closed-loop.pdf from poster-loop-figure.typ) ──
+#if version == "fhi" [
+  #slide(title: "Closing the loop: every check runs on a computer")[
+    #v(-0.2em)
+    #align(center, image("figures/closed-loop.pdf", width: 100%))
+    #v(1fr)
+    #note[#text(size: 15pt)[Both case studies ran inside this loop: the scientist chooses the checks, the agent iterates against them.]]
+  ]
+]
 
 // ── Summary (shared, placed just before Discussion so it's the final synthesis) ──
 #phased-slide(title: "Summary", phases: 5, k => {
