@@ -2103,6 +2103,30 @@ while not done:
     )
   ]
 
+  // Foundation models from ace-jax PR 165 (origin/main 00cb411, read 2026-11-18): MACE-MH-1 and
+  // GRACE-OMAT zero-shot and fine-tuned. plot_acejax_pareto.py --fm --data
+  // figures/acejax-si-pareto-a100-2026-12.json. Same stacked canvas, but the cost axes run further.
+  #slide(title: "Foundation models: fine-tuning closes the accuracy gap only")[
+    #v(-0.5em)
+    #grid(
+      columns: (1fr, auto), gutter: 1em,
+      [
+        #text(size: 14pt)[
+          #bullet[MACE-MH-1 and GRACE-OMAT (1L, 2L), scored zero-shot and after fine-tuning every parameter on the same training split]
+          #bullet[Zero-shot: QoI error 1.1–2.7, two to five times the target. Fine-tuned: 0.29 (MACE-MH-1), 0.23 (GRACE-2L-OMAT), 0.51 (GRACE-1L-OMAT), comparable with the best models fitted from scratch (0.31)]
+          #bullet[Cost on the A100: 6.1 µs/atom-step for fine-tuned MACE-MH-1 and 5.6 for GRACE-2L-OMAT, against 0.75 for linear ACE o4d20 and 1.4–2.5 for MACE L=1 from scratch]
+          #bullet[On the CPU node: 45 and 8.8, against 1.1 for linear ACE]
+          #bullet[A bespoke model is still several times cheaper at the same accuracy, and the linear one keeps its calibrated UQ]
+        ]
+        #v(0.6em)
+        #text(size: 10pt, fill: gray)[ace-jax \#165 (00cb411). Foundation models keep their own architecture and 6 Å cutoff (5 Å elsewhere)\; A100 timings on shared nodes. MACE-MH-1 in Symmetrix 0.3.0 (float64\; 2.5 µs in mixed precision), GRACE in grace-runtime (mixed). Fine-tuned points: mean of three seeds, bar the range.]
+        #v(0.4em)
+        #text(size: 9pt, fill: gray)[Models: MACE-MH-1 (`omat_pbe` head), GRACE-1L-OMAT-large and GRACE-2L-OMAT-large. Figures and tables: ace-jax Performance page.]
+      ],
+      image("figures/acejax-si-pareto-a100-2026-12-fm.png", height: 13.3cm),
+    )
+  ]
+
   #phased-slide(title: "ace-jax: the validation ladder", phases: 3, k => {
     text(size: 14pt)[
       #twocol(
