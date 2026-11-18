@@ -23,6 +23,7 @@ typst compile agentic-coding-seminar-cecam.typ             # CECAM live deck
 typst compile agentic-coding-seminar-cecam-handout.typ     # CECAM handout
 typst compile agentic-coding-seminar-fhi.typ               # FHI Berlin live deck
 typst compile agentic-coding-seminar-fhi-handout.typ       # FHI Berlin handout
+./check_poster.sh                                          # Anthropic in London A0 poster (compiles and checks it)
 ```
 
 The handout PDFs are committed to the repo; the live-deck PDFs are
@@ -79,6 +80,19 @@ content and layout edits there, not in the shims.
 - `handout` — when `true`, every `phased-slide` collapses to its final phase,
   turning the build-up deck into a one-page-per-slide shareable PDF.
 
+### Poster
+
+`agentic-science-poster.typ` is an A0 portrait poster (Anthropic in London: AI and
+Science, 8 Dec 2026). It is standalone: it does not import `deck()` and shares only
+the palette, so edits to it cannot affect the decks. Every type size is one of the
+named `*-size` constants at its top. `./check_poster.sh [preview.png]` compiles it to
+`agentic-science-poster.pdf` (committed) and fails if the result is not exactly one A0
+page, a font is not embedded, a raster image is under 150 dpi at placed size (100 dpi
+for the `figures/poster-app-*` photographs), or a type size falls below 20 pt (28 pt
+body). Overflow inside a panel still has to be checked by eye on the preview. A laptop
+demo ("Break the physics") is planned in `poster-demo/`. Design and plan:
+`docs/superpowers/`.
+
 ### Progressive reveals
 
 `phased-slide(title:, phases:, body)` emits `phases` copies of a slide, passing
@@ -105,6 +119,10 @@ keeps the figures used by already-delivered decks unchanged), plus three JSON si
 `contribution_calendar.json`). Those JSON files are neither committed nor
 gitignored. `figures/mograder_commits.png` and `figures/repo_qr.png` are not
 produced by the script; the QR code came from the `qrcode` library's `qr` CLI.
+The poster's `figures/qr-*.png` were made with the same library; `warwick-*.svg` come from
+the university's academic poster template, `poster-app-*` from the MMM12 Jeju talk (credits
+on the poster), and `uq-model-compare-disc-poster.pdf` is `fig8_model_compare_disc.pdf` from
+`si-qoi-uq-paper`.
 `plot_acejax_pareto.py` (`uv run --with matplotlib plot_acejax_pareto.py`) redraws
 the CECAM ace-jax figure from `figures/acejax-si-pareto-a100.json` (`--two-panel` writes
 `acejax-si-pareto-a100-2panel.png`, force RMSE and QoI side by side with NEP and GRACE added,
@@ -115,7 +133,12 @@ PR 157: ace-jax's faster C++ and CUDA kernels). ace-jax on the CPU in opt-in mix
 (PR 159/163; GRACE is mixed too), on the A100 float64; MACE in Symmetrix (float64), not Symmetrix-XL
 from `figures/acejax-si-pareto-a100-2026-11.json`, drawn tall with
 `--stacked --data figures/acejax-si-pareto-a100-2026-11.json`
-(writes `acejax-si-pareto-a100-2026-11-stacked.png`). `--uq-front` on the same data file writes
+(writes `acejax-si-pareto-a100-2026-11-stacked.png`).
+`figures/acejax-si-pareto-a100-2026-12.json` is the November file plus the foundation
+models of ace-jax PR 165 (MACE-MH-1, GRACE-OMAT, zero-shot and fine-tuned; its
+`source_fm` field). On it, `--fm` writes `acejax-si-pareto-a100-2026-12-fm.png` (stacked
+canvas, CPU over A100; the FHI foundation-model slide) and `--poster` writes the vector
+`acejax-si-pareto-poster.pdf` (A100 panel, type sized for the poster). `--uq-front` on the same data file writes
 `acejax-si-pareto-a100-2026-11-uq-front.png` (QoI error on the CPU, with GAP, over the
 A100; families without calibrated UQ in grey; both Pareto fronts). It shares `--stacked`'s
 canvas and fixed axes positions, so on consecutive slides at the same image height the two
