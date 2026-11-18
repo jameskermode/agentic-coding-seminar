@@ -485,8 +485,6 @@
     "Lessons from Machine-Learned Interatomic Potentials",
     "James Kermode · School of Engineering, University of Warwick",
     "26 November 2026 · Fritz Haber Institute, Theory Department seminar, Berlin",
-    // No disclaimer on the live deck; the shareable handout keeps it.
-    disclaimer: if handout { warwick-disclaimer } else { none },
   )
 ] else [
   #titleslide(
