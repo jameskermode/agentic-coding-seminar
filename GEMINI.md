@@ -32,6 +32,9 @@ typst compile agentic-coding-seminar-mpip-handout.typ
 # FHI version (Presentation / Handout)
 typst compile agentic-coding-seminar-fhi.typ
 typst compile agentic-coding-seminar-fhi-handout.typ
+
+# A0 poster (Anthropic in London, 8 Dec 2026): compiles and checks page size, fonts, image dpi, type sizes
+./check_poster.sh
 ```
 
 ### Statistics and Figures (Python)
@@ -46,6 +49,8 @@ uv run github_claude_stats.py
 
 - `agentic-coding-seminar-shared.typ`: Contains the `#deck(version, handout: false)` function and all slide content.
 - `github_claude_stats.py`: Python script for GitHub API analysis and `matplotlib` rendering.
+- `agentic-science-poster.typ`: Standalone A0 poster (does not use `deck()`; shares only the palette). Built and checked by `check_poster.sh`; `agentic-science-poster.pdf` is committed.
+- `plot_acejax_pareto.py`: ace-jax accuracy-cost figures; `--fm` (FHI foundation-model slide) and `--poster` (poster) read `figures/acejax-si-pareto-a100-2026-12.json`.
 - `figures/`: Contains the generated images used in the slides.
 - `README.md`: Original project documentation.
 
