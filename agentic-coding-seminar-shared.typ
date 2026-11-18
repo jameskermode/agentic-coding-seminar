@@ -2499,7 +2499,7 @@ while not done:
 ] // end CUT (fhi trim)
 
 // ── Anti-pattern 4 — Over-engineering by default (shared) ────
-#phased-slide(title: if cut-fhi { "Anti-pattern 3 – Over-engineering by default" } else { "Anti-pattern 4 – Over-engineering by default" }, phases: 3, k => {
+#phased-slide(title: "Anti-pattern 4 – Over-engineering by default", phases: 3, k => {
   phase(k, 1)[
     #note[
       Models are trained to be agreeable. The agent will never tell you a feature
@@ -2882,12 +2882,12 @@ while not done:
     ],
     [
       #phase(k, 3)[
-        #if cut-fhi [*Three anti-patterns*] else [*Four anti-patterns*]
+        *Four anti-patterns*
         #v(0.15em)
         #text(size: 15pt)[
           #bullet[Dumping unreviewed code on collaborators]
           #bullet[Trusting output you haven't physically verified]
-          #if not cut-fhi [#bullet[Stateful notebooks]]
+          #bullet[Stateful notebooks]
           #bullet[Over-engineering by default]
         ]
       ]
