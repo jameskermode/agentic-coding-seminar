@@ -210,8 +210,8 @@ FM_BESPOKE = ["pace", "mace_L0", "mace_L1", "nep", "grace", "grace_2l"]
 X_TICKS_FM = [0.03, 0.1, 0.3, 1, 3, 10]
 # label anchor per (panel, model): (x factor, y factor on the zero-shot point, ha)
 FM_LABEL = {
-    ("gpu", "MACE-MH-1"): (1.25, 1.0, "left"), ("gpu", "GRACE-2L-OMAT"): (1.3, 0.177, "left"),
-    ("gpu", "GRACE-1L-OMAT"): (0.86, 1.0, "right"),
+    ("gpu", "MACE-MH-1"): (1.3, 0.8, "left"), ("gpu", "GRACE-2L-OMAT"): (0.82, 1.38, "left"),
+    ("gpu", "GRACE-1L-OMAT"): (0.8, 1.0, "right"),
     ("cpu", "MACE-MH-1"): (1.25, 1.0, "left"), ("cpu", "GRACE-2L-OMAT"): (0.86, 1.0, "right"),
     ("cpu", "GRACE-1L-OMAT"): (0.86, 1.0, "right"),
 }

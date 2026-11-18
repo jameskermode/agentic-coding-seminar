@@ -116,7 +116,7 @@
     gate(72, c-ref, [Reference codes], [Independent implementations, at tolerances a human chose])
     gate(118, c-uq, [Calibrated error bars], [Cover the truth at the stated rate, also far from the training data])
     seg(422, 92, 432, 92); head-r(440, 92)
-    node(440, 59, 44, 66, green, rgb("#2E7D32"))[#text(size: label-size, weight: "bold", fill: rgb("#1B5E20"))[Result you can trust]]
+    node(440, 59, 44, 66, green, rgb("#2E7D32"))[#text(size: label-size, weight: "bold", fill: rgb("#1B5E20"))[Result, with evidence to review]]
     // a failed check goes back to the agent
     seg(344, 158, 344, 170, c: amber); seg(344, 170, 182, 170, c: amber); seg(182, 170, 182, 133, c: amber); head-u(182, 125, c: amber)
     place(dx: 190mm, dy: 173mm, box[
@@ -198,7 +198,7 @@
     #v(2mm)
     #cap[My GitHub contributions, Nov 2024 – Nov 2026. Claude Code from Oct 2025.]
     #v(5mm)
-    #text(size: number-size, weight: "bold", fill: accent)[2,598] #h(2mm) Claude co-authored commits in 12 months, across 28 repositories
+    #text(size: number-size, weight: "bold", fill: accent)[2,598] #h(2mm) Claude co-authored commits in 12 months\; 28 repositories with ten or more each
     #v(10mm)
     #callout("note")[
       #text(weight: "bold", fill: muted)[Self-driving lab loop] \
@@ -222,7 +222,7 @@
       [
         #fig("figures/acejax-si-pareto-poster.pdf")
         #v(1.5mm)
-        #cap[Lower left is better. Grey: other models built from scratch. Arrows: foundation models, as published → fine-tuned.]
+        #cap[Lower left is better. Grey: other from-scratch models. Arrows: foundation models, as published → fine-tuned (6 Å cutoff, not 5 Å\; shared-node timings).]
       ],
       [
         Machine-learned force fields with calibrated error bars, written from scratch and open source.
@@ -231,15 +231,15 @@
         #v(5mm)
         #bullet[More tests than library: 30.8k against 24.7k lines]
         #v(5mm)
-        #bullet[Fine-tuned foundation models match its accuracy but run 3–8× slower]
+        #bullet[Fine-tuned foundation models reach or beat its accuracy, at 2–8× the cost]
       ],
     )
     #v(4mm)
     #grid(
       columns: (auto, 1fr), column-gutter: 5mm, row-gutter: 3mm, align: horizon,
       chip(c-phys)[Physics], [Forces match finite differences\; energy invariant to rotation],
-      chip(c-ref)[Reference], [Two independent codes agree to 5×10#super[−14] eV/atom],
-      chip(c-uq)[Error bars], [90% intervals cover 89–94% of forces, even on unseen defects],
+      chip(c-ref)[Reference], [Agrees with two independent codes to 5×10#super[−14] eV/atom],
+      chip(c-uq)[Error bars], [90% intervals cover 88–94% of forces, even on unseen defects],
     )
     #v(4mm)
     #callout("bad")[
@@ -259,10 +259,10 @@
     #v(3mm)
     #align(center, fig("figures/uq-model-compare-disc-poster.pdf", width: 335mm))
     #v(1.5mm)
-    #cap[Predicted 95% intervals against the DFT answer for 20 silicon properties: 17 of 20 covered, 20 of 20 with a defect correction measured from training data.]
+    #cap[Predicted 95% intervals against the DFT answer for 20 silicon properties. Covered: 17 and 15 of 20 for the two model sizes\; 20 and 18 with a defect correction measured from training data.]
     #v(3mm)
     #callout("bad")[
-      *What the checks caught:* a data leak from the test set\; an unequal comparison (on one shared rule coverage fell from 0.95 to 0.79, and the paper says so)\; a stale figure\; one model's numbers printed for both. *Caught because the checks were designed in advance.*
+      *What the checks caught:* a data leak from the test set\; an unequal comparison (on one shared rule coverage fell from 0.95 to 0.79, and the paper says so)\; a stale figure\; one model's numbers printed for both. The agent makes such errors fast\; they were caught because the checks were designed in advance.
     ]
   ],
 )
@@ -288,6 +288,8 @@
         [Hardened again], [reconstructed crack branch], [Opus 5.5 and Astra: pass, ≈1 h, \$7–13],
         [3D follow-up], [crack-front kinks at 600 K (≈40 h expert task)], [Opus 5.5: pass, ≈1.5 h, key physics unprompted],
       )
+      #v(2mm)
+      #cap[Whole-benchmark scores: Opus 5 29% → Opus 5.5 59%\; GPT-5.6 Sol 22% → GPT-6 Astra 65%.]
     ],
     [
       #fig("figures/si-crack-sw-upper-fold.png")
@@ -320,7 +322,7 @@
         *Warwick's HetSys doctoral centre:* foundations by hand in years 1–2\; substantive AI use declared\; understanding assessed by random mini-vivas on submitted code.
       ],
       stack(spacing: 2mm,
-        block(fill: white, inset: 1mm, image("figures/qr-hetsys-policy.png", width: 44mm)),
+        block(fill: white, inset: 1mm, image("figures/qr-hetsys-policy.png", width: 60mm)),
         text(size: caption-size, weight: "bold")[HetSys AI policy],
       ),
     )
