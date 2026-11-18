@@ -729,8 +729,6 @@
 })
 
 // ── How an LLM chatbot works (precursor to the agentic loop) ──
-// CUT (fhi trim): set fhi-trimmed = false at the top of this file to restore
-#if not cut-fhi [
 // TRIM? (fhi)
 #slide(title: "How an LLM chatbot works")[
   #twocol(
@@ -764,7 +762,6 @@ while not done:
     ]
   )
 ]
-] // end CUT (fhi trim)
 
 // ── 3a. The agentic loop ─────────────────────────────────────
 #slide(title: "Agentic Loop")[
