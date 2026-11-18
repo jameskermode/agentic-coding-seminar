@@ -42,7 +42,11 @@
 // institutional position of the University of Warwick. See README.md.
 // ============================================================
 
+// FHI trim for the 45-minute slot (18 Nov 2026). false restores every slide marked "CUT (fhi trim)".
+#let fhi-trimmed = true
+
 #let deck(version, handout: false) = [
+#let cut-fhi = version == "fhi" and fhi-trimmed
 #set page(paper: "presentation-16-9", margin: 0pt)
 #set text(font: "Arial", size: 20pt)
 #set par(leading: 0.65em)
@@ -543,6 +547,8 @@
     )
   })
 
+  // CUT (fhi trim): set fhi-trimmed = false at the top of this file to restore
+  #if not cut-fhi [
   // TRIM?
   #phased-slide(title: "2.7k Claude co-authored commits · 54 repositories", phases: 2, k => {
     text(size: 13pt)[
@@ -607,6 +613,7 @@
     )
     ]
   })
+  ] // end CUT (fhi trim)
 
   #slide(title: "What makes agent-assisted science trustworthy?")[
     #v(0.2em)
@@ -722,6 +729,8 @@
 })
 
 // ── How an LLM chatbot works (precursor to the agentic loop) ──
+// CUT (fhi trim): set fhi-trimmed = false at the top of this file to restore
+#if not cut-fhi [
 // TRIM? (fhi)
 #slide(title: "How an LLM chatbot works")[
   #twocol(
@@ -755,6 +764,7 @@ while not done:
     ]
   )
 ]
+] // end CUT (fhi trim)
 
 // ── 3a. The agentic loop ─────────────────────────────────────
 #slide(title: "Agentic Loop")[
@@ -810,6 +820,8 @@ while not done:
 // ── Agentic vs. Vibe Coding – key differences ────────────────
 // Phase-2 payoff is discipline-specific: "physically correct" for research audiences;
 // generalised to domain correctness for the cross-discipline Brookes audience.
+// CUT (fhi trim): set fhi-trimmed = false at the top of this file to restore
+#if not cut-fhi [
 // TRIM? (fhi)
 #phased-slide(title: "Agentic vs. Vibe Coding – Key Differences", phases: 2, k => {
   phase(k, 1)[
@@ -841,10 +853,11 @@ while not done:
     ]
   ]
 })
+] // end CUT (fhi trim)
 
 // ── 3b. Addressing the objections ────────────────────────────
-// TRIM? (fhi)
-#phased-slide(title: "Common Objections", phases: 4, k => {
+// CUT (fhi trim): shown as a backup slide after Resources instead
+#let common-objections = phased-slide(title: "Common Objections", phases: 4, k => {
   twocol(
     [
       #phase(k, 1)[
@@ -880,10 +893,11 @@ while not done:
     ]
   )
 })
+#if not cut-fhi [#common-objections]
 
 // ── 3c. Harder objections ─────────────────────────────────────
-// TRIM? (fhi)
-#phased-slide(title: "Harder Objections", phases: 4, k => {
+// CUT (fhi trim): shown as a backup slide after Resources instead
+#let harder-objections = phased-slide(title: "Harder Objections", phases: 4, k => {
   twocol(
     [
       #phase(k, 1)[
@@ -917,8 +931,11 @@ while not done:
     ]
   )
 })
+#if not cut-fhi [#harder-objections]
 
 // ── 4. Struggle as pedagogy ───────────────────────────────────
+// CUT (fhi trim): set fhi-trimmed = false at the top of this file to restore
+#if not cut-fhi [
 // TRIM? (fhi)
 #slide(title: "Pedagogical Tensions")[
   #v(0.2em)
@@ -946,8 +963,11 @@ while not done:
   #v(0.5em)
   The question is not whether to use AI tools – it is which friction is worth keeping.
 ]
+] // end CUT (fhi trim)
 
 // ── 4b. Where to draw the line ────────────────────────────────
+// CUT (fhi trim): set fhi-trimmed = false at the top of this file to restore
+#if not cut-fhi [
 // TRIM? (fhi)
 #phased-slide(title: "Which friction is worth keeping?", phases: 2, k => {
   twocol(
@@ -975,8 +995,11 @@ while not done:
     ]
   )
 })
+] // end CUT (fhi trim)
 
 // ── 5b. Speedup by education ──────────────────────────────────
+// CUT (fhi trim): set fhi-trimmed = false at the top of this file to restore
+#if not cut-fhi [
 // TRIM? (fhi)
 #phased-slide(title: "Speedup grows with expertise – Anthropic Economic Index, Jan 2026", phases: 2, k => {
   v(0.3em)
@@ -1025,6 +1048,7 @@ while not done:
     ]
   )
 })
+] // end CUT (fhi trim)
 
 // ============================================================
 // CASE-STUDY REGION — diverges heavily between versions
@@ -1543,6 +1567,8 @@ while not done:
   ] // end fhi gate on the research case-study region
 
   // ── Three ways (research framing) ──────────────────────────
+  // CUT (fhi trim): set fhi-trimmed = false at the top of this file to restore
+  #if not cut-fhi [
   // TRIM? (fhi)
   #phased-slide(title: "Three ways Agentic Coding accelerates research", phases: 4, k => {
     v(0.2em)
@@ -1602,6 +1628,7 @@ while not done:
       ]
     )
   })
+  ] // end CUT (fhi trim)
 
   // ── Mograder case study (research: supporting role) — cut from MPIP and FHI ──
   #if version not in ("mpip", "fhi") [
@@ -1698,6 +1725,8 @@ while not done:
 ]
 
 // ── Wider landscape (shared) ─────────────────────────────────
+// CUT (fhi trim): set fhi-trimmed = false at the top of this file to restore
+#if not cut-fhi [
 // TRIM? (fhi)
 #phased-slide(title: "The wider landscape: AI agents for science", phases: 5, k => {
   grid(columns: (1fr, 1fr), gutter: 0.8em,
@@ -1742,6 +1771,7 @@ while not done:
     #note[Agents handle mechanical complexity; domain expertise – what to simulate, whether results make sense – remains the human contribution.]
   ]
 })
+] // end CUT (fhi trim)
 
 // ── Section break — Patterns ─────────────────────────────────
 #sectionslide("Patterns that work", subtitle: "Four tool-agnostic practices with evidence behind them")
@@ -2025,6 +2055,8 @@ while not done:
 #if version == "fhi" [
   #sectionslide("ace-jax", subtitle: "Agent-built, human-validated")
 
+  // CUT (fhi trim): set fhi-trimmed = false at the top of this file to restore
+  #if not cut-fhi [
   // From the MMM12 Jeju talk (10 Nov 2026), slide 7; illustration cropped
   // from the PDF with the template background whitened.
   #slide(title: "Sources of uncertainty in MLIPs")[
@@ -2041,6 +2073,7 @@ while not done:
     #v(1fr)
     #text(size: 10pt, fill: gray)[Forthcoming review of UQ in MLIPs: G. I. Simmons, T. Hudson, T. D. Swinburne and J. R. Kermode (2026).]
   ]
+  ] // end CUT (fhi trim)
 
   // Science framing from the MMM12 Jeju talk (10 Nov 2026), slide 6.
   #slide(title: "Why linear ACE? UQ with guarantees")[
@@ -2207,6 +2240,8 @@ while not done:
     ]
   })
 
+  // CUT (fhi trim): set fhi-trimmed = false at the top of this file to restore
+  #if not cut-fhi [
   // TRIM?
   #slide(title: "ace-jax: performance")[
     #v(-0.4em)
@@ -2226,6 +2261,7 @@ while not done:
     #v(1fr)
     #text(size: 9pt, fill: gray)[CUDA kernel developed with an external contributor, also heavily Claude-assisted\; \#157 and \#159 by me with Claude. Sulis: one A100 GPU or one 128-core CPU node (EPSRC EP/T022108/1). Source: ace-jax docs/dev/accuracy-cost-results.md and bench/accuracy_cost/results.]
   ]
+  ] // end CUT (fhi trim)
 
 ]
 
@@ -2427,6 +2463,8 @@ while not done:
 ]
 
 // ── Anti-pattern 3 — Stateful notebooks (shared) ─────────────
+// CUT (fhi trim): set fhi-trimmed = false at the top of this file to restore
+#if not cut-fhi [
 // TRIM? (fhi)
 #phased-slide(title: "Anti-pattern 3 – Stateful notebooks", phases: 3, k => {
   phase(k, 1)[
@@ -2461,9 +2499,10 @@ while not done:
     ]
   )
 })
+] // end CUT (fhi trim)
 
 // ── Anti-pattern 4 — Over-engineering by default (shared) ────
-#phased-slide(title: "Anti-pattern 4 – Over-engineering by default", phases: 3, k => {
+#phased-slide(title: if cut-fhi { "Anti-pattern 3 – Over-engineering by default" } else { "Anti-pattern 4 – Over-engineering by default" }, phases: 3, k => {
   phase(k, 1)[
     #note[
       Models are trained to be agreeable. The agent will never tell you a feature
@@ -2583,6 +2622,8 @@ while not done:
 
 ]
 
+// CUT (fhi trim): set fhi-trimmed = false at the top of this file to restore
+#if not cut-fhi [
 // TRIM? (fhi): Outlook, Back to Struggle-as-Pedagogy, PhD advice, Responsible Use, Resources
 // ── Outlook (version-specific) ───────────────────────────────
 #if version == "brookes" [
@@ -2624,8 +2665,11 @@ while not done:
     ]
   })
 ]
+] // end CUT (fhi trim)
 
 // ── The metacognition problem (shared) ───────────────────────
+// CUT (fhi trim): set fhi-trimmed = false at the top of this file to restore
+#if not cut-fhi [
 #slide(title: "Back to Struggle-as-Pedagogy")[
   #v(0.25em)
   #block(fill: light, radius: 4pt, inset: (x: 1.2em, y: 0.8em), width: 100%)[
@@ -2650,6 +2694,7 @@ while not done:
     ]
   ]
 ]
+] // end CUT (fhi trim)
 
 // ── Stage-by-stage guide (version-specific: PhD vs lecturer) ─
 #if version == "brookes" [
@@ -2768,6 +2813,8 @@ while not done:
 ]
 
 // ── Responsible Use (version-specific: Warwick-anchored vs. generic) ──
+// CUT (fhi trim): set fhi-trimmed = false at the top of this file to restore
+#if not cut-fhi [
 #if version == "brookes" [
   #slide(title: "Guidance on Responsible Use of AI in Research")[
     #v(0.25em)
@@ -2800,18 +2847,29 @@ while not done:
     ]
   ]
 ]
+] // end CUT (fhi trim)
 
 // ── Summary (shared, placed just before Discussion so it's the final synthesis) ──
 #phased-slide(title: "Summary", phases: 5, k => {
   twocol(
     [
       #phase(k, 1)[
-        *Three acceleration mechanisms*
-        #v(0.15em)
-        #text(size: 15pt)[
-          #bullet[*Rapid prototyping* – explore and fail fast]
-          #bullet[*Bridging expertise gaps* – fluency across domains]
-          #bullet[*Maintaining codebases* – control technical debt]
+        #if cut-fhi [
+          *Three kinds of check*
+          #v(0.15em)
+          #text(size: 15pt)[
+            #bullet[*Physical tests* – invariances, derivatives]
+            #bullet[*Reference codes* – independent, run in CI]
+            #bullet[*Calibrated error bars* – that cover the truth]
+          ]
+        ] else [
+          *Three acceleration mechanisms*
+          #v(0.15em)
+          #text(size: 15pt)[
+            #bullet[*Rapid prototyping* – explore and fail fast]
+            #bullet[*Bridging expertise gaps* – fluency across domains]
+            #bullet[*Maintaining codebases* – control technical debt]
+          ]
         ]
       ]
       #v(0.3em)
@@ -2827,12 +2885,12 @@ while not done:
     ],
     [
       #phase(k, 3)[
-        *Four anti-patterns*
+        #if cut-fhi [*Three anti-patterns*] else [*Four anti-patterns*]
         #v(0.15em)
         #text(size: 15pt)[
           #bullet[Dumping unreviewed code on collaborators]
           #bullet[Trusting output you haven't physically verified]
-          #bullet[Stateful notebooks]
+          #if not cut-fhi [#bullet[Stateful notebooks]]
           #bullet[Over-engineering by default]
         ]
       ]
@@ -2978,6 +3036,13 @@ while not done:
       #text(size: 12pt, style: "italic", fill: rgb("#666"))[Released under CC-BY-4.0 · slides themselves produced with Claude Code (see README).]
     ],
   )
+]
+
+// ── FHI trim: objections kept as backup slides for Q&A ──────
+#if cut-fhi [
+  #sectionslide("Backup", subtitle: "Objections, for questions")
+  #common-objections
+  #harder-objections
 ]
 
 ] // end of `#if version == "cecam" [...] else [...]`

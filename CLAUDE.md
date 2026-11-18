@@ -71,7 +71,10 @@ content and layout edits there, not in the shims.
   up front, a second prompt dissection, ace-jax and UQ-workflow case studies,
   CECAM-style close) and drops research slides with `version != "fhi"` or
   `version not in ("mpip", "fhi")` gates. Slides marked `// TRIM?` are
-  candidates to cut after a dry run. Design and plan: `docs/superpowers/`.
+  candidates to cut after a dry run. Slides cut for the 45-minute slot are wrapped
+  in `#if not cut-fhi [` and marked `// CUT (fhi trim)`; `#let fhi-trimmed = false` at the
+  top of the shared file restores them all. The two objections slides reappear as backup
+  slides after Resources. Design and plan: `docs/superpowers/`.
 - `cecam` is different: a separate 10-minute talk that shares no slides. It
   branches right after the helpers (`#if version == "cecam" [...] else [...]`)
   and the other four decks' slides all sit, unindented, in that `else`.
