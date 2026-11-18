@@ -133,16 +133,16 @@ PR 157: ace-jax's faster C++ and CUDA kernels). ace-jax on the CPU in opt-in mix
 (PR 159/163; GRACE is mixed too), on the A100 float64; MACE in Symmetrix (float64), not Symmetrix-XL
 from `figures/acejax-si-pareto-a100-2026-11.json`, drawn tall with
 `--stacked --data figures/acejax-si-pareto-a100-2026-11.json`
-(writes `acejax-si-pareto-a100-2026-11-stacked.png`).
-`figures/acejax-si-pareto-a100-2026-12.json` is the November file plus the foundation
-models of ace-jax PR 165 (MACE-MH-1, GRACE-OMAT, zero-shot and fine-tuned; its
-`source_fm` field). On it, `--fm` writes `acejax-si-pareto-a100-2026-12-fm.png` (stacked
-canvas, CPU over A100; the FHI foundation-model slide) and `--poster` writes the vector
-`acejax-si-pareto-poster.pdf` (A100 panel, type sized for the poster). `--uq-front` on the same data file writes
+(writes `acejax-si-pareto-a100-2026-11-stacked.png`). `--uq-front` on the same data file writes
 `acejax-si-pareto-a100-2026-11-uq-front.png` (QoI error on the CPU, with GAP, over the
 A100; families without calibrated UQ in grey; both Pareto fronts). It shares `--stacked`'s
 canvas and fixed axes positions, so on consecutive slides at the same image height the two
 figures overlay exactly; keep `STACKED_FIGSIZE`/`STACKED_AX_POS` in step if either changes.
+`figures/acejax-si-pareto-a100-2026-12.json` is the November file plus the foundation
+models of ace-jax PR 165 (MACE-MH-1, GRACE-OMAT, zero-shot and fine-tuned; its
+`source_fm` field). On it, `--fm` writes `acejax-si-pareto-a100-2026-12-fm.png` (stacked
+canvas, CPU over A100; the FHI foundation-model slide) and `--poster` writes the vector
+`acejax-si-pareto-poster.pdf` (A100 panel, type sized for the poster).
 `plot_acejax_speed_history.py` draws the FHI ace-jax performance-over-time figure
 (`figures/acejax-speed-history.png`) from `figures/acejax-speed-history.json`;
 `--extract ~/gits/ace-jax` re-reads that JSON from ace-jax's git history of
