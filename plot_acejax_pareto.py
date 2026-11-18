@@ -210,20 +210,20 @@ FM_BESPOKE = ["pace", "mace_L0", "mace_L1", "nep", "grace", "grace_2l"]
 X_TICKS_FM = [0.03, 0.1, 0.3, 1, 3, 10]
 # label anchor per (panel, model): (x factor, y factor on the zero-shot point, ha)
 FM_LABEL = {
-    ("gpu", "MACE-MH-1"): (1.25, 1.0, "left"), ("gpu", "GRACE-2L-OMAT"): (0.86, 1.0, "right"),
+    ("gpu", "MACE-MH-1"): (1.25, 1.0, "left"), ("gpu", "GRACE-2L-OMAT"): (1.3, 0.177, "left"),
     ("gpu", "GRACE-1L-OMAT"): (0.86, 1.0, "right"),
     ("cpu", "MACE-MH-1"): (1.25, 1.0, "left"), ("cpu", "GRACE-2L-OMAT"): (0.86, 1.0, "right"),
     ("cpu", "GRACE-1L-OMAT"): (0.86, 1.0, "right"),
 }
 
 
-def fm_panel(ax, series, target, x_ticks, which, fs=1.0, xlabel=None, xmax=None):
+def fm_panel(ax, series, target, x_ticks, which, fs=1.0, xlabel=None, xmax=None, y_ticks=(0.2, 0.3, 0.5, 1, 2, 3)):
     """QoI error against cost: linear ACE in colour, other bespoke models grey, each foundation
     model as an arrow from its zero-shot point (hollow) to its fine-tuned one (filled, seed range)."""
     grey = {f: ("", GREY, STYLE_ALL[f][2], "-", STYLE_ALL[f][4]) for f in FM_BESPOKE}
     col = {f: UQ_STYLE[f] for f in UQ_STYLE if f in series}
     draw(ax, {"series": series, "target_qoi": target}, "qoi", target, "target",
-         [0.2, 0.3, 0.5, 1, 2, 3], "QoI error vs DFT", styles=grey | col, x_ticks=x_ticks)
+         list(y_ticks), "QoI error vs DFT", styles=grey | col, x_ticks=x_ticks)
     for line in ax.lines:
         if line.get_color() == GREY:
             line.set_linewidth(1.3 * fs)
@@ -284,19 +284,20 @@ def fm_stacked(d: dict, out: Path) -> None:
 
 
 def fm_poster(d: dict, out: Path) -> None:
-    """A0 poster: the A100 panel alone, vector, white background. Placed about 250 mm wide, so
-    1 pt here prints as about 1.5 pt: the smallest type (13.5 pt) prints at 20 pt."""
+    """A0 poster: the A100 panel alone, vector, white background, direct labels and no legend (the
+    poster's caption explains the marks). Placed 184 mm wide, so 1 pt here prints as 1.13 pt: the
+    smallest type (9 pt x fs) prints at 20 pt."""
     plt.rcParams["pdf.fonttype"] = 42
     plt.rcParams["font.family"] = ["Arial", "Helvetica", "DejaVu Sans"]
-    fs = 1.5
-    fig, ax = plt.subplots(figsize=(6.6, 5.0))
-    fm_panel(ax, d["series"], d["target_qoi"], X_TICKS_FM, "gpu", fs=fs, xmax=45,
-             xlabel="cost on one A100 GPU (µs per atom per MD step)")
-    ax.set_ylabel("error on 21 silicon properties vs DFT", fontsize=10.5 * fs, color=INK)
-    ax.set_ylim(bottom=0.085)   # room for the legend under the data
-    ax.legend(handles=fm_legend_handles(d["series"], fs), loc="lower left", frameon=True, facecolor="white",
-              edgecolor="none", framealpha=0.9, fontsize=9 * fs, labelcolor=INK, handlelength=1.8, borderaxespad=0.3)
-    fig.tight_layout(pad=0.4)
+    fs = 1.95
+    fig, ax = plt.subplots(figsize=(6.4, 4.9))
+    fm_panel(ax, d["series"], d["target_qoi"], [0.1, 1, 10], "gpu", fs=fs, xmax=60,
+             xlabel="cost on one GPU (µs per atom per step)", y_ticks=[0.3, 1, 3])
+    ax.set_ylabel("error on 21 silicon properties", fontsize=10.5 * fs, color=INK)
+    ax.set_xlim(left=0.028)
+    ax.text(0.033, 0.36, "linear ACE\n(ace-jax)", ha="left", va="center",
+            fontsize=9 * fs, color=UQ_STYLE["ace_ffi"][1], linespacing=0.95)
+    fig.tight_layout(pad=0.3)
     fig.savefig(out, facecolor="white")
 
 
