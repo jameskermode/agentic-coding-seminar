@@ -290,10 +290,10 @@ def fm_poster(d: dict, out: Path) -> None:
     plt.rcParams["pdf.fonttype"] = 42
     plt.rcParams["font.family"] = ["Arial", "Helvetica", "DejaVu Sans"]
     fs = 1.95
-    fig, ax = plt.subplots(figsize=(6.4, 4.9))
+    fig, ax = plt.subplots(figsize=(6.4, 3.3))   # POSTER_FIGSIZE in plot_acejax_speed_history.py
     fm_panel(ax, d["series"], d["target_qoi"], [0.1, 1, 10], "gpu", fs=fs, xmax=60,
              xlabel="cost on one GPU (µs per atom per step)", y_ticks=[0.3, 1, 3])
-    ax.set_ylabel("error on 21 silicon properties", fontsize=10.5 * fs, color=INK)
+    ax.set_ylabel("error on 21\nsilicon properties", fontsize=10.5 * fs, color=INK)
     ax.set_xlim(left=0.028)
     ax.text(0.033, 0.36, "linear ACE\n(ace-jax)", ha="left", va="center",
             fontsize=9 * fs, color=UQ_STYLE["ace_ffi"][1], linespacing=0.95)

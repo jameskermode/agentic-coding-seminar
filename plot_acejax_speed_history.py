@@ -18,6 +18,7 @@ and title.
     uv run --with matplotlib plot_acejax_speed_history.py                            # redraw from the JSON
 
 Writes figures/acejax-speed-history.json and figures/acejax-speed-history.png.
+--poster writes figures/acejax-speed-history-poster.pdf (A100 panel only, for the A0 poster).
 """
 
 from __future__ import annotations
@@ -57,6 +58,7 @@ def throughput(us: float) -> float:
 
 INK, MUTED, GRID = "#1f2328", "#57606a", "#e6e6e6"
 EXTEND_DAYS = 3
+POSTER_FIGSIZE = (6.4, 3.3)   # as fm_poster in plot_acejax_pareto.py: the two sit side by side
 PANELS = {"gpu": "A100 GPU", "cpu": "CPU node, 128 cores"}
 ACE_COLOUR = "#2a78d6"
 OTHERS = {   # SERIES name -> (legend label, colour); colours as in plot_acejax_pareto.py
@@ -205,11 +207,66 @@ def plot(d: dict) -> None:
     print("wrote", OUT)
 
 
+def plot_poster(d: dict, out: Path) -> None:
+    """A0 poster: the A100 panel alone, vector, white background, type sized as in
+    plot_acejax_pareto.py --poster (placed 182 mm wide beside that figure). Steps carry only their
+    speed-up; MACE is the one comparison line that is labelled."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.dates as mdates
+    import matplotlib.pyplot as plt
+    from datetime import timedelta
+
+    plt.rcParams["pdf.fonttype"] = 42
+    plt.rcParams["font.family"] = ["Arial", "Helvetica", "DejaVu Sans"]
+    fs = 1.95
+    pts = d["points"]
+    dates = [datetime.fromisoformat(p["date"]) for p in pts]
+    end = dates[-1] + timedelta(days=EXTEND_DAYS)
+    fig, ax = plt.subplots(figsize=POSTER_FIGSIZE)
+    for name, (_, col) in OTHERS.items():
+        xy = [(t, throughput(p["others"][f"{name}:gpu"])) for t, p in zip(dates, pts) if f"{name}:gpu" in p.get("others", {})]
+        xs, ys = [t for t, _ in xy], [y for _, y in xy]
+        ax.step(xs + [end], ys + [ys[-1]], where="post", color=col, lw=2.2, alpha=0.5, zorder=2)
+        if name.startswith("MACE"):
+            ax.text(end, ys[-1] * 1.03, "MACE", ha="right", va="bottom", fontsize=9 * fs, color=col)
+    xs, ys = dates, [throughput(p["gpu"]) for p in pts]
+    ax.step(xs + [end], ys + [ys[-1]], where="post", color=ACE_COLOUR, lw=4.5, zorder=3)
+    for i in range(1, len(ys)):
+        if ys[i] / ys[i - 1] >= MIN_SPEEDUP:
+            last = i == len(ys) - 1 or all(y == ys[i] for y in ys[i:])   # right of the last riser: the retiming riser is on its left
+            ax.text(xs[i] + timedelta(hours=10 if last else -10), ys[i - 1] + 5e3, f"{ys[i] / ys[i - 1]:.1f}×",
+                    ha="left" if last else "right", va="bottom", fontsize=9 * fs, color=ACE_COLOUR, fontweight="bold")
+    ax.text(datetime.fromisoformat("2026-10-28T12:00"), 76e3, "linear ACE\n(ace-jax)", ha="left", va="bottom",
+            fontsize=9 * fs, color=ACE_COLOUR, linespacing=0.95)
+    ax.set_ylim(0, 150e3)
+    ax.set_yticks([0, 50e3, 100e3])
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1000:g}k" if v else "0"))
+    ax.set_ylabel("million atom-steps\nper day, one GPU", fontsize=10.5 * fs, color=INK)
+    ax.xaxis.set_major_locator(mdates.WeekdayLocator(byweekday=mdates.MO, interval=2))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%-d %b"))
+    ax.set_xlim(dates[0].replace(hour=0, minute=0), end)
+    ax.tick_params(labelsize=9 * fs, colors=MUTED)
+    ax.grid(True, which="major", color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    for sp in ("left", "bottom"):
+        ax.spines[sp].set_color(MUTED)
+    fig.tight_layout(pad=0.3)
+    fig.savefig(out, facecolor="white")
+    print("wrote", out)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--extract", type=Path, metavar="ACE_JAX_REPO", help="re-read the history from this checkout")
     ap.add_argument("--ref", default="origin/main")
+    ap.add_argument("--poster", action="store_true", help="A100 panel as a vector figure for the A0 poster")
     args = ap.parse_args()
+    if args.poster:
+        plot_poster(json.loads(DATA.read_text()), HERE / "figures" / "acejax-speed-history-poster.pdf")
+        return
     if args.extract:
         DATA.write_text(json.dumps(extract(args.extract.expanduser(), args.ref), indent=1) + "\n")
         print("wrote", DATA)

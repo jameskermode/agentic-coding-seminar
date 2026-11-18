@@ -151,7 +151,9 @@ canvas, CPU over A100; the FHI foundation-model slide) and `--poster` writes the
 `plot_acejax_speed_history.py` draws the FHI ace-jax performance-over-time figure
 (`figures/acejax-speed-history.png`) from `figures/acejax-speed-history.json`;
 `--extract ~/gits/ace-jax` re-reads that JSON from ace-jax's git history of
-`bench/accuracy_cost/results/**.jsonl`.
+`bench/accuracy_cost/results/**.jsonl`. `--poster` writes the vector
+`acejax-speed-history-poster.pdf` (A100 panel only), which sits beside the Pareto figure on the
+poster; the two share a figure size (`POSTER_FIGSIZE`).
 The shared deck consumes the PNGs via `image("figures/...")`. The script
 authenticates through the `gh` CLI.
 

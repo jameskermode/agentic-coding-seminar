@@ -217,25 +217,19 @@
 #grid(
   columns: (1fr, 1fr), column-gutter: gap,
   evidence(1, [8 weeks], [ace-jax: ACE potentials ported to JAX], height: 291mm)[
+    *MLIPs* (machine-learned interatomic potentials) predict forces on atoms: *bespoke* ones are fitted from scratch for one material, *foundation* models pre-trained broadly, then fine-tuned. *ace-jax* ports a bespoke MLIP to JAX and adds calibrated error bars\; 164 of 169 commits are co-authored with Claude.
+    #v(4mm)
     #grid(
-      columns: (190mm, 1fr), column-gutter: 7mm,
+      columns: (1fr, 1fr), column-gutter: 6mm,
       [
         #fig("figures/acejax-si-pareto-poster.pdf")
         #v(1.5mm)
-        #cap[Lower left is better. Grey: other from-scratch models. Arrows: foundation models, as published → fine-tuned (6 Å cutoff, not 5 Å\; shared-node timings).]
+        #cap[Grey: other bespoke models. Arrows: fine-tuned foundation models reach or beat ace-jax, at 2–8× the cost.]
       ],
       [
-        *MLIPs* (machine-learned interatomic potentials) predict the forces on atoms, trained on quantum-mechanical data.
-        #v(4mm)
-        *Bespoke* models are fitted from scratch for one material. *Foundation* models are pre-trained broadly, then fine-tuned.
-        #v(4mm)
-        *ace-jax* ports a bespoke MLIP to JAX and adds calibrated error bars:
-        #v(3mm)
-        #bullet[164 of 169 commits co-authored with Claude]
-        #v(2mm)
-        #bullet[More test code than library code]
-        #v(2mm)
-        #bullet[Fine-tuned foundation models reach or beat it, at 2–8× the cost]
+        #fig("figures/acejax-speed-history-poster.pdf")
+        #v(1.5mm)
+        #cap[Up is faster: 7.5× in a month. Faint: other codes, retimed on 10 Nov with their newer runtimes.]
       ],
     )
     #v(4mm)
