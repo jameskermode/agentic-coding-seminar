@@ -2256,6 +2256,33 @@ while not done:
     #text(size: 9pt, fill: gray)[CUDA kernel developed with an external contributor, also heavily Claude-assisted\; \#157 and \#159 by me with Claude. Sulis: one A100 GPU or one 128-core CPU node (EPSRC EP/T022108/1). Source: ace-jax docs/dev/accuracy-cost-results.md and bench/accuracy_cost/results.]
   ]
 
+  // Preliminary Hamiltonian-learning results (ace-jax feat/hamiltonians, WIP on 19 Nov 2026).
+  // Figures as supplied by James; numbers on the slide are read from them, so recheck both
+  // against the branch once it is merged.
+  #slide(title: "Preliminary: the same loop for Hamiltonians")[
+    #v(-0.4em)
+    #grid(
+      columns: (1.22fr, 1fr), gutter: 0.9em,
+      [
+        #block(fill: white, radius: 4pt, inset: 4pt, image("figures/ham-gold-pareto-cpu.png", width: 100%))
+        #v(0.2em)
+        #text(size: 9pt, fill: gray)[Bulk gold, 64-atom cells (the MACE-H paper's data), 10 test structures. Band RMSE with each model's bands measured from its own Fermi level. Baselines trained by me, not expert-tuned. Right: band errors along the k-path for one test structure\; ace-jax there is a mid-sized model.
+        #v(0.5em)
+        Work in progress on the ace-jax `feat/hamiltonians` branch. MACE-H and DeepH-E3 as published codes\; ACEhamiltonians.jl: Zhang et al., npj Comput. Mater. (2022).]
+      ],
+      [
+        #text(size: 12.5pt)[
+          #bullet[Linear ACE for the Hamiltonian and overlap blocks\; bands follow by diagonalisation. Reference: FHI-aims]
+          #bullet[Largest model: about 1.3 meV band error, against about 5 (MACE-H) and 8 (DeepH-E3), at about 14× lower cost on one CPU core]
+          #bullet[ACEhamiltonians.jl, the Julia predecessor: 28–110 meV at 100–500× the cost]
+          #bullet[Caveats: one material\; baselines still improving at 32 training structures\; C/Si/Ge/Sn alloys are much harder (54 meV, median structure)]
+        ]
+        #v(0.2em)
+        #block(fill: white, radius: 4pt, inset: 4pt, image("figures/ham-gold-band-errors.png", width: 100%))
+      ],
+    )
+  ]
+
 ]
 
 // ── FHI: the UQ paper as an end-to-end agentic study ─────────
