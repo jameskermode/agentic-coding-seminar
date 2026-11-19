@@ -40,7 +40,13 @@
 #let c-ref  = rgb("#12806A")
 #let c-uq   = rgb("#A85F00")
 
-#set page(width: 841mm, height: 1189mm, margin: 18mm)
+// The printer wants a 40 mm margin on all sides. The sheet below is laid out on its original
+// 805 mm wide canvas (rows sum to 1172 mm) and scaled as a whole to the 761 mm printable width,
+// so every length and type size on it prints at print-scale (0.945) of its nominal value.
+#let margin = 40mm
+#let canvas-w = 805mm
+#let print-scale = (841mm - 2 * margin) / canvas-w
+#set page(width: 841mm, height: 1189mm, margin: margin)
 #set text(font: "Arial", size: body-size, fill: ink)
 #set par(leading: 0.5em, spacing: 0.75em)
 #set block(spacing: 0pt)
@@ -129,6 +135,7 @@
 }
 
 // ═════════════════════════ the sheet ═════════════════════════
+#let sheet = [
 
 // ── title band ───────────────────────────────────────────────
 #block(height: 62mm, width: 100%, grid(
@@ -216,7 +223,7 @@
 // ── evidence 1 and 2 ─────────────────────────────────────────
 #grid(
   columns: (1fr, 1fr), column-gutter: gap,
-  evidence(1, [8 weeks], [ace-jax: ACE potentials ported to JAX], height: 291mm)[
+  evidence(1, [8 weeks], [ace-jax: ACE potentials ported to JAX], height: 310mm)[
     *MLIPs* (machine-learned interatomic potentials) predict forces on atoms: *bespoke* ones are fitted from scratch for one material, *foundation* models pre-trained broadly, then fine-tuned. *ace-jax* ports a bespoke MLIP to JAX and adds calibrated error bars\; 164 of 169 commits are co-authored with Claude.
     #v(4mm)
     #grid(
@@ -244,7 +251,7 @@
       *Every test green, wrong physics.* A bug broke rotational symmetry yet passed five layers of tests\; a poor fit exposed it. Choosing which questions the tests ask is the human's job.
     ]
   ],
-  evidence(2, [6 days], [Research question to preprint], height: 291mm)[
+  evidence(2, [6 days], [Research question to preprint], height: 310mm)[
     How well can we trust a force field's error bars? From written spec, through code, experiments and analysis, to a preprint with released code and data.
     #v(3mm)
     #let stage(date, label, fill: white) = block(fill: fill, radius: 3mm, inset: (x: 2mm, y: 3mm), width: 100%, height: 23mm, align(center + horizon)[
@@ -255,7 +262,7 @@
       stage([→ 3 Nov], [Analysis]), stage([→ 5 Nov], [Manuscript]), stage([5 Nov], [Release], fill: green),
     )
     #v(3mm)
-    #align(center, fig("figures/uq-model-compare-disc-poster.pdf", width: 335mm))
+    #align(center, fig("figures/uq-model-compare-disc-poster.pdf", width: 375mm))
     #v(1.5mm)
     #cap[Predicted 95% intervals against the DFT answer for 20 silicon properties. Covered: 17 and 15 of 20 for the two model sizes\; 20 and 18 with a defect correction measured from training data.]
     #v(3mm)
@@ -369,3 +376,7 @@
     #image("figures/ukri-epsrc-logo.png", width: 80mm)
   ],
 )
+]
+
+#v(0.5mm)   // glyph overshoot at the top of the title stays inside the margin
+#scale(print-scale * 100%, reflow: true, block(width: canvas-w, sheet))

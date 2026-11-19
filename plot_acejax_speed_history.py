@@ -58,7 +58,7 @@ def throughput(us: float) -> float:
 
 INK, MUTED, GRID = "#1f2328", "#57606a", "#e6e6e6"
 EXTEND_DAYS = 3
-POSTER_FIGSIZE = (6.4, 3.3)   # as fm_poster in plot_acejax_pareto.py: the two sit side by side
+POSTER_FIGSIZE = (6.4, 3.95)   # as fm_poster in plot_acejax_pareto.py: the two sit side by side
 PANELS = {"gpu": "A100 GPU", "cpu": "CPU node, 128 cores"}
 ACE_COLOUR = "#2a78d6"
 OTHERS = {   # SERIES name -> (legend label, colour); colours as in plot_acejax_pareto.py
