@@ -2246,20 +2246,21 @@ while not done:
       block(fill: white, radius: 4pt, inset: 3pt, image("figures/ham-gold-pareto-cpu.png", width: 100%)),
       block(fill: white, radius: 4pt, inset: 3pt, image("figures/ham-gold-bands.png", width: 100%)),
     )
-    #v(0.1em)
-    #text(size: 12.5pt)[#grid(
+    #v(-0.2em)
+    #text(size: 12pt)[#grid(
       columns: (1fr, 1fr), gutter: 1.2em,
       [
-        #bullet[Linear ACE for the Hamiltonian and overlap blocks\; bands follow by diagonalisation. Reference: FHI-aims]
+        #bullet[Linear ACE for the Hamiltonian and overlap blocks\; bands follow by diagonalisation]
         #bullet[Band RMSE 1.3 meV (largest basis\; 2.2 default), against 4.1 (MACE-H) and 8.4 (DeepH-E3)\; 18 ms per atom on one CPU core against about 260]
       ],
       [
         #bullet[ACEhamiltonians.jl, the Julia predecessor, at its published degrees: 5.2 meV at 9 s per atom, 500× the cost]
-        #bullet[Caveats: one element\; 32 training structures (the networks gain little at 64: MACE-H 3.8)\; a four-element alloy is much harder (26 meV median)]
+        #bullet[Against converged FHI-aims (64 atoms, one core): Hamiltonian 12,000× faster, growing with size\; bands 4,500×]
+        #bullet[Caveats: one element\; a four-element alloy is much harder (26 meV)]
       ],
     )]
     #v(1fr)
-    #text(size: 9pt, fill: gray)[Bulk gold, 64-atom cells (the MACE-H paper's data), 32 training and 10 test structures\; band RMSE from each model's own Fermi level, one metric code for all. Networks: their authors' published gold configuration, trained here in float32. Dashed: ACEhamiltonians.jl with a type instability in ACE.jl removed. Right: one test structure near the Fermi level, DFT (black) under the default ace-jax model (dashed blue, 2.6 meV here). ace-jax \#175, new: the interface can change. ACEhamiltonians.jl: Zhang et al., npj Comput. Mater. (2022).]
+    #text(size: 9pt, fill: gray)[Bulk gold, 64-atom cells, 32 training and 10 test structures\; band RMSE from each model's own Fermi level. Networks: their authors' published gold configuration, trained here in float32. Dashed: ACEhamiltonians.jl with a type instability in ACE.jl removed. Right: one test structure near the Fermi level, DFT (black) under the default ace-jax model (dashed blue, 2.6 meV here). ace-jax \#175. ACEhamiltonians.jl: Zhang et al., npj Comput. Mater. (2022).]
   ]
 
 ]
