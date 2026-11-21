@@ -2111,27 +2111,6 @@ while not done:
     )
   ]
 
-  // Same grid, offset and image height as the slide before, so the figure overlays the previous one
-  // (plot_acejax_pareto.py --uq-front shares --stacked's canvas and axes positions; the A100 panel
-  // has identical limits).
-  #slide(title: "Pareto-optimal among MLIPs with calibrated UQ")[
-    #v(-0.5em)
-    #grid(
-      columns: (1fr, auto), gutter: 1em,
-      [
-        #text(size: 14pt)[
-          #bullet[In colour, the models with calibrated UQ: convex fits with closed-form leverage (linear ACE, and a GAP refit as a sparse GP). In grey, MACE, GRACE, NEP and PACE]
-          #bullet[Linear ACE in ace-jax is the front among UQ-capable models at every accuracy: 588× cheaper than GAP on the CPU at matched QoI error]
-          #bullet[Since \#182, calibrated UQ has no price at the QoI target: linear ACE o4d20 is the cheapest model of all there, 2.6× cheaper on the A100 and 1.7× on the CPU than the best without UQ (MACE c16L0, Symmetrix 0.3.0)]
-          #bullet[Silicon, this benchmark. GAP was timed on the CPU only. Last-layer POPS on a frozen MACE would be a UQ-capable MPNN, not timed here]
-        ]
-        #v(0.6em)
-        #text(size: 10pt, fill: gray)[Same fits and A100 timings as the previous slide (ace-jax d95930a, \#182\; CPU: one 128-core Sulis node, linear ACE o4d16 and o4d20 in opt-in mixed precision\; A100: one GPU, float64). Fronts: models no other model beats on both cost and QoI error. Arrows at the target: linear ACE against the cheapest model without calibrated UQ.]
-      ],
-      image("figures/acejax-si-pareto-a100-2026-11-uq-front.png", height: 13.3cm),
-    )
-  ]
-
   // Foundation models from ace-jax PR 165 (origin/main 00cb411, read 2026-11-18): MACE-MH-1 and
   // GRACE-OMAT zero-shot and fine-tuned. plot_acejax_pareto.py --fm --data
   // figures/acejax-si-pareto-a100-2026-12.json. Same stacked canvas, but the cost axes run further.
@@ -2241,11 +2220,11 @@ while not done:
     #v(-0.4em)
     #grid(
       columns: (1fr, 1.08fr), gutter: 0.9em,
-      text(size: 12.5pt)[
+      text(size: 12pt)[
         #bullet[CPU: C++ kernel (\#112), SIMD lanes (\#157), mixed precision (\#159), coupled product basis (\#182): 141× JAX, 15× ML-PACE at o4d20]
         #bullet[GPU: DAG product basis (\#103), CUDA kernel (\#126, \#157), coupled basis and analytic radial (\#182): 23× in under six weeks\; 4.7–9.9× patched ML-PACE. Symmetrix's ACE kernels are still 1.4–2× faster per pass]
-        #bullet[The aim: linear(ish) models with accuracy and cost comparable to message-passing networks, keeping convex fits and calibrated UQ]
-        #bullet[At the QoI target, A100: linear ACE o4d20 0.25 µs/atom-step, MACE c16L0 0.65 (Symmetrix 0.3.0)\; CPU: 0.35 against 0.59]
+        #bullet[The aim: linear(ish) models that match message-passing networks on accuracy and cost, keeping convex fits and calibrated UQ]
+        #bullet[At the QoI target linear ACE o4d20 is now the cheapest model of all: 0.25 µs/atom-step on the A100 (MACE c16L0: 0.65), 0.35 on the CPU (0.59). GAP, the other model with calibrated UQ, costs 588× more]
         #bullet[One accuracy gate failed (o3d8: 1.24×10#super[−9] > 10#super[−9] eV/Å). The agent traced it to roundoff in tabulated radials and moved to the splined-model tolerance (10#super[−8]). Whether that is justified is my call]
         #v(0.4em)
         #text(size: 9pt, fill: gray)[Right: fastest timing at each ace-jax commit that changed its Si results\; faint: other families near the QoI target. Mixed precision: GRACE from 10 Nov, ace-jax CPU from \#159.]
@@ -2256,10 +2235,10 @@ while not done:
     #text(size: 9pt, fill: gray)[CUDA kernel developed with an external contributor, also heavily Claude-assisted\; \#157, \#159 and \#182 by me with Claude. Sulis: one A100 GPU or one 128-core CPU node (EPSRC EP/T022108/1). Source: ace-jax bench/accuracy_cost.]
   ]
 
-  // Hamiltonian-learning results: numbers from the text of ace-jax PR #175 (read 19 Nov 2026,
-  // before merge; MACE-H's 32-structure run had stopped at a 14-hour limit and a converged run
-  // was in progress, so recheck its number). Figures as supplied by James; the ACEhamiltonians.jl
-  // range is read from the figure, not from the PR.
+  // Hamiltonian-learning results: numbers from ace-jax docs/dev/ham-results.md on feat/hamiltonians
+  // (7378ae0, sections "Gold: the figure with 0.7.1 ..." of 20 Nov and "... at the paper's degrees"
+  // of 21 Nov 2026) and, for the alloy, PR #175. Figures as supplied by James; the band overlay
+  // predates the 0.7.1 refit.
   #slide(title: "New: the same loop for Hamiltonians")[
     #v(-0.5em)
     #grid(
@@ -2272,15 +2251,15 @@ while not done:
       columns: (1fr, 1fr), gutter: 1.2em,
       [
         #bullet[Linear ACE for the Hamiltonian and overlap blocks\; bands follow by diagonalisation. Reference: FHI-aims]
-        #bullet[Band RMSE 1.3 meV (largest basis\; 2.9 default), against 5.3 (MACE-H) and 8.4 (DeepH-E3)\; 18 ms per atom on one CPU core against about 260]
+        #bullet[Band RMSE 1.3 meV (largest basis\; 2.2 default), against 4.1 (MACE-H) and 8.4 (DeepH-E3)\; 18 ms per atom on one CPU core against about 260]
       ],
       [
-        #bullet[ACEhamiltonians.jl, the Julia predecessor: 28–110 meV at 100–500× the cost]
-        #bullet[Caveats: one element\; MACE-H stopped at a 14-hour limit, a converged run is in progress\; a four-element alloy is much harder (26 meV median)]
+        #bullet[ACEhamiltonians.jl, the Julia predecessor, at its published degrees: 5.2 meV at 9 s per atom, 500× the cost]
+        #bullet[Caveats: one element\; 32 training structures (the networks gain little at 64: MACE-H 3.8)\; a four-element alloy is much harder (26 meV median)]
       ],
     )]
     #v(1fr)
-    #text(size: 9pt, fill: gray)[Bulk gold, 64-atom cells (the MACE-H paper's data), 32 training and 10 test structures\; band RMSE with each model's bands measured from its own Fermi level, all codes scored by the same metric code. The networks use their authors' published gold configuration, trained here in float32. Right: one test structure, DFT (black) under a mid-sized ace-jax model (dashed blue, 3.5 meV). ace-jax \#175 (`ace_jax.ham`), new: the interface can change. ACEhamiltonians.jl: Zhang et al., npj Comput. Mater. (2022).]
+    #text(size: 9pt, fill: gray)[Bulk gold, 64-atom cells (the MACE-H paper's data), 32 training and 10 test structures\; band RMSE with each model's bands measured from its own Fermi level, all codes scored by the same metric code. The networks use their authors' published gold configuration, trained here in float32. Dashed: ACEhamiltonians.jl with a type instability in ACE.jl removed. Right: one test structure, DFT (black) under a mid-sized ace-jax model (dashed blue, 3.5 meV). ace-jax \#175 (`ace_jax.ham`), new: the interface can change. ACEhamiltonians.jl: Zhang et al., npj Comput. Mater. (2022).]
   ]
 
 ]

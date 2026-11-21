@@ -147,6 +147,8 @@ from `figures/acejax-si-pareto-a100-2026-11.json`, drawn tall with
 A100; families without calibrated UQ in grey; both Pareto fronts). It shares `--stacked`'s
 canvas and fixed axes positions, so on consecutive slides at the same image height the two
 figures overlay exactly; keep `STACKED_FIGSIZE`/`STACKED_AX_POS` in step if either changes.
+The FHI deck no longer shows the `--uq-front` figure (slide dropped 21 Nov 2026; its GAP comparison
+moved to the performance slide), so the overlay constraint above matters only if it returns.
 On 21 Nov 2026 the linear ACE (`ace_ffi`) timings in both dated files, and the speed history, were
 updated to ace-jax PR 182 (coupled product basis, analytic radial on the GPU; main d95930a); linear
 ACE is now the cheapest model at the QoI target, so `--uq-front` annotates its margin over the
