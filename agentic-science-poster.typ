@@ -231,12 +231,12 @@
       [
         #fig("figures/acejax-si-pareto-poster.pdf")
         #v(1.5mm)
-        #cap[Grey: other bespoke models. Arrows: fine-tuned foundation models reach or beat ace-jax, at 2–8× the cost.]
+        #cap[Grey: other bespoke models. Arrows: fine-tuned foundation models reach or beat ace-jax, at 7–25× the cost.]
       ],
       [
         #fig("figures/acejax-speed-history-poster.pdf")
         #v(1.5mm)
-        #cap[Up is faster: 7.5× in a month. Faint: other codes, retimed on 10 Nov with their newer runtimes.]
+        #cap[Up is faster: 23× in under six weeks. Faint: other codes, retimed on 10 Nov with their newer runtimes.]
       ],
     )
     #v(4mm)

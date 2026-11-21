@@ -162,14 +162,21 @@ def uq_panel(ax, series, target, x_ticks, gap_arrow, price_side, price_label_at=
     ax.annotate("", xy=(x1, target), xytext=(x0, target), zorder=6,
                 arrowprops=dict(arrowstyle="<->", color=INK, lw=1.3, shrinkA=0, shrinkB=0))
     label = f"UQ costs {x1 / x0:.1f}×"
+    if x1 <= x0 * 1.001:   # the UQ-capable model is the cheapest of all at the target (since ace-jax PR 182):
+        # show its margin over the cheapest model without calibrated UQ instead
+        x0 = min(p["cost_us"] for f in NO_UQ_FAMILIES if f in series for p in series[f]["points"] if p["qoi"] <= target)
+        ax.annotate("", xy=(x1, target), xytext=(x0, target), zorder=6,
+                    arrowprops=dict(arrowstyle="->", color=INK, lw=1.3, shrinkA=0, shrinkB=0))
+        label = f"{x0 / x1:.1f}× cheaper than\nthe best without UQ"
+        x0, x1 = x1, x0   # label placement below wants x0 < x1
     box = dict(boxstyle="square,pad=0.15", fc="white", ec="none", alpha=0.9)
     if price_label_at:   # a short arrow: label in free space, with a leader to the arrow's middle
         ax.annotate(label, xy=((x0 * x1) ** 0.5, target), xytext=price_label_at, ha="right", va="center",
-                    fontsize=9, color=INK, zorder=6, bbox=box,
+                    fontsize=9, color=INK, zorder=6, bbox=box, linespacing=1.0,
                     arrowprops=dict(arrowstyle="-", color=INK, lw=0.7, shrinkA=0, shrinkB=3))
     else:
         tx, ha = (x1 * 1.15, "left") if price_side == "right" else (x0 / 1.15, "right")
-        ax.text(tx, target, label, ha=ha, va="center", fontsize=9, color=INK, zorder=6, bbox=box)
+        ax.text(tx, target, label, ha=ha, va="center", fontsize=9, color=INK, zorder=6, bbox=box, linespacing=1.0)
     if gap_arrow:   # GAP at matched QoI error, against linear ACE o4d20
         ace = min((p for p in series["ace_ffi"]["points"] if p["qoi"] <= target), key=lambda p: p["cost_us"])
         gap = min(series["gap"]["points"], key=lambda p: abs(p["qoi"] - ace["qoi"]))
@@ -184,9 +191,9 @@ def uq_panel(ax, series, target, x_ticks, gap_arrow, price_side, price_label_at=
 def uq_front(d: dict, out: Path) -> None:
     fig, (ax_c, ax_g) = plt.subplots(2, 1, figsize=STACKED_FIGSIZE, dpi=250)
     target = d["target_qoi"]
-    uq_panel(ax_c, d["series_cpu"], target, X_TICKS_CPU, gap_arrow=True, price_side="right")
-    uq_panel(ax_g, d["series"], target, X_TICKS_STACKED, gap_arrow=False, price_side="left",
-             price_label_at=(0.5, 0.37))   # empty, below the fronts and left of o4d20
+    # labels in the empty upper right of each panel, with a leader to the arrow at the target
+    uq_panel(ax_c, d["series_cpu"], target, X_TICKS_CPU, gap_arrow=True, price_side="right", price_label_at=(120, 0.82))
+    uq_panel(ax_g, d["series"], target, X_TICKS_STACKED, gap_arrow=False, price_side="right", price_label_at=(4.0, 1.4))
     ax_c.set_xlabel("")
     ax_c.set_title("QoI error against CPU-node cost", loc="left", fontsize=11.5, color=INK, fontweight="bold")
     ax_g.set_title("QoI error against A100 cost", loc="left", fontsize=11.5, color=INK, fontweight="bold")
@@ -295,7 +302,7 @@ def fm_poster(d: dict, out: Path) -> None:
              xlabel="cost on one GPU (µs per atom per step)", y_ticks=[0.3, 1, 3])
     ax.set_ylabel("error on 21\nsilicon properties", fontsize=10.5 * fs, color=INK)
     ax.set_xlim(left=0.028)
-    ax.text(0.033, 0.36, "linear ACE\n(ace-jax)", ha="left", va="center",
+    ax.text(0.033, 0.27, "linear ACE\n(ace-jax)", ha="left", va="center",
             fontsize=9 * fs, color=UQ_STYLE["ace_ffi"][1], linespacing=0.95)
     fig.tight_layout(pad=0.3)
     fig.savefig(out, facecolor="white")

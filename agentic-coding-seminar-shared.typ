@@ -2121,12 +2121,12 @@ while not done:
       [
         #text(size: 14pt)[
           #bullet[In colour, the models with calibrated UQ: convex fits with closed-form leverage (linear ACE, and a GAP refit as a sparse GP). In grey, MACE, GRACE, NEP and PACE]
-          #bullet[Linear ACE in ace-jax is the front among UQ-capable models at every accuracy: 184× cheaper than GAP on the CPU at matched QoI error]
-          #bullet[The price of calibrated UQ at the QoI target, against the cheapest model of all (MACE c16L0, Symmetrix 0.3.0): 1.2× on the A100, 1.9× on the CPU]
+          #bullet[Linear ACE in ace-jax is the front among UQ-capable models at every accuracy: 588× cheaper than GAP on the CPU at matched QoI error]
+          #bullet[Since \#182, calibrated UQ has no price at the QoI target: linear ACE o4d20 is the cheapest model of all there, 2.6× cheaper on the A100 and 1.7× on the CPU than the best without UQ (MACE c16L0, Symmetrix 0.3.0)]
           #bullet[Silicon, this benchmark. GAP was timed on the CPU only. Last-layer POPS on a frozen MACE would be a UQ-capable MPNN, not timed here]
         ]
         #v(0.6em)
-        #text(size: 10pt, fill: gray)[Same fits and A100 timings as the previous slide (ace-jax 30deb33\; CPU: one 128-core Sulis node, linear ACE o4d12–o4d20 in opt-in mixed precision, \#159 and \#163\; A100: one GPU, float64). Fronts: models no other model beats on both cost and QoI error. Arrows at the target: cheapest of all against cheapest with calibrated UQ.]
+        #text(size: 10pt, fill: gray)[Same fits and A100 timings as the previous slide (ace-jax d95930a, \#182\; CPU: one 128-core Sulis node, linear ACE o4d16 and o4d20 in opt-in mixed precision\; A100: one GPU, float64). Fronts: models no other model beats on both cost and QoI error. Arrows at the target: linear ACE against the cheapest model without calibrated UQ.]
       ],
       image("figures/acejax-si-pareto-a100-2026-11-uq-front.png", height: 13.3cm),
     )
@@ -2143,12 +2143,12 @@ while not done:
         #text(size: 14pt)[
           #bullet[MACE-MH-1 and GRACE-OMAT (1L, 2L), scored zero-shot and after fine-tuning every parameter on the same training split]
           #bullet[Zero-shot: QoI error 1.1–2.7, two to five times the target. Fine-tuned: 0.29 (MACE-MH-1), 0.23 (GRACE-2L-OMAT), 0.51 (GRACE-1L-OMAT), comparable with the best models fitted from scratch (0.31)]
-          #bullet[Cost on the A100: 6.1 µs/atom-step for fine-tuned MACE-MH-1 and 5.6 for GRACE-2L-OMAT, against 0.75 for linear ACE o4d20\; on the CPU node 45 and 8.8, against 1.1]
+          #bullet[Cost on the A100: 6.1 µs/atom-step for fine-tuned MACE-MH-1 and 5.6 for GRACE-2L-OMAT, against 0.25 for linear ACE o4d20\; on the CPU node 45 and 8.8, against 0.35]
           #bullet[Fine-tuned GRACE-2L-OMAT is more accurate than any model fitted from scratch here, at 2.7× the A100 cost of the from-scratch GRACE-2L\; MACE-MH-1 costs 2.4–4.4× MACE L=1 at similar accuracy]
-          #bullet[Linear ACE reaches the QoI target 7–8× cheaper than either, and keeps its calibrated UQ]
+          #bullet[Linear ACE reaches the QoI target at least 23× cheaper than either, and keeps its calibrated UQ]
         ]
         #v(0.6em)
-        #text(size: 10pt, fill: gray)[ace-jax \#165 (00cb411). Foundation models keep their own architecture and 6 Å cutoff (5 Å elsewhere)\; A100 timings on shared nodes. MACE-MH-1 in Symmetrix 0.3.0 (float64\; 2.5 µs in mixed precision), GRACE in grace-runtime (mixed). Fine-tuned points: mean of three seeds, bar the range.]
+        #text(size: 10pt, fill: gray)[ace-jax \#165, linear ACE from \#182. Foundation models keep their own architecture and 6 Å cutoff (5 Å elsewhere)\; A100 timings on shared nodes. MACE-MH-1 in Symmetrix 0.3.0 (float64\; 2.5 µs in mixed precision), GRACE in grace-runtime (mixed). Fine-tuned points: mean of three seeds, bar the range.]
         #v(0.4em)
         #text(size: 9pt, fill: gray)[Models: MACE-MH-1 (`omat_pbe` head), GRACE-1L-OMAT-large and GRACE-2L-OMAT-large. Figures and tables: ace-jax Performance page.]
       ],
@@ -2241,19 +2241,19 @@ while not done:
     #v(-0.4em)
     #grid(
       columns: (1fr, 1.08fr), gutter: 0.9em,
-      text(size: 13pt)[
-        #bullet[CPU: C++ kernel (\#112), SIMD lanes (\#157), opt-in mixed precision (\#159): 44× JAX, 4.7× ML-PACE at o4d20]
-        #bullet[GPU: DAG product basis (\#103), a CUDA kernel (\#126), then a DAG pass without atomic adds (\#157): 7.5× in a month\; 2.9–3.7× patched ML-PACE, the fastest linear ACE code on the A100]
-        #bullet[The aim is not the absolute fastest, but linear(ish) models with accuracy and cost comparable to message-passing networks, keeping convex fits and calibrated UQ]
-        #bullet[At the QoI target, A100: linear ACE o4d20 0.75 µs/atom-step, MACE c16L0 0.65 (Symmetrix 0.3.0)\; CPU: 1.13 against 0.59]
-        #bullet[One accuracy gate failed (o3d8: 1.24×10#super[−9] > 10#super[−9] eV/Å). The agent traced it to roundoff in the tabulated radials and moved kernels to the splined-model tolerance (10#super[−8]). Whether that is justified is my call]
+      text(size: 12.5pt)[
+        #bullet[CPU: C++ kernel (\#112), SIMD lanes (\#157), mixed precision (\#159), coupled product basis (\#182): 141× JAX, 15× ML-PACE at o4d20]
+        #bullet[GPU: DAG product basis (\#103), CUDA kernel (\#126, \#157), coupled basis and analytic radial (\#182): 23× in under six weeks\; 4.7–9.9× patched ML-PACE. Symmetrix's ACE kernels are still 1.4–2× faster per pass]
+        #bullet[The aim: linear(ish) models with accuracy and cost comparable to message-passing networks, keeping convex fits and calibrated UQ]
+        #bullet[At the QoI target, A100: linear ACE o4d20 0.25 µs/atom-step, MACE c16L0 0.65 (Symmetrix 0.3.0)\; CPU: 0.35 against 0.59]
+        #bullet[One accuracy gate failed (o3d8: 1.24×10#super[−9] > 10#super[−9] eV/Å). The agent traced it to roundoff in tabulated radials and moved to the splined-model tolerance (10#super[−8]). Whether that is justified is my call]
         #v(0.4em)
         #text(size: 9pt, fill: gray)[Right: fastest timing at each ace-jax commit that changed its Si results\; faint: other families near the QoI target. Mixed precision: GRACE from 10 Nov, ace-jax CPU from \#159.]
       ],
       image("figures/acejax-speed-history.png", width: 100%),
     )
     #v(1fr)
-    #text(size: 9pt, fill: gray)[CUDA kernel developed with an external contributor, also heavily Claude-assisted\; \#157 and \#159 by me with Claude. Sulis: one A100 GPU or one 128-core CPU node (EPSRC EP/T022108/1). Source: ace-jax docs/dev/accuracy-cost-results.md and bench/accuracy_cost/results.]
+    #text(size: 9pt, fill: gray)[CUDA kernel developed with an external contributor, also heavily Claude-assisted\; \#157, \#159 and \#182 by me with Claude. Sulis: one A100 GPU or one 128-core CPU node (EPSRC EP/T022108/1). Source: ace-jax bench/accuracy_cost.]
   ]
 
   // Hamiltonian-learning results: numbers from the text of ace-jax PR #175 (read 19 Nov 2026,

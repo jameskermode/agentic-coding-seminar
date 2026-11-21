@@ -41,15 +41,19 @@ US_PER_DAY = 86400e6
 # Speed-up labels sit in the empty space of each panel, (date, million atom-steps/day) of the
 # label's top-left corner, with an arrow to the top of the step. The x range is only a few weeks,
 # so placing them next to the steps crowds them: place them by hand.
-LABEL_POS = {"#103:gpu": ("2026-10-14T03:00", 140e3), "#118:gpu": ("2026-10-20T12:00", 140e3),
-             "#126:gpu": ("2026-10-26T12:00", 140e3), "#157:gpu": ("2026-11-02T00:00", 140e3),
-             "#112:cpu": ("2026-10-24T00:00", 100e3), "#157:cpu": ("2026-11-02T00:00", 98e3),
-             "#159:cpu": ("2026-11-02T00:00", 135e3)}   # #157 and #159 landed two hours apart
-LABEL_WRAP = {"#112": 22}
-RETIME_Y = 90e3   # the GPU panel's note on the comparison codes' retiming, below the #157 label
+LABEL_POS = {"#103:gpu": ("2026-10-14T03:00", 260e3), "#118:gpu": ("2026-10-19T12:00", 345e3),
+             "#126:gpu": ("2026-10-26T12:00", 260e3), "#157:gpu": ("2026-11-02T00:00", 260e3),
+             "#182:gpu": ("2026-11-10T00:00", 385e3),
+             "#112:cpu": ("2026-10-22T00:00", 130e3), "#157:cpu": ("2026-10-31T12:00", 125e3),
+             "#159:cpu": ("2026-10-31T12:00", 200e3),   # #157 and #159 landed two hours apart
+             "#182:cpu": ("2026-11-10T12:00", 262e3)}
+LABEL_WRAP = {"#112": 22, "#182": 22}
+RETIME_Y = 100e3   # the GPU panel's note on the comparison codes' retiming, left of their riser
 # A PR whose title covers both devices gets a title per panel.
-LABEL_TEXT = {"#157:gpu": "CUDA DAG pass without atomic adds", "#157:cpu": "C++ kernel in SIMD lanes",
-              "#159:cpu": "opt-in mixed precision"}
+LABEL_TEXT = {"#103:gpu": "DAG product basis", "#112:cpu": "C++ XLA FFI kernel", "#126:gpu": "CUDA kernel",
+              "#157:gpu": "CUDA DAG pass without atomic adds", "#157:cpu": "C++ kernel in SIMD lanes",
+              "#159:cpu": "opt-in mixed precision",
+              "#182:gpu": "coupled product basis, analytic radial", "#182:cpu": "coupled product basis"}
 
 
 def throughput(us: float) -> float:
@@ -229,18 +233,20 @@ def plot_poster(d: dict, out: Path) -> None:
         xs, ys = [t for t, _ in xy], [y for _, y in xy]
         ax.step(xs + [end], ys + [ys[-1]], where="post", color=col, lw=2.2, alpha=0.5, zorder=2)
         if name.startswith("MACE"):
-            ax.text(end, ys[-1] * 1.03, "MACE", ha="right", va="bottom", fontsize=9 * fs, color=col)
+            ax.text(datetime.fromisoformat("2026-11-11T00:00"), ys[-1] * 1.03, "MACE", ha="left", va="bottom",
+                    fontsize=9 * fs, color=col)
     xs, ys = dates, [throughput(p["gpu"]) for p in pts]
     ax.step(xs + [end], ys + [ys[-1]], where="post", color=ACE_COLOUR, lw=4.5, zorder=3)
     for i in range(1, len(ys)):
         if ys[i] / ys[i - 1] >= MIN_SPEEDUP:
-            last = i == len(ys) - 1 or all(y == ys[i] for y in ys[i:])   # right of the last riser: the retiming riser is on its left
-            ax.text(xs[i] + timedelta(hours=10 if last else -10), ys[i - 1] + 5e3, f"{ys[i] / ys[i - 1]:.1f}×",
-                    ha="left" if last else "right", va="bottom", fontsize=9 * fs, color=ACE_COLOUR, fontweight="bold")
-    ax.text(datetime.fromisoformat("2026-10-28T12:00"), 76e3, "linear ACE\n(ace-jax)", ha="left", va="bottom",
+            tall = ys[i] - ys[i - 1] > 100e3   # a tall riser carries its label half-way up
+            ax.text(xs[i] - timedelta(hours=10), (ys[i] + ys[i - 1]) / 2 if tall else ys[i - 1] + 12e3,
+                    f"{ys[i] / ys[i - 1]:.1f}×", ha="right", va="center" if tall else "bottom", fontsize=9 * fs,
+                    color=ACE_COLOUR, fontweight="bold")
+    ax.text(datetime.fromisoformat("2026-10-27T00:00"), 150e3, "linear ACE\n(ace-jax)", ha="left", va="bottom",
             fontsize=9 * fs, color=ACE_COLOUR, linespacing=0.95)
-    ax.set_ylim(0, 150e3)
-    ax.set_yticks([0, 50e3, 100e3])
+    ax.set_ylim(0, 380e3)
+    ax.set_yticks([0, 100e3, 200e3, 300e3])
     ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1000:g}k" if v else "0"))
     ax.set_ylabel("million atom-steps\nper day, one GPU", fontsize=10.5 * fs, color=INK)
     ax.xaxis.set_major_locator(mdates.WeekdayLocator(byweekday=mdates.MO, interval=2))

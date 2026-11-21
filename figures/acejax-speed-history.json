@@ -1,5 +1,5 @@
 {
- "source": "ACEsuit/ace-jax origin/main (30deb33): fastest Sulis row per series and device (ace-jax: linear ACE o4d20 float64; others: see SERIES in plot_acejax_speed_history.py), \u00b5s/atom-step = step_s * 1e6 / n_atoms, at each commit touching bench/accuracy_cost/results/**.jsonl",
+ "source": "ACEsuit/ace-jax main (d95930a): fastest Sulis row per series and device (ace-jax: linear ACE o4d20 float64; others: see SERIES in plot_acejax_speed_history.py), \u00b5s/atom-step = step_s * 1e6 / n_atoms, at each commit touching bench/accuracy_cost/results/**.jsonl",
  "points": [
   {
    "commit": "fc8f638",
@@ -383,6 +383,106 @@
     "ace-jax:gpu": "sulis-gpu-cudak.jsonl acejax-ace float64",
     "MACE c16L0:gpu": "sulis-gpu-symx3.jsonl mace-symx3 float64",
     "ace-jax:cpu": "sulis-cpu-128x1-ffi-mixed.jsonl acejax-ace float64 ffi_precision=mixed",
+    "GRACE-2L 2l_c16:cpu": "sulis-cpu-32x4-gracert.jsonl grace-rt mixed",
+    "PACE f2971:cpu": "sulis-cpu-32x4-gracert.jsonl pace-rt float64",
+    "MACE c16L0:cpu": "sulis-cpu-32x4-symx3.jsonl mace-symx3 float64",
+    "GRACE-2L 2l_c16:gpu": "sulis-gpu-gracert.jsonl grace-rt mixed",
+    "PACE f2971:gpu": "sulis-gpu-gracert.jsonl pace-rt float64"
+   }
+  },
+  {
+   "commit": "8024ce5",
+   "date": "2026-11-17T17:04:46Z",
+   "subject": "Benchmark: polynomial MLPs (pypolymlp) on the Si accuracy-cost benchmark (#155)",
+   "gpu": 0.7476,
+   "cpu": 1.1331,
+   "others": {
+    "MACE c16L0:gpu": 0.6469,
+    "GRACE-2L 2l_c16:cpu": 0.8078,
+    "PACE f2971:cpu": 1.7098,
+    "MACE c16L0:cpu": 0.59,
+    "GRACE-2L 2l_c16:gpu": 1.4649,
+    "PACE f2971:gpu": 1.4632
+   },
+   "rows": {
+    "ace-jax:gpu": "sulis-gpu-cudak.jsonl acejax-ace float64",
+    "MACE c16L0:gpu": "sulis-gpu-symx3.jsonl mace-symx3 float64",
+    "ace-jax:cpu": "sulis-cpu-128x1-ffi-mixed.jsonl acejax-ace float64 ffi_precision=mixed",
+    "GRACE-2L 2l_c16:cpu": "sulis-cpu-32x4-gracert.jsonl grace-rt mixed",
+    "PACE f2971:cpu": "sulis-cpu-32x4-gracert.jsonl pace-rt float64",
+    "MACE c16L0:cpu": "sulis-cpu-32x4-symx3.jsonl mace-symx3 float64",
+    "GRACE-2L 2l_c16:gpu": "sulis-gpu-gracert.jsonl grace-rt mixed",
+    "PACE f2971:gpu": "sulis-gpu-gracert.jsonl pace-rt float64"
+   }
+  },
+  {
+   "commit": "00cb411",
+   "date": "2026-11-17T19:49:03Z",
+   "subject": "Foundation models (MACE-MH-1, GRACE-OMAT) in the Si accuracy-cost benchmark (#165)",
+   "gpu": 0.7476,
+   "cpu": 1.1331,
+   "others": {
+    "MACE c16L0:gpu": 0.6469,
+    "GRACE-2L 2l_c16:cpu": 0.8078,
+    "PACE f2971:cpu": 1.7098,
+    "MACE c16L0:cpu": 0.59,
+    "GRACE-2L 2l_c16:gpu": 1.4649,
+    "PACE f2971:gpu": 1.4632
+   },
+   "rows": {
+    "ace-jax:gpu": "sulis-gpu-cudak.jsonl acejax-ace float64",
+    "MACE c16L0:gpu": "sulis-gpu-symx3.jsonl mace-symx3 float64",
+    "ace-jax:cpu": "sulis-cpu-128x1-ffi-mixed.jsonl acejax-ace float64 ffi_precision=mixed",
+    "GRACE-2L 2l_c16:cpu": "sulis-cpu-32x4-gracert.jsonl grace-rt mixed",
+    "PACE f2971:cpu": "sulis-cpu-32x4-gracert.jsonl pace-rt float64",
+    "MACE c16L0:cpu": "sulis-cpu-32x4-symx3.jsonl mace-symx3 float64",
+    "GRACE-2L 2l_c16:gpu": "sulis-gpu-gracert.jsonl grace-rt mixed",
+    "PACE f2971:gpu": "sulis-gpu-gracert.jsonl pace-rt float64"
+   }
+  },
+  {
+   "commit": "5836a04",
+   "date": "2026-11-18T11:50:01Z",
+   "subject": "Performance page: a five-element speed table at current builds replaces the SiGe and Cantor figures (#172)",
+   "gpu": 0.7476,
+   "cpu": 1.1331,
+   "others": {
+    "MACE c16L0:gpu": 0.6469,
+    "GRACE-2L 2l_c16:cpu": 0.8078,
+    "PACE f2971:cpu": 1.7098,
+    "MACE c16L0:cpu": 0.59,
+    "GRACE-2L 2l_c16:gpu": 1.4649,
+    "PACE f2971:gpu": 1.4632
+   },
+   "rows": {
+    "ace-jax:gpu": "sulis-gpu-cudak.jsonl acejax-ace float64",
+    "MACE c16L0:gpu": "sulis-gpu-symx3.jsonl mace-symx3 float64",
+    "ace-jax:cpu": "sulis-cpu-128x1-ffi-mixed.jsonl acejax-ace float64 ffi_precision=mixed",
+    "GRACE-2L 2l_c16:cpu": "sulis-cpu-32x4-gracert.jsonl grace-rt mixed",
+    "PACE f2971:cpu": "sulis-cpu-32x4-gracert.jsonl pace-rt float64",
+    "MACE c16L0:cpu": "sulis-cpu-32x4-symx3.jsonl mace-symx3 float64",
+    "GRACE-2L 2l_c16:gpu": "sulis-gpu-gracert.jsonl grace-rt mixed",
+    "PACE f2971:gpu": "sulis-gpu-gracert.jsonl pace-rt float64"
+   }
+  },
+  {
+   "commit": "d95930a",
+   "date": "2026-11-21T11:11:55Z",
+   "subject": "Kernels: coupled product basis, analytic radial on the GPU, and a Symmetrix export (#182)",
+   "gpu": 0.2452,
+   "cpu": 0.3544,
+   "others": {
+    "MACE c16L0:gpu": 0.6469,
+    "GRACE-2L 2l_c16:cpu": 0.8078,
+    "PACE f2971:cpu": 1.7098,
+    "MACE c16L0:cpu": 0.59,
+    "GRACE-2L 2l_c16:gpu": 1.4649,
+    "PACE f2971:gpu": 1.4632
+   },
+   "rows": {
+    "ace-jax:gpu": "sulis-gpu-cudak.jsonl acejax-ace float64",
+    "MACE c16L0:gpu": "sulis-gpu-symx3.jsonl mace-symx3 float64",
+    "ace-jax:cpu": "sulis-cpu-128x1-ffi-coupled-mixed.jsonl acejax-ace float64 ffi_precision=mixed",
     "GRACE-2L 2l_c16:cpu": "sulis-cpu-32x4-gracert.jsonl grace-rt mixed",
     "PACE f2971:cpu": "sulis-cpu-32x4-gracert.jsonl pace-rt float64",
     "MACE c16L0:cpu": "sulis-cpu-32x4-symx3.jsonl mace-symx3 float64",

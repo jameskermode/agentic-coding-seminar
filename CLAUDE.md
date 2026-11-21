@@ -147,6 +147,10 @@ from `figures/acejax-si-pareto-a100-2026-11.json`, drawn tall with
 A100; families without calibrated UQ in grey; both Pareto fronts). It shares `--stacked`'s
 canvas and fixed axes positions, so on consecutive slides at the same image height the two
 figures overlay exactly; keep `STACKED_FIGSIZE`/`STACKED_AX_POS` in step if either changes.
+On 21 Nov 2026 the linear ACE (`ace_ffi`) timings in both dated files, and the speed history, were
+updated to ace-jax PR 182 (coupled product basis, analytic radial on the GPU; main d95930a); linear
+ACE is now the cheapest model at the QoI target, so `--uq-front` annotates its margin over the
+best model without UQ. The numbers quoted on the FHI slides and the poster come from these files.
 `figures/acejax-si-pareto-a100-2026-12.json` is the November file plus the foundation
 models of ace-jax PR 165 (MACE-MH-1, GRACE-OMAT, zero-shot and fine-tuned; its
 `source_fm` field). On it, `--fm` writes `acejax-si-pareto-a100-2026-12-fm.png` (stacked
