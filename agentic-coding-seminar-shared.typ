@@ -2237,12 +2237,12 @@ while not done:
 
   // Hamiltonian-learning results: numbers from ace-jax docs/dev/ham-results.md on feat/hamiltonians
   // (7378ae0, sections "Gold: the figure with 0.7.1 ..." of 20 Nov and "... at the paper's degrees"
-  // of 21 Nov 2026) and, for the alloy, PR #175. Figures as supplied by James; the band overlay
-  // predates the 0.7.1 refit.
+  // of 21 Nov 2026) and, for the alloy, PR #175. Cost figure as supplied by James; the band overlay
+  // is docs/user/assets/ham/gold_bands.png from ace-jax main d95930a (default basis).
   #slide(title: "New: the same loop for Hamiltonians")[
     #v(-0.5em)
     #grid(
-      columns: (1.84fr, 1.54fr), gutter: 0.6em, align: horizon,   // image aspect ratios: equal heights
+      columns: (1.84fr, 1.525fr), gutter: 0.6em, align: horizon,   // image aspect ratios: equal heights
       block(fill: white, radius: 4pt, inset: 3pt, image("figures/ham-gold-pareto-cpu.png", width: 100%)),
       block(fill: white, radius: 4pt, inset: 3pt, image("figures/ham-gold-bands.png", width: 100%)),
     )
@@ -2259,7 +2259,7 @@ while not done:
       ],
     )]
     #v(1fr)
-    #text(size: 9pt, fill: gray)[Bulk gold, 64-atom cells (the MACE-H paper's data), 32 training and 10 test structures\; band RMSE with each model's bands measured from its own Fermi level, all codes scored by the same metric code. The networks use their authors' published gold configuration, trained here in float32. Dashed: ACEhamiltonians.jl with a type instability in ACE.jl removed. Right: one test structure, DFT (black) under a mid-sized ace-jax model (dashed blue, 3.5 meV). ace-jax \#175 (`ace_jax.ham`), new: the interface can change. ACEhamiltonians.jl: Zhang et al., npj Comput. Mater. (2022).]
+    #text(size: 9pt, fill: gray)[Bulk gold, 64-atom cells (the MACE-H paper's data), 32 training and 10 test structures\; band RMSE from each model's own Fermi level, one metric code for all. Networks: their authors' published gold configuration, trained here in float32. Dashed: ACEhamiltonians.jl with a type instability in ACE.jl removed. Right: one test structure near the Fermi level, DFT (black) under the default ace-jax model (dashed blue, 2.6 meV here). ace-jax \#175, new: the interface can change. ACEhamiltonians.jl: Zhang et al., npj Comput. Mater. (2022).]
   ]
 
 ]
