@@ -219,7 +219,7 @@
     #v(4mm)
     #callout("note")[
       #text(weight: "bold", fill: muted)[Self-driving labs] \
-      Harder: only experiment can give the answer.
+      Harder: only experiment can confirm a new material.
     ]
   ],
 )
