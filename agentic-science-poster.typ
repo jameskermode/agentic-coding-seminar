@@ -157,7 +157,7 @@
   #set par(leading: 0.32em)
   #text(size: headline-size, weight: "bold", fill: white)[In atomistic materials modelling, an AI agent can close \ the loop on its science in software.]
   #v(4mm)
-  #text(size: sub-size, fill: rgb("#CFE3F5"))[Our models are fast surrogates for quantum mechanics, so the reference answer exists, at a known (high) cost. That lets physical laws, reference codes and calibrated error bars check each result in minutes.]
+  #text(size: sub-size, fill: rgb("#CFE3F5"))[AI advanced fastest in mathematics, where a machine can check every proof. Our models are fast surrogates for quantum mechanics, so here too every result can be checked by machine, in minutes: by physical laws, reference codes and calibrated error bars.]
 ])
 #v(gap)
 
@@ -206,15 +206,20 @@
     #cap[My GitHub contributions, Nov 2024 – Nov 2026. Claude Code from Oct 2025.]
     #v(5mm)
     #text(size: number-size, weight: "bold", fill: accent)[2,598] #h(2mm) Claude co-authored commits in 12 months\; 28 repositories with ten or more each
-    #v(7mm)
+    #v(3mm)
     #callout("note")[
-      #text(weight: "bold", fill: muted)[Self-driving labs] \
-      A harder problem: discovering new materials, where only experiment can give the answer.
+      #text(weight: "bold", fill: muted)[Mathematics] \
+      A proof checker closes the loop, with no experiment needed.
     ]
-    #v(7mm)
+    #v(4mm)
     #callout("good")[
       #text(weight: "bold", fill: rgb("#1B5E20"))[This loop] \
-      Problems DFT could solve in principle, but that are too big or too slow for it. The reference exists, so every check runs on a computer.
+      Closed the same way, by physical law and a quantum-mechanical reference, and one step from engineering use.
+    ]
+    #v(4mm)
+    #callout("note")[
+      #text(weight: "bold", fill: muted)[Self-driving labs] \
+      Harder: only experiment can give the answer.
     ]
   ],
 )
