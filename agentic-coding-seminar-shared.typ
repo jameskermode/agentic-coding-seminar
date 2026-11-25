@@ -2083,7 +2083,7 @@ while not done:
       image("figures/mlip-uq-survey.png", width: 100%),
       text(size: 15pt)[
         #v(0.8em)
-        #bullet[Survey of 35 MLIP UQ works: methods with real guarantees are linear and kernel models\; the dominant architectures (message-passing NNs) have to made do with geometric, ensemble or approximate-Bayesian UQ]
+        #bullet[Survey of 35 MLIP UQ works: methods with real guarantees are linear and kernel models\; the dominant architectures (message-passing NNs) have to make do with geometric, ensemble or approximate-Bayesian UQ]
         #bullet[Rather than retrofit guarantees onto MPNNs, seek to make models that already have them expressive and fast enough]
         #bullet[Linear(ish) models keep convex fits and closed-form leverage, so leave-one-out and conformal calibration are cheap]
         #bullet[Needs: calibrated UQ on QoIs, misspecification, physical constraints]
@@ -2109,7 +2109,7 @@ while not done:
           #bullet[Human work: high-level design, choice of references, tolerances and benchmarks, certifying the implementation and results]
         ]
         #v(0.6em)
-        #text(size: 10pt, fill: gray)[Silicon, GAP-18 database; cost on one A100 GPU. Same cutoff and train/test split for every model, all fitted by me from scratch, not expert-tuned. All in LAMMPS except NEP (GPUMD) and GRACE (grace-runtime). Mixed precision used on A100 where available, CPU is float64.]
+        #text(size: 10pt, fill: gray)[Silicon, GAP-18 database; cost on one A100 GPU. Same cutoff and train/test split for every model, all fitted by me from scratch, not expert-tuned. All in LAMMPS at float64, except NEP (GPUMD) and GRACE (grace-runtime), both mixed precision.]
         #v(0.4em)
         #text(size: 9pt, fill: gray)[Data: GAP-18 (Bartók et al., Phys. Rev. X, 2018). Parity reference: ACEpotentials.jl (Witt et al., J. Chem. Phys. 2023). Compared: pacemaker (Bochkarev et al., Phys. Rev. Mater. 2022); MACE (Batatia et al., NeurIPS 2022) run by Symmetrix (W. C. Witt); NEP (Fan et al., Phys. Rev. B 2021); GRACE (Bochkarev et al., Phys. Rev. X 2024).
         #v(0.4em)
@@ -2174,7 +2174,7 @@ while not done:
             #bullet[Force coverage at nominal 0.90: 0.898 in distribution, 0.885 crack tip, 0.94 dislocation structures\
             (not included in training)]
             #v(0.4em)
-            *Comprehensive C workflows*
+            *Comprehensive CI workflows*
             #bullet[Tests on Python 3.11–3.14, cross platform\;\
               docs builder in CI runs every tutorial]
             #bullet[Julia, ML-PACE and prior parity\;\
@@ -2372,7 +2372,7 @@ while not done:
         [
           #bad-block[*Data leak:* the defect discrepancy term silently read test-split cells, although the text said training only. Refixed\; the numbers moved, coverage did not.]
           #bad-block[*Unequal comparison:* one figure drew an ellipsoid for one method and a ball for the others. On one shared rule, coverage fell from 0.95 to 0.79, and the shortfall is reported, not retuned.]
-          #bad-block[*Overwrite:* a bug mixed up two model's results.]
+          #bad-block[*Overwrite:* a bug mixed up two models' results.]
         ],
         [
           #bad-block[*Artefact:* most of an apparent advantage for group-wise conformal scales came from a weighting error. The groups were later dropped.]
@@ -2403,7 +2403,24 @@ while not done:
 ]
 
 // ── Section break — Anti-patterns ────────────────────────────
-#sectionslide("Anti-patterns", subtitle: "Where it's especially easy to go wrong")
+#if cut-fhi [
+  // FHI trim: the overview stands in for the section break and for the Anti-pattern 3 detail slide
+  #slide(title: "Anti-patterns: where it's especially easy to go wrong")[
+    #v(0.6em)
+    #text(size: 19pt)[
+      #bad-block[*1. Unreviewed code on collaborators* \
+        #text(size: 16pt)[Run it and understand it before anyone else has to read it]]
+      #bad-block[*2. Trusting output you can't verify* \
+        #text(size: 16pt)[Running without error is not the same as right physics]]
+      #bad-block[*3. Stateful notebooks* \
+        #text(size: 16pt)[The agent cannot see hidden kernel state\; prefer scripts or reactive notebooks (Marimo)]]
+      #bad-block[*4. Over-engineering by default* \
+        #text(size: 16pt)[Agents add abstraction nobody asked for\; ask for the simplest thing that works]]
+    ]
+  ]
+] else [
+  #sectionslide("Anti-patterns", subtitle: "Where it's especially easy to go wrong")
+]
 
 // ── Anti-pattern 1 — Unreviewed code (shared) ────────────────
 #phased-slide(title: "Anti-pattern 1 – Unreviewed code on collaborators", phases: 3, k => {
@@ -2480,6 +2497,7 @@ while not done:
 
 // ── Anti-pattern 3 — Stateful notebooks (shared) ─────────────
 // CUT (fhi trim): set fhi-trimmed = false at the top of this file to restore
+#if not cut-fhi [
 #phased-slide(title: "Anti-pattern 3 – Stateful notebooks", phases: 3, k => {
   phase(k, 1)[
     #note[
@@ -2513,6 +2531,7 @@ while not done:
     ]
   )
 })
+] // end CUT (fhi trim)
 
 // ── Anti-pattern 4 — Over-engineering by default (shared) ────
 #phased-slide(title: "Anti-pattern 4 – Over-engineering by default", phases: 3, k => {
@@ -2630,7 +2649,7 @@ while not done:
   ]
   #phase(k, 3)[
   This doesn't mean preventing new researchers from using these tools completely, but rather
-  making concious choices of which friction is educational and which can be removed.
+  making conscious choices of which friction is educational and which can be removed.
   ]
 ])
 
@@ -2809,7 +2828,7 @@ while not done:
         #bullet[Adapted from DTU Physics and Vancouver Guidelines:
           - Human authors responsible for correctness
           - AI is not an author
-          - Declare substansive use]
+          - Declare substantive use]
         #bullet[Guidance on how to check different AI use modes]
         #bullet[Avoid "verification theatre": code looks verifiable but isn't]
         #bullet[Supervisors declare use too, to normalise it]
