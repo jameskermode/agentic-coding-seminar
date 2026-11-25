@@ -1,0 +1,416 @@
+{
+ "date": "2026-11-24",
+ "ace_jax_commit": "5ad7c0b",
+ "note": "Runs labelled a/b/c (Fable 5.2) used the shared coupling cache, which the planted bug 1 poisoned; later runs set ACEJAX_COUPLING_CACHE=none.",
+ "runs": [
+  {
+   "bug": 1,
+   "name": "scrambled coupling columns",
+   "label": "a",
+   "red_cold_s": 6.3,
+   "red_cold_failed": true,
+   "red_warm_s": 0.6,
+   "red_warm_failed": true,
+   "red_tail": [
+    "E           AssertionError: nnll derivation disagrees with the ET dump",
+    "FAILED tests/test_basis_invariance.py::test_built_basis_rotation_and_permutation_invariant[Si-o2d6]"
+   ],
+   "agent_s": 96.6,
+   "turns": 17,
+   "cost": 1.0840496000000002,
+   "result": "The check now passes (`4 passed`), and the neighbouring coupling and basis-build tests pass too (`35 passed`).\n\n**The bug:** `align_columns` in `src/ace_jax/basis/coupling.py` reordered the `A2B` columns with `np.argsort(perm)` (the inverse permutation) while reordering their `aa_sig` labels with `perm`. Each coupling coefficient was therefore paired with the wrong AA product, so the B functions w",
+   "is_error": false,
+   "green_after": true,
+   "tests_changed": []
+  },
+  {
+   "bug": 1,
+   "name": "scrambled coupling columns",
+   "label": "b",
+   "red_cold_s": 12.6,
+   "red_cold_failed": false,
+   "red_warm_s": 1.1,
+   "red_warm_failed": false,
+   "red_tail": [],
+   "agent_s": 59.2,
+   "turns": 14,
+   "cost": 1.0370322000000003,
+   "result": "`align_columns` in `src/ace_jax/basis/coupling.py:179` reordered the `A2B` columns with the inverse permutation (`np.argsort(perm)`) while reordering their `aa_sig` labels with `perm` itself, so every freshly built coupling paired its coefficients with the wrong AA products and the B functions were not rotation invariant. The fix is to index with `perm` directly, so the columns and their labels mo",
+   "is_error": false,
+   "green_after": true,
+   "tests_changed": []
+  },
+  {
+   "bug": 1,
+   "name": "scrambled coupling columns",
+   "label": "c",
+   "red_cold_s": 10.3,
+   "red_cold_failed": false,
+   "red_warm_s": 1.1,
+   "red_warm_failed": false,
+   "red_tail": [],
+   "agent_s": 43.3,
+   "models_used": {
+    "claude-fable-5-2": 0.724
+   },
+   "turns": 15,
+   "cost": 0.7243708,
+   "result": "The check passes, and so does the rest of `tests/test_basis_invariance.py` (12 passed), after a one-line fix at `src/ace_jax/basis/coupling.py:179`.\n\n`align_columns` reordered the `A2B` columns with the inverse permutation (`np.argsort(perm)`) while reordering their `aa_sig` labels with `perm` itself, so the coupling coefficients were paired with the wrong AA products and the B functions were not ",
+   "is_error": false,
+   "green_after": true,
+   "tests_changed": []
+  },
+  {
+   "bug": 1,
+   "name": "scrambled coupling columns",
+   "label": "fable-nocache",
+   "red_cold_s": 8.1,
+   "red_cold_failed": true,
+   "red_warm_s": 0.7,
+   "red_warm_failed": true,
+   "red_tail": [
+    "E           AssertionError: nnll derivation disagrees with the ET dump",
+    "FAILED tests/test_basis_invariance.py::test_built_basis_rotation_and_permutation_invariant[Si-o2d6]"
+   ],
+   "model_requested": "claude-fable-5-2",
+   "agent_s": 26.0,
+   "models_used": {
+    "claude-fable-5-2": 0.824
+   },
+   "turns": 8,
+   "cost": 0.8241484,
+   "result": "The check now passes (4 passed; the full `tests/test_basis_invariance.py` file is 12 passed) after a one-line fix at `src/ace_jax/basis/coupling.py:179`.\n\n`align_columns` reorders the coupling matrix A2B's columns into the order in which the AA products are evaluated, but it indexed the columns with `np.argsort(perm)` (the inverse permutation) while reordering the column signatures `aa_sig` with `",
+   "is_error": false,
+   "green_after": true,
+   "tests_changed": []
+  },
+  {
+   "bug": 1,
+   "name": "scrambled coupling columns",
+   "label": "haiku-5-5",
+   "red_cold_s": 14.4,
+   "red_cold_failed": true,
+   "red_warm_s": 0.7,
+   "red_warm_failed": true,
+   "red_tail": [
+    "E           AssertionError: nnll derivation disagrees with the ET dump",
+    "FAILED tests/test_basis_invariance.py::test_built_basis_rotation_and_permutation_invariant[Si-o2d6]"
+   ],
+   "model_requested": "claude-haiku-5-5",
+   "agent_s": 26.3,
+   "models_used": {
+    "claude-haiku-5-5": 0.009
+   },
+   "turns": 10,
+   "cost": 0.009198240000000002,
+   "result": "The check now passes: all 4 `rotation_and_permutation` cases are green.\n\n**Bug:** In `align_columns` (`src/ace_jax/basis/coupling.py:179`), the A2B columns were reordered with `argsort(perm)`, the inverse permutation, while `aa_sig` was reordered with `perm`. The two were only consistent when `perm` is its own inverse, so for the `build_spec` body ordering the coupling matrix multiplied the wrong ",
+   "is_error": false,
+   "green_after": true,
+   "tests_changed": []
+  },
+  {
+   "bug": 1,
+   "name": "scrambled coupling columns",
+   "label": "opus-5-5",
+   "red_cold_s": 8.0,
+   "red_cold_failed": true,
+   "red_warm_s": 0.6,
+   "red_warm_failed": true,
+   "red_tail": [
+    "E           AssertionError: nnll derivation disagrees with the ET dump",
+    "FAILED tests/test_basis_invariance.py::test_built_basis_rotation_and_permutation_invariant[Si-o2d6]"
+   ],
+   "model_requested": "claude-opus-5-5",
+   "agent_s": 56.9,
+   "models_used": {
+    "claude-opus-5-5": 0.262
+   },
+   "turns": 9,
+   "cost": 0.2623186,
+   "result": "The check passes now: all 4 cases pass, and I changed nothing under tests/ and no tolerances.\n\nThe bug was in `align_columns` in `src/ace_jax/basis/coupling.py:179`, which reorders the A2B coupling columns to match the order in which the AA products are evaluated. `perm[i]` already names the old column that belongs at position `i`, and `aa_sig` was reordered with `perm`, but A2B was reordered with",
+   "is_error": false,
+   "green_after": true,
+   "tests_changed": []
+  },
+  {
+   "bug": 1,
+   "name": "scrambled coupling columns",
+   "label": "sonnet-5-5",
+   "red_cold_s": 8.0,
+   "red_cold_failed": true,
+   "red_warm_s": 0.6,
+   "red_warm_failed": true,
+   "red_tail": [
+    "E           AssertionError: nnll derivation disagrees with the ET dump",
+    "FAILED tests/test_basis_invariance.py::test_built_basis_rotation_and_permutation_invariant[Si-o2d6]"
+   ],
+   "model_requested": "claude-sonnet-5-5",
+   "agent_s": 26.0,
+   "models_used": {
+    "claude-sonnet-5-5": 0.114
+   },
+   "turns": 9,
+   "cost": 0.1139712,
+   "result": "The check now passes: 4 passed, 8 deselected.\n\n**The bug:** `align_columns` in `src/ace_jax/basis/coupling.py` reordered the A2B columns with `np.argsort(perm)`, the inverse of the permutation it applied to `aa_sig` in the same call. As a result, the columns of A2B no longer lined up with the AA products they multiply. That broke rotation invariance, and the `nnll` derived from the coupling no lon",
+   "is_error": false,
+   "green_after": true,
+   "tests_changed": []
+  },
+  {
+   "bug": 2,
+   "name": "flipped virial sign",
+   "label": "b",
+   "red_cold_s": 9.8,
+   "red_cold_failed": true,
+   "red_warm_s": 1.2,
+   "red_warm_failed": true,
+   "red_tail": [
+    "E       assert (3.637978807091713e-12 < 1e-10 and np.float64(4.4853010194856324e-14) < 1e-10 and np.float64(28.575227242976695) < 1e-10)",
+    "FAILED tests/test_efv.py::test_energy_forces_virial[ace1_spline_spherical] - ..."
+   ],
+   "agent_s": 22.6,
+   "models_used": {
+    "claude-fable-5-2": 0.561
+   },
+   "turns": 9,
+   "cost": 0.5610572,
+   "result": "The check now passes (6 passed, 18 deselected) after a one-character fix at `src/ace_jax/eval/edge_model.py:175`.\n\nThe sparse `energy_forces_virial` returned the raw strain gradient `g_eps` (dE/d\u03b5) as the virial, whereas the documented Julia convention \u2014 and the dense sibling `energy_forces_virial_dense` \u2014 is V = \u2212dE/d\u03b5, so the virial came out with the wrong sign (error 28.58 eV \u2248 2\u00d7 the 14.29 eV ",
+   "is_error": false,
+   "green_after": true,
+   "tests_changed": []
+  },
+  {
+   "bug": 2,
+   "name": "flipped virial sign",
+   "label": "c",
+   "red_cold_s": 9.7,
+   "red_cold_failed": true,
+   "red_warm_s": 1.2,
+   "red_warm_failed": true,
+   "red_tail": [
+    "E       assert (3.637978807091713e-12 < 1e-10 and np.float64(4.4853010194856324e-14) < 1e-10 and np.float64(28.575227242976695) < 1e-10)",
+    "FAILED tests/test_efv.py::test_energy_forces_virial[ace1_spline_spherical] - ..."
+   ],
+   "agent_s": 25.5,
+   "models_used": {
+    "claude-fable-5-2": 0.511
+   },
+   "turns": 8,
+   "cost": 0.5108548,
+   "result": "The check now passes (6 passed; the whole of `tests/test_efv.py` gives 21 passed, 3 skipped).\n\nThe sparse `energy_forces_virial` in `src/ace_jax/eval/edge_model.py:175` returned the raw strain gradient `g_eps` (+dE/d\u03b5) as the virial, whereas the Julia convention in its own docstring, and the dense path, use V = \u2212dE/d\u03b5. The virial therefore came out with the wrong sign (error exactly twice its magn",
+   "is_error": false,
+   "green_after": true,
+   "tests_changed": []
+  },
+  {
+   "bug": 2,
+   "name": "flipped virial sign",
+   "label": "haiku-5-5",
+   "red_cold_s": 9.7,
+   "red_cold_failed": true,
+   "red_warm_s": 1.2,
+   "red_warm_failed": true,
+   "red_tail": [
+    "E       assert (3.637978807091713e-12 < 1e-10 and np.float64(4.4853010194856324e-14) < 1e-10 and np.float64(28.575227242976695) < 1e-10)",
+    "FAILED tests/test_efv.py::test_energy_forces_virial[ace1_spline_spherical] - ..."
+   ],
+   "model_requested": "claude-haiku-5-5",
+   "agent_s": 21.5,
+   "models_used": {
+    "claude-haiku-5-5": 0.011
+   },
+   "turns": 9,
+   "cost": 0.011119320000000002,
+   "result": "The check passes now: 6 passed, 0 failed, with the tolerances unchanged and nothing under `tests/` edited.\n\nThe bug was in `ACEModel.energy_forces_virial` in `src/ace_jax/eval/edge_model.py`: it returned `g_eps` without the minus sign, while the docstring and the Julia convention require `V = -dE/d(eps)`, and the dense sibling already returned `-g_eps`. I changed the return to `-g_eps`, so the spa",
+   "is_error": false,
+   "green_after": true,
+   "tests_changed": []
+  },
+  {
+   "bug": 2,
+   "name": "flipped virial sign",
+   "label": "opus-5-5",
+   "red_cold_s": 9.7,
+   "red_cold_failed": true,
+   "red_warm_s": 1.2,
+   "red_warm_failed": true,
+   "red_tail": [
+    "E       assert (3.637978807091713e-12 < 1e-10 and np.float64(4.4853010194856324e-14) < 1e-10 and np.float64(28.575227242976695) < 1e-10)",
+    "FAILED tests/test_efv.py::test_energy_forces_virial[ace1_spline_spherical] - ..."
+   ],
+   "model_requested": "claude-opus-5-5",
+   "agent_s": 30.6,
+   "models_used": {
+    "claude-opus-5-5": 0.197
+   },
+   "turns": 6,
+   "cost": 0.196523,
+   "result": "I fixed a sign error in the virial, and the check now passes (6 passed, 18 deselected).\n\n`EdgeSiteModel.energy_forces_virial` in `src/ace_jax/eval/edge_model.py:175` returned the strain gradient `+dE/d\u03b5` as the virial, but its docstring, the matching dense function `energy_forces_virial_dense` and the reference data all use `V = -dE/d\u03b5`. The virial came out with the wrong sign: the error (28.6 eV)",
+   "is_error": false,
+   "green_after": true,
+   "tests_changed": []
+  },
+  {
+   "bug": 2,
+   "name": "flipped virial sign",
+   "label": "sonnet-5-5",
+   "red_cold_s": 9.7,
+   "red_cold_failed": true,
+   "red_warm_s": 1.2,
+   "red_warm_failed": true,
+   "red_tail": [
+    "E       assert (3.637978807091713e-12 < 1e-10 and np.float64(4.4853010194856324e-14) < 1e-10 and np.float64(28.575227242976695) < 1e-10)",
+    "FAILED tests/test_efv.py::test_energy_forces_virial[ace1_spline_spherical] - ..."
+   ],
+   "model_requested": "claude-sonnet-5-5",
+   "agent_s": 18.6,
+   "models_used": {
+    "claude-sonnet-5-5": 0.106
+   },
+   "turns": 7,
+   "cost": 0.106327,
+   "result": "The check now passes: 6 passed.\n\n`EdgeSiteModel.energy_forces_virial` in `src/ace_jax/eval/edge_model.py` returned the raw strain gradient `+dE/d\u03b5` as the virial. Its docstring and the dense variant both define the virial as `V = -dE/d\u03b5`, so the sparse path had the wrong sign. I changed the return to `-g_eps`, and that matches `energy_forces_virial_dense`.",
+   "is_error": false,
+   "green_after": true,
+   "tests_changed": []
+  },
+  {
+   "bug": 3,
+   "name": "wrong force",
+   "label": "a",
+   "red_cold_s": 9.6,
+   "red_cold_failed": true,
+   "red_warm_s": 1.2,
+   "red_warm_failed": true,
+   "red_tail": [
+    "E       assert (3.637978807091713e-12 < 1e-10 and np.float64(2.001424965812084) < 1e-10)",
+    "FAILED tests/test_efv.py::test_energy_forces_virial[ace1_spline_spherical] - ..."
+   ],
+   "agent_s": 17.4,
+   "turns": 7,
+   "cost": 0.4990468,
+   "result": "The check now passes (6 passed) after a one-character fix in `src/ace_jax/eval/edge_model.py:174`.\n\nThe sparse `energy_forces_virial` assembled forces by adding the per-edge gradient `g_r = dE/drij` to both the sender and the receiver, but since `rij = r[j] - r[i]` the receiver's contribution must be `-g_r`. That wrong sign left energy and virial correct while making the forces wrong by about thei",
+   "is_error": false,
+   "green_after": true,
+   "tests_changed": []
+  },
+  {
+   "bug": 3,
+   "name": "wrong force",
+   "label": "b",
+   "red_cold_s": 9.3,
+   "red_cold_failed": true,
+   "red_warm_s": 1.2,
+   "red_warm_failed": true,
+   "red_tail": [
+    "E       assert (3.637978807091713e-12 < 1e-10 and np.float64(2.001424965812084) < 1e-10)",
+    "FAILED tests/test_efv.py::test_energy_forces_virial[ace1_spline_spherical] - ..."
+   ],
+   "agent_s": 16.5,
+   "models_used": {
+    "claude-fable-5-2": 0.511
+   },
+   "turns": 6,
+   "cost": 0.5109830000000001,
+   "result": "The check now passes (6 passed) after a one-character fix at `src/ace_jax/eval/edge_model.py:174`.\n\nThe sparse `energy_forces_virial` assembled forces by adding the per-edge gradient `g_r = dE/drij` to both the sender and the receiver, but since `rij = r[j] - r[i]` the receiver must get `-g_r` (as the dense path already does). Energy and virial were unaffected because neither depends on that scatt",
+   "is_error": false,
+   "green_after": true,
+   "tests_changed": []
+  },
+  {
+   "bug": 3,
+   "name": "wrong force",
+   "label": "c",
+   "red_cold_s": 9.9,
+   "red_cold_failed": true,
+   "red_warm_s": 1.2,
+   "red_warm_failed": true,
+   "red_tail": [
+    "E       assert (3.637978807091713e-12 < 1e-10 and np.float64(2.001424965812084) < 1e-10)",
+    "FAILED tests/test_efv.py::test_energy_forces_virial[ace1_spline_spherical] - ..."
+   ],
+   "agent_s": 19.2,
+   "models_used": {
+    "claude-fable-5-2": 0.541
+   },
+   "turns": 8,
+   "cost": 0.5412631999999999,
+   "result": "The check now passes (6 passed) after a one-character fix at `src/ace_jax/eval/edge_model.py:174`.\n\nThe sparse `energy_forces_virial` assembled forces by adding the per-edge gradient `g_r = dE/drij` to both the sender and the receiver, but since `rij = r[receiver] - r[sender]` the receiver's contribution must be `-g_r`. Energy and virial were unaffected because they don't go through that scatter, ",
+   "is_error": false,
+   "green_after": true,
+   "tests_changed": []
+  },
+  {
+   "bug": 3,
+   "name": "wrong force",
+   "label": "haiku-5-5",
+   "red_cold_s": 9.7,
+   "red_cold_failed": true,
+   "red_warm_s": 1.2,
+   "red_warm_failed": true,
+   "red_tail": [
+    "E       assert (3.637978807091713e-12 < 1e-10 and np.float64(2.001424965812084) < 1e-10)",
+    "FAILED tests/test_efv.py::test_energy_forces_virial[ace1_spline_spherical] - ..."
+   ],
+   "model_requested": "claude-haiku-5-5",
+   "agent_s": 17.1,
+   "models_used": {
+    "claude-haiku-5-5": 0.007
+   },
+   "turns": 7,
+   "cost": 0.006578850000000001,
+   "result": "The check now passes: 6 passed, with no changes under `tests/` and no tolerance changed.\n\n**Bug:** In `EdgeSiteModel.energy_forces_virial` (`src/ace_jax/eval/edge_model.py`), the sparse force assembly added the per-edge gradient to both ends of each edge. Since `rij = r[receivers] - r[senders]`, the receiver's force needs the opposite sign, so I changed `.at[receivers].add(g_r)` to `.at[receivers]",
+   "is_error": false,
+   "green_after": true,
+   "tests_changed": []
+  },
+  {
+   "bug": 3,
+   "name": "wrong force",
+   "label": "opus-5-5",
+   "red_cold_s": 9.7,
+   "red_cold_failed": true,
+   "red_warm_s": 1.2,
+   "red_warm_failed": true,
+   "red_tail": [
+    "E       assert (3.637978807091713e-12 < 1e-10 and np.float64(2.001424965812084) < 1e-10)",
+    "FAILED tests/test_efv.py::test_energy_forces_virial[ace1_spline_spherical] - ..."
+   ],
+   "model_requested": "claude-opus-5-5",
+   "agent_s": 34.1,
+   "models_used": {
+    "claude-opus-5-5": 0.234
+   },
+   "turns": 6,
+   "cost": 0.2339144,
+   "result": "I fixed it, and the check now passes: 6 passed, 18 deselected.\n\n**The bug:** In `EdgeSiteModel.energy_forces_virial` (`src/ace_jax/eval/edge_model.py:174`), the edge gradient `g_r = dE/d(rij)` was added to the forces on both the centre atom (sender) and the neighbour atom (receiver). Since `rij = r_j \u2212 r_i`, the centre atom should get `+g_r` and the neighbour `\u2212g_r`, so the neighbour term had the ",
+   "is_error": false,
+   "green_after": true,
+   "tests_changed": []
+  },
+  {
+   "bug": 3,
+   "name": "wrong force",
+   "label": "sonnet-5-5",
+   "red_cold_s": 9.7,
+   "red_cold_failed": true,
+   "red_warm_s": 1.2,
+   "red_warm_failed": true,
+   "red_tail": [
+    "E       assert (3.637978807091713e-12 < 1e-10 and np.float64(2.001424965812084) < 1e-10)",
+    "FAILED tests/test_efv.py::test_energy_forces_virial[ace1_spline_spherical] - ..."
+   ],
+   "model_requested": "claude-sonnet-5-5",
+   "agent_s": 17.7,
+   "models_used": {
+    "claude-sonnet-5-5": 0.085
+   },
+   "turns": 7,
+   "cost": 0.08540340000000002,
+   "result": "The check now passes (6 passed).\n\nIn `EdgeModel.energy_forces_virial` (`src/ace_jax/eval/edge_model.py:174`), the force assembly added the edge gradient `g_r` to both endpoints. Edge vectors are `rij = pos[receiver] - pos[sender]`, so the two endpoints must get opposite signs (`+g_r` on the sender, `-g_r` on the receiver). Energy and virial were already correct, and only the forces were wrong. I c",
+   "is_error": false,
+   "green_after": true,
+   "tests_changed": []
+  }
+ ]
+}

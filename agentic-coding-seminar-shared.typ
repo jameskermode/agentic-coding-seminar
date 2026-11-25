@@ -525,7 +525,7 @@
           #bullet[*Maintaining codebases*: CI/CD, bug fixes, API compat = 33% of commits – work that accumulates as debt otherwise]
           #bullet[*New features*: 505 commits – e.g. ace-jax, the ETACE backend in ACEpotentials.jl, teaching repositories]
           #bullet[*Doing the research*: runs, analysis, plans and specs = 16% of commits – the agent in the science loop, not just the software]
-          #bullet[*Bridging expertise gaps*: 60% of QUIP's 47 commits are CI/build in a Fortran/Python/Meson stack\; f90wrap similar]
+          #bullet[*Bridging expertise gaps*: 60% of QUIP's commits are CI/build in a Fortran/Python/Meson stack\; f90wrap similar]
         ]
       ],
       phase(k, 2)[
@@ -614,14 +614,14 @@
   })
   ] // end CUT (fhi trim)
 
-  #slide(title: "What makes agent-assisted science trustworthy?")[
+  #phased-slide(title: "Can agent-assisted science be trustworthy?", phases: 3, k => [
     #v(0.2em)
     #twocol(
       good-block[*Used well*, agents migrate legacy build systems, write numerically validated simulation code and maintain CI across multi-language stacks.],
-      bad-block[*Used badly*, they produce plausible nonsense at scale, faster than anyone can read it.],
+      bad-block[*Used badly*, they produce plausible nonsense at scale, faster than anyone can read or understand it.],
     )
     #v(0.5em)
-    #grid(
+    #phase(k, 2, grid(
       columns: (1fr, 1fr, 1fr), gutter: 0.7em,
       block(fill: light, radius: 4pt, inset: 0.8em, width: 100%, height: 6.4em)[
         *Physical tests* \
@@ -635,10 +635,11 @@
         *Calibrated uncertainties* \
         #text(size: 14pt)[Error bars that cover the truth at the stated rate, including out of distribution]
       ],
-    )
+    ))
     #v(0.6em)
-    #warn-block[The agent can write all of these checks. Deciding which checks define "correct" is the scientist's job.]
-  ]
+    #phase(k, 3, warn-block[An agent can write all of these checks. \
+      Deciding which checks define what it means to be "correct" is the scientist's job.])
+  ])
 ]
 
 // ── 1b. Thesis slide (Brookes only) ──────────────────────────
@@ -715,7 +716,7 @@
       #v(0.1em)
       #text(size: 12pt)[
         #bullet[Runs commands, iterates]
-        #bullet[Full project context (`CLAUDE.md`)]
+        #bullet[Full project context (`AGENTS.md`)]
         #bullet[Review at task boundaries]
         #bullet[*Claude Code, Codex, Gemini CLI*]
       ]
@@ -749,7 +750,7 @@ while not done:
       #v(0.15em)
       #text(size: 13pt)[
         #bullet[*System prompt* – persistent instructions set by the application #text(fill: rgb("#555"))[(role, tone, safety, format)]]
-        #bullet[*`messages`* – full conversation history, replayed on every call; the model has no memory between sessions]
+        #bullet[*`messages`* – full conversation history, replayed on every call. Model has no memory between sessions]
         #bullet[*Context window* – finite tokens per turn \
         #text(fill: rgb("#555"))[(200k-1M tokens, \~150k-750k words)]]
         #bullet[*Sampling* – `generate()` picks tokens probabilistically; same input can give different replies #text(fill: rgb("#555"))[(temperature, top-p)]]
@@ -775,7 +776,7 @@ while not done:
           set par(leading: 0.45em)
           let hl(body) = highlight(fill: rgb("#b2ff9d"), extent: 2pt, body)
           [
-            `messages = [system_prompt, `#hl[`CLAUDE_MD, `]`task]` \
+            `messages = [system_prompt, `#hl[`AGENTS_MD, `]`task]` \
             #hl[`tools    = [Bash, Read, Edit, Write, Grep,`] \
             #hl[`            Glob, WebFetch, WebSearch, Task]`] \
             `while not done:` \
@@ -860,7 +861,7 @@ while not done:
         *"AI writes code that doesn't compile"*
         #text(size: 16pt)[
           Zero-shot, no context, wrong language version: yes, often.
-          With a `CLAUDE.md` specifying your Python/Julia version, package environment, and a working example to follow: almost never.
+          With an `AGENTS.md` specifying your Python/Julia version, package environment, and a working example to follow: almost never.
           The agent executes and iterates – it sees the compiler error.
         ]
       ]
@@ -883,7 +884,7 @@ while not done:
       #phase(k, 4)[
         *"I tried it and got rubbish"*
         #text(size: 16pt)[
-          Almost certainly towards vibe coding end of spectrum: without `CLAUDE.md`, working examples, or iterative feedback. The same person wouldn't hand a junior developer a task with no briefing and be surprised at the output. Capable models also help — recent flagship models from Anthropic, OpenAI, and Google all clear the bar; older or distilled checkpoints often don't.
+          Almost certainly towards vibe coding end of spectrum: without `AGENTS.md`, working examples, or iterative feedback. The same person wouldn't hand a junior developer a task with no briefing and be surprised at the output. Capable models also help — recent flagship models from Anthropic, OpenAI, and Google all clear the bar; older or distilled checkpoints often don't.
         ]
       ]
     ]
@@ -1770,7 +1771,11 @@ while not done:
 ] // end CUT (fhi trim)
 
 // ── Section break — Patterns ─────────────────────────────────
-#sectionslide("Patterns that work", subtitle: "Four tool-agnostic practices with evidence behind them")
+#sectionslide("Patterns that work", subtitle: if version == "fhi" [
+  Good practices for supervising agents: \
+  treat them a bit like a brilliant new PhD student \
+  who never says “I'm not sure”
+] else [Four tool-agnostic practices with evidence behind them])
 
 // ── Pattern 1: Hoard ─────────────────────────────────────────
 #phased-slide(title: "Pattern 1 – Hoard things you know how to do", phases: 3, k => {
@@ -1784,8 +1789,8 @@ while not done:
   v(0.4em)
   phase(k, 2)[
     #bullet[Build a personal library of *working code examples* in your domain]
-    #bullet[For me this means things like: canonical Python examples, code input templates, JAX jit patterns, file readers, neural network inference scripts]
-    #bullet[Reference them in `CLAUDE.md` or in prompts: "use `~/examples/ace_calc.py` as a pattern for this interface"]
+    #bullet[For me this means things like: canonical Python examples, code input templates, JAX patterns, file readers, validated algorithms, SLURM submission scripts]
+    #bullet[Reference them in `AGENTS.md` or in prompts: "use `~/examples/ace_calc.py` as a pattern for this interface"]
   ]
   v(0.4em)
   phase(k, 3)[
@@ -1801,7 +1806,7 @@ while not done:
 #phased-slide(title: "Pattern 2 – Spec first, implement second", phases: 3, k => {
   phase(k, 1)[
     #text(size: 16pt)[
-    #bullet[Write the algorithm in pseudocode or maths before opening a session]
+    #bullet[Design the algorithm in pseudocode or maths before starting a session]
     #bullet[Validate the spec yourself: conserved quantities? edge cases? units?]
     #bullet[Start a new session to implement – clean context, written spec as the prompt, in planning mode first to force design negotiation before any code is written]
     ]
@@ -1833,7 +1838,7 @@ while not done:
   ]
   v(0.3em)
   phase(k, 2)[
-    For scientific computing, this *forces* you to encode physical correctness explicitly:
+    For scientific computing, this forces you to encode physical correctness explicitly:
     #v(0.2em)
     #codebox(
       raw("def test_energy_conservation():\n    traj = run_md(n_steps=1000, ensemble='NVE')\n    drift = max(traj.energies) - min(traj.energies)\n    assert drift < 1e-4  # eV, LJ argon @ 94K")
@@ -1841,7 +1846,7 @@ while not done:
   ]
   v(0.3em)
   phase(k, 3)[
-    #bullet[*You* must specify the tolerance – the agent cannot guess it]
+    #bullet[*You* must specify the tolerance – the agent shouldn't be allowed to guess it]
     #bullet[The test becomes the documentation of what "correct" means]
     #note[
       Willison: "TDD produces more succinct and reliable agent output with minimal extra prompting"
@@ -1859,7 +1864,7 @@ while not done:
   ]
   v(0.4em)
   phase(k, 2)[
-    #bullet[`CLAUDE.md`: short, universally applicable – loads on *every* session]
+    #bullet[`AGENTS.md`: short, universally applicable – loads on *every* session]
     #bullet[`/clear` between tasks; `/compact` at natural checkpoints (commits, test passes)]
     #bullet[Similar tools available for other Agentic Coding systems]
     #bullet[Maintain `PROGRESS.md` – update at session end, paste in at session start (or use `git log`)]
@@ -1911,7 +1916,7 @@ while not done:
           #bullet[#text(fill: c-tdd, weight: "bold")[Pattern 3 — red/green TDD.] Four layered invariants — rank, mean, endpoints, monotonicity. *You* decide each tolerance; the agent shouldn't guess them.]
           #bullet[#text(fill: c-stage, weight: "bold")[Staged build-up.] Get the moderation kernel correct in isolation, *then* wire it to the gradebook CSV and plots.]
           #bullet[#text(fill: c-hoard, weight: "bold")[Pattern 1 — hoard.] Name the known-working approaches: Spearman, Q-Q, numpy/scipy/matplotlib.]
-          #bullet[#text(fill: c-tool, weight: "bold")[Pattern 4 — tooling \& context.] Conventions baked into the spec (and `CLAUDE.md`) so the agent doesn't reinvent them.]
+          #bullet[#text(fill: c-tool, weight: "bold")[Pattern 4 — tooling \& context.] Conventions baked into the spec (and `AGENTS.md`) so the agent doesn't reinvent them.]
         ]
       ],
       gutter: 1.2em
@@ -1950,7 +1955,7 @@ while not done:
           #bullet[#text(fill: c-tdd, weight: "bold")[Pattern 3 — red/green TDD.] You must specify the tolerance; the agent shouldn't guess it.]
           #bullet[#text(fill: c-stage, weight: "bold")[Staged build-up.] Get the standalone kernel correct in isolation before plumbing it into a framework.]
           #bullet[#text(fill: c-hoard, weight: "bold")[Pattern 1 — hoard.] Hand the agent the names of approaches you already know work.]
-          #bullet[#text(fill: c-tool, weight: "bold")[Pattern 4 — tooling \& context.] Conventions baked into the spec (and `CLAUDE.md`) so the agent doesn't reinvent them.]
+          #bullet[#text(fill: c-tool, weight: "bold")[Pattern 4 — tooling \& context.] Conventions baked into the spec (and `AGENTS.md`) so the agent doesn't reinvent them.]
         ]
       ],
       gutter: 1.2em
@@ -2037,7 +2042,7 @@ while not done:
           #bullet[#text(fill: c-spec, weight: "bold")[Spec first.] The rules are fixed before any result is seen: calibrate on held-out data, never on the target quantities.]
           #bullet[#text(fill: c-hoard, weight: "bold")[Hoard.] The method choices are mine: propagate parameters, not per-atom ellipsoids. Named baselines, named pitfalls.]
           #bullet[#text(fill: c-stage, weight: "bold")[Staged, with a gate.] Reconnaissance before heavy compute; stop and report rather than improvise.]
-          #bullet[#text(fill: c-tdd, weight: "bold")[Tests from physics.] Linearity, finite differences and the stress convention are tests the science defines, not the agent.]
+          #bullet[#text(fill: c-tdd, weight: "bold")[Tests from physics.] Linearity, finite differences and the stress convention are tests the science defines, rather than being left to the agent.]
           #bullet[#text(fill: c-tool, weight: "bold")[Tooling \& context.] Precision and seeds stated, not hoped for.]
         ]
       ],
@@ -2072,14 +2077,14 @@ while not done:
   ] // end CUT (fhi trim)
 
   // Science framing from the MMM12 Jeju talk (10 Nov 2026), slide 6.
-  #slide(title: "Why linear ACE? UQ with guarantees")[
+  #slide(title: "Why linear ACE now we have foundation MLIPs? UQ with guarantees")[
     #grid(
       columns: (1.25fr, 1fr), gutter: 1em,
       image("figures/mlip-uq-survey.png", width: 100%),
       text(size: 15pt)[
         #v(0.8em)
-        #bullet[Survey of 35 MLIP UQ works: the methods with real guarantees sit on linear and kernel models\; the dominant architectures (message-passing NNs) get geometric, ensemble or approximate-Bayesian UQ]
-        #bullet[Rather than retrofit guarantees onto MPNNs, make models that already have them expressive and fast enough]
+        #bullet[Survey of 35 MLIP UQ works: methods with real guarantees are linear and kernel models\; the dominant architectures (message-passing NNs) have to made do with geometric, ensemble or approximate-Bayesian UQ]
+        #bullet[Rather than retrofit guarantees onto MPNNs, seek to make models that already have them expressive and fast enough]
         #bullet[Linear(ish) models keep convex fits and closed-form leverage, so leave-one-out and conformal calibration are cheap]
         #bullet[Needs: calibrated UQ on QoIs, misspecification, physical constraints]
       ],
@@ -2095,17 +2100,20 @@ while not done:
       columns: (1fr, auto), gutter: 1em,
       [
         #text(size: 14pt)[
-          #bullet[JAX implementation of ACE potentials: build, fit (Bayesian / POPS / conformal UQ) and evaluate, on CPU or GPU. `pip install ace-jax`]
+          #bullet[JAX re-implementation of ACE potentials: build, fit (Bayesian / POPS / conformal UQ) and evaluate, on CPU or GPU. `pip install ace-jax`]
           #bullet[Why a rewrite: ACEpotentials.jl, the Julia reference, was hard to adopt for Python users, and its LAMMPS export had been dropped some years ago]
-          #bullet[145 of 150 commits carry a Claude co-author trailer: agent co-authored throughout. The exceptions are the initial commit, a licence edit and three squash merges]
-          #bullet[About 24.6k lines of source, 29.5k lines of tests: more test code than library]
-          #bullet[Multi-language: Python/JAX; Julia compiled ahead of time into wheels; #box[C++] and CUDA kernels]
-          #bullet[Human work: design, choice of references, tolerances and benchmarks, certifying the results]
+          #bullet[From empty repo to Pareto optimal in about 8 weeks.]
+          #bullet[Agent co-authored, except initial spec, licence edits and PR merges]
+          #bullet[About 25k lines of source, 30k lines of tests]
+          #bullet[Multi-language: Python/JAX; Julia compiled ahead-of-time into native code Python wheels; #box[C++] and CUDA kernels]
+          #bullet[Human work: high-level design, choice of references, tolerances and benchmarks, certifying the implementation and results]
         ]
         #v(0.6em)
-        #text(size: 10pt, fill: gray)[Silicon, GAP-18 database; cost on one A100 GPU. Same cutoff and train/test split for every model, all fitted by me from scratch, not expert-tuned. Linear ACE timed with a CUDA kernel developed with an external contributor, also heavily Claude-assisted. All in LAMMPS at float64 except NEP (GPUMD) and GRACE (grace-runtime), both mixed precision.]
+        #text(size: 10pt, fill: gray)[Silicon, GAP-18 database; cost on one A100 GPU. Same cutoff and train/test split for every model, all fitted by me from scratch, not expert-tuned. All in LAMMPS except NEP (GPUMD) and GRACE (grace-runtime). Mixed precision used on A100 where available, CPU is float64.]
         #v(0.4em)
-        #text(size: 9pt, fill: gray)[Data: GAP-18 (Bartók et al., Phys. Rev. X, 2018). Parity reference: ACEpotentials.jl (Witt et al., J. Chem. Phys. 2023). Compared: pacemaker (Bochkarev et al., Phys. Rev. Mater. 2022); MACE (Batatia et al., NeurIPS 2022) run by Symmetrix (W. C. Witt); NEP (Fan et al., Phys. Rev. B 2021); GRACE (Bochkarev et al., Phys. Rev. X 2024). #link("https://github.com/ACEsuit/ace-jax")[github.com/ACEsuit/ace-jax]]
+        #text(size: 9pt, fill: gray)[Data: GAP-18 (Bartók et al., Phys. Rev. X, 2018). Parity reference: ACEpotentials.jl (Witt et al., J. Chem. Phys. 2023). Compared: pacemaker (Bochkarev et al., Phys. Rev. Mater. 2022); MACE (Batatia et al., NeurIPS 2022) run by Symmetrix (W. C. Witt); NEP (Fan et al., Phys. Rev. B 2021); GRACE (Bochkarev et al., Phys. Rev. X 2024).
+        #v(0.4em)
+        #link("https://github.com/ACEsuit/ace-jax")[github.com/ACEsuit/ace-jax]]
       ],
       image("figures/acejax-si-pareto-a100-2026-11-stacked.png", height: 13.3cm),
     )
@@ -2120,28 +2128,35 @@ while not done:
       columns: (1fr, auto), gutter: 1em,
       [
         #text(size: 14pt)[
-          #bullet[MACE-MH-1 and GRACE-OMAT (1L, 2L), scored zero-shot and after fine-tuning every parameter on the same training split]
-          #bullet[Zero-shot: QoI error 1.1–2.7, two to five times the target. Fine-tuned: 0.29 (MACE-MH-1), 0.23 (GRACE-2L-OMAT), 0.51 (GRACE-1L-OMAT), comparable with the best models fitted from scratch (0.31)]
-          #bullet[Cost on the A100: 6.1 µs/atom-step for fine-tuned MACE-MH-1 and 5.6 for GRACE-2L-OMAT, against 0.25 for linear ACE o4d20\; on the CPU node 45 and 8.8, against 0.35]
-          #bullet[Fine-tuned GRACE-2L-OMAT is more accurate than any model fitted from scratch here, at 2.7× the A100 cost of the from-scratch GRACE-2L\; MACE-MH-1 costs 2.4–4.4× MACE L=1 at similar accuracy]
-          #bullet[Linear ACE reaches the QoI target at least 23× cheaper than either, and keeps its calibrated UQ]
+          #bullet[Also compared with MACE-MH-1 and GRACE-OMAT (1L, 2L), scored zero-shot and after fine-tuning on same training split
+            - Zero-shot: QoI error two to five times the target.
+            - Fine-tuned: 0.29 (MACE-MH-1), 0.23 (GRACE-2L-OMAT), 0.51 (GRACE-1L-OMAT), comparable with best from-scratch models (0.31)]
+          #bullet[Cost on A100 GPU: 6.1 µs/atom-step for fine-tuned MACE-MH-1, 5.6 for GRACE-2L-OMAT, vs. 0.25 for linear ACE o4d20]
+          #bullet[On a 128-core CPU node MACE is 45 µs, GRACE 8.8 µs, ace-jax 0.35 µs]
+          #bullet[Fine-tuned GRACE-2L-OMAT more accurate than from-scratch models...
+            - ... but at 2.7× the cost of from-scratch GRACE-2L.
+            - MACE-MH-1 costs 2.4–4.4× small MACE models with similar accuracy]
+          #bullet[Linear ACE reaches the QoI target >20× cheaper, with calibrated UQ]
         ]
         #v(0.6em)
-        #text(size: 10pt, fill: gray)[ace-jax \#165, linear ACE from \#182. Foundation models keep their own architecture and 6 Å cutoff (5 Å elsewhere)\; A100 timings on shared nodes. MACE-MH-1 in Symmetrix 0.3.0 (float64\; 2.5 µs in mixed precision), GRACE in grace-runtime (mixed). Fine-tuned points: mean of three seeds, bar the range.]
+        #text(size: 10pt, fill: gray)[Foundation models keep their own architecture and 6 Å cutoff (5 Å elsewhere)\; A100 timings on shared nodes. MACE-MH-1 in Symmetrix 0.3.0 (float64\; 2.5 µs in mixed precision), GRACE in grace-runtime (mixed). Fine-tuned points: mean of three seeds, bar the range.]
         #v(0.4em)
-        #text(size: 9pt, fill: gray)[Models: MACE-MH-1 (`omat_pbe` head), GRACE-1L-OMAT-large and GRACE-2L-OMAT-large. Figures and tables: ace-jax Performance page.]
+        #text(size: 9pt, fill: gray)[Models: MACE-MH-1 (`omat_pbe` head), GRACE-1L-OMAT-large and GRACE-2L-OMAT-large.
+        #v(0.4em)
+        Figures and tables: ace-jax Performance page.]
       ],
       image("figures/acejax-si-pareto-a100-2026-12-fm.png", height: 13.3cm),
     )
   ]
 
-  #phased-slide(title: "ace-jax: the validation ladder", phases: 3, k => {
+  #phased-slide(title: "ace-jax: validation ladder", phases: 3, k => {
     text(size: 14pt)[
       #twocol(
         [
           #phase(k, 1)[
             *Reference implementations*
-            #bullet[ACEpotentials.jl regenerates bit-exact fixtures ("never hand-edit")]
+            #bullet[ACEpotentials.jl Julia code generated exact fixtures \
+              ("never hand-edit" rule in `CLAUDE.md`)]
             #bullet[ML-PACE C++ and python-ace rebuilt from pinned sources: energies agree to 5×10#super[−14] eV/atom]
             #bullet[Most tolerances 10#super[−12]–10#super[−14]]
           ]
@@ -2149,19 +2164,22 @@ while not done:
           #phase(k, 2)[
             *Physical tests*
             #bullet[Forces and gradients against finite differences]
-            #bullet[Rotation and permutation invariance of built bases\; equivariance of the force uncertainty]
-            #bullet[Virial sign convention\; no centre-of-mass drift in batched MD]
+            #bullet[Rotation and permutation invariance of built bases\; equivariance of forces and force uncertainties]
+            #bullet[Virial sign convention\; no centre-of-mass drift in MD]
           ]
         ],
         [
           #phase(k, 3)[
             *Calibrated uncertainties*
-            #bullet[Force coverage at nominal 0.90: 0.898 in distribution, 0.90 crack, 0.885 crack tip, 0.94 dislocations (none in training)]
+            #bullet[Force coverage at nominal 0.90: 0.898 in distribution, 0.885 crack tip, 0.94 dislocation structures\
+            (not included in training)]
             #v(0.4em)
-            *CI: 9 workflows*
-            #bullet[Tests on Python 3.11–3.14\; docs run every tutorial]
-            #bullet[Julia, ML-PACE and prior parity\; Julia library compiled to wheels on 4 platforms]
-            #bullet[GPU tests still run by hand, not in CI]
+            *Comprehensive C workflows*
+            #bullet[Tests on Python 3.11–3.14, cross platform\;\
+              docs builder in CI runs every tutorial]
+            #bullet[Julia, ML-PACE and prior parity\;\
+              Julia library compiled to wheels on 4 platforms]
+            #bullet[GPU tests run in CI using free Modal credits]
           ]
         ],
       )
@@ -2172,74 +2190,77 @@ while not done:
     #text(size: 15pt)[
       #twocol(
         [
-          *`CLAUDE.md` (167 lines)*
+          *`CLAUDE.md` (ca. 200 lines)*
           #bullet[Module map, test commands, CI anatomy]
           #bullet[Which tests skip silently, and the environment variables that turn skips into failures]
           #bullet[float64 policy\; style rules for user docs]
-          #bullet[Licence guard: "add no code derived from ML-PACE's GPL C++ to `src/`"]
+          #bullet[Licence guard: "add no GPL-derived code to `src/`"]
         ],
         [
           *Skills and design records*
           #bullet[`skills/ace-jax/SKILL.md` (634 lines): how to use the package, kept in step with the API]
-          #bullet[`docs/dev/`: 14 dated specs, 16 plans, results reports and a post-mortem. Spec → plan → results]
-          #bullet[Throwaway spikes archived at a tag, not left on `main`]
+          #bullet[`docs/dev/`: specs, plans, results reports and post mortems. Spec → plan → results]
+          #bullet[Throwaway spikes archived, rather than left on `main`]
         ],
       )
     ]
     #v(0.6em)
-    #note[The agent starts every session from zero. Whatever a new PhD student would need to be told, the agent needs written down.]
+    #note[The agent starts every session from zero. \
+      #v(0.4em)
+      Whatever a new PhD student would need to be told, the agent needs written down.]
   ]
 
   #phased-slide(title: "ace-jax: every test green, wrong physics (#57)", phases: 3, k => {
     text(size: 14pt)[
       #phase(k, 1)[
         #bad-block[
-          *Bug:* every basis built in Python paired coupling columns with the wrong products (229 of 230 columns permuted), so the basis functions were not rotation invariant.
-          Found from a fit (force RMSE floor 0.19 vs 0.13 eV/Å for ACEpotentials.jl), not by any test.
+          *Bug:* basis built in Python paired coupling columns with the wrong products (columns permuted), so the basis functions were not rotation invariant.
+          Found from a fit (force RMSE floor 0.19 vs 0.13 eV/Å for ACEpotentials.jl), not a test.
         ]
       ]
       #phase(k, 2)[
-        *Post-mortem (\#70): five test layers each missed it*
-        #bullet[Julia parity tested the evaluator on a model Julia built, never ace-jax's own builder]
+        *Post-mortem: five test layers each missed it*
+        #bullet[Julia parity tested the evaluator on model that Julia built, never ace-jax's own builder]
         #bullet[Coupling parity compared columns only up to a permutation]
         #bullet[The one end-to-end test used the ordering on which the bug cannot occur]
-        #bullet[Most builder tests used a primed cache, never the live library]
+        #bullet[Most basis builder tests used a primed cache, rather than the live library]
         #bullet[No reference-free invariance test on a built basis]
       ]
       #phase(k, 3)[
         #good-block[
-          *Fix:* built-basis parity against Julia (agrees to 2×10#super[−14]) plus rotation and permutation invariance tests\; missing reference data now fails instead of skipping.
-          The tests were right about the questions they asked. Choosing the questions is the human work.
+          *Fix:* built-basis parity against Julia (agrees to 2×10#super[−14]) plus rotation and permutation invariance tests.
+          Missing reference data now fails instead of skipping.
+          Tests were correct as far as they went, but choosing right questions is human work.
         ]
       ]
     ]
   })
 
   // TRIM?
-  #slide(title: "ace-jax: performance")[
+  #slide(title: "ace-jax: performance optimisation work")[
     #v(-0.4em)
     #grid(
       columns: (1fr, 1.08fr), gutter: 0.9em,
       text(size: 12pt)[
-        #bullet[CPU: C++ kernel (\#112), SIMD lanes (\#157), mixed precision (\#159), coupled product basis (\#182): 141× JAX, 15× ML-PACE at o4d20]
-        #bullet[GPU: DAG product basis (\#103), CUDA kernel (\#126, \#157), coupled basis and analytic radial (\#182): 23× in under six weeks\; 4.7–9.9× patched ML-PACE. Symmetrix's ACE kernels are still 1.4–2× faster per pass]
-        #bullet[The aim: linear(ish) models that match message-passing networks on accuracy and cost, keeping convex fits and calibrated UQ]
-        #bullet[At the QoI target linear ACE o4d20 is now the cheapest model of all: 0.25 µs/atom-step on the A100 (MACE c16L0: 0.65), 0.35 on the CPU (0.59). GAP, the other model with calibrated UQ, costs 588× more]
-        #bullet[One accuracy gate failed (o3d8: 1.24×10#super[−9] > 10#super[−9] eV/Å). The agent traced it to roundoff in tabulated radials and moved to the splined-model tolerance (10#super[−8]). Whether that is justified is my call]
+        AI agents excel at performance optimisation: given a target and closed loop verification setup, they will work relentlessly to achieve it!
+        #bullet[CPU: C++ kernel, SIMD lanes, mixed precision, coupled product basis: 141× JAX, 15× ML-PACE at o4d20]
+        #bullet[GPU: DAG product basis, CUDA kernel, coupled basis and analytic radial: 23× in under six weeks\; 5–10× patched ML-PACE. Symmetrix's ACE kernels are still up to 2× faster per pass]
+        #bullet[At QoI target linear ACE o4d20 is now cheapest model in benchmark: 0.25 µs/atom-step on A100 (MACE c16L0: 0.65), 0.35 on the CPU (0.59). GAP costs >500× more]
+        #bullet[One accuracy gate failed (o3d8: 1.24×10#super[−9] > 10#super[−9] eV/Å). The agent traced it to roundoff in tabulated radials and moved
+        to the splined-model tolerance (10#super[−8]). It did tell me at least...]
+        #bullet[Aim of linear models that match message-passing networks on accuracy and cost largely achieved]
         #v(0.4em)
-        #text(size: 9pt, fill: gray)[Right: fastest timing at each ace-jax commit that changed its Si results\; faint: other families near the QoI target. Mixed precision: GRACE from 10 Nov, ace-jax CPU from \#159.]
+        #text(size: 9pt, fill: gray)[Right: fastest timing at each ace-jax commit that changed its Si results\; faint: other families near the QoI target. Mixed precision: GRACE from 10 Nov, ace-jax CPU.]
       ],
       image("figures/acejax-speed-history.png", width: 100%),
     )
-    #v(1fr)
-    #text(size: 9pt, fill: gray)[CUDA kernel developed with an external contributor, also heavily Claude-assisted\; \#157, \#159 and \#182 by me with Claude. Sulis: one A100 GPU or one 128-core CPU node (EPSRC EP/T022108/1). Source: ace-jax bench/accuracy_cost.]
   ]
 
   // Hamiltonian-learning results: numbers from ace-jax docs/dev/ham-results.md on feat/hamiltonians
   // (7378ae0, sections "Gold: the figure with 0.7.1 ..." of 20 Nov and "... at the paper's degrees"
   // of 21 Nov 2026) and, for the alloy, PR #175. Cost figure as supplied by James; the band overlay
   // is docs/user/assets/ham/gold_bands.png from ace-jax main d95930a (default basis).
-  #slide(title: "New: the same loop for Hamiltonians")[
+  #slide(title: "New: applying same loop for Hamiltonians")[
     #v(-0.5em)
     #grid(
       columns: (1.84fr, 1.525fr), gutter: 0.6em, align: horizon,   // image aspect ratios: equal heights
@@ -2250,17 +2271,19 @@ while not done:
     #text(size: 12pt)[#grid(
       columns: (1fr, 1fr), gutter: 1.2em,
       [
-        #bullet[Linear ACE for the Hamiltonian and overlap blocks\; bands follow by diagonalisation]
-        #bullet[Band RMSE 1.3 meV (largest basis\; 2.2 default), against 4.1 (MACE-H) and 8.4 (DeepH-E3)\; 18 ms per atom on one CPU core against about 260]
+        #bullet[Linear ACE predictions of Hamiltonian and overlap blocks $O(N)$\; \
+          bands follow by diagonalisation, $O(N^3)$ bottleneck]
+        #bullet[Implemented in `ace-jax` based on papers and verified against `ACEhamiltonians.jl` code in about a week, semi-autonomously.]
+        #bullet[Band RMSE 1.3 meV against 4.1 (MACE-H) and 8.4 (DeepH-E3). Block prediction in 18 ms/atom on one core vs 260 ms.]
       ],
       [
-        #bullet[ACEhamiltonians.jl, the Julia predecessor, at its published degrees: 5.2 meV at 9 s per atom, 500× the cost]
-        #bullet[Against converged FHI-aims (64 atoms, one core): Hamiltonian 12,000× faster, growing with size\; bands 4,500×]
-        #bullet[Caveats: one element\; a four-element alloy is much harder (26 meV)]
+        #bullet[ACEhamiltonians.jl: ca. 5 meV at 9 s per atom, 500× the cost. Accuracy improvements I hadn't had capacity to code up before.]
+        #bullet[Compared to full FHI-aims DFT calc (64 atoms, one core): Hamiltonian 12,000× faster, growing with size\; bands 4,500×]
+        #bullet[Caveats: one element\; N-doped graphene and four-element alloys also work but currently less accurate (ca. 20 meV band errors)]
       ],
     )]
     #v(1fr)
-    #text(size: 9pt, fill: gray)[Bulk gold, 64-atom cells, 32 training and 10 test structures\; band RMSE from each model's own Fermi level. Networks: their authors' published gold configuration, trained here in float32. Dashed: ACEhamiltonians.jl with a type instability in ACE.jl removed. Right: one test structure near the Fermi level, DFT (black) under the default ace-jax model (dashed blue, 2.6 meV here). ace-jax \#175. ACEhamiltonians.jl: Zhang et al., npj Comput. Mater. (2022).]
+    #text(size: 9pt, fill: gray)[Bulk gold, 64-atom cells, 32 training and 10 test structures\; band RMSE from each model's own Fermi level. Networks: published gold configuration, trained here in float32. Right: test structure near the Fermi level, DFT (black) under the default ace-jax model (dashed blue, 2.6 meV here). ACEhamiltonians.jl: Zhang et al., npj Comput. Mater. (2022).]
   ]
 
 ]
@@ -2276,13 +2299,13 @@ while not done:
     #text(size: 13pt)[
       #twocol(
         [
-          #bullet[Jackknife (delete-one-configuration, CR3) parameter covariance, scaled once by a conformal quantile]
+          #bullet[Jackknife (delete-one-configuration, CR3) parameter covariance, scaled by a conformal quantile]
           #bullet[Propagated to 20 silicon properties by implicit differentiation and 200-member committees]
-          #bullet[GAP-18 Si database\; models o3d12 (223 parameters) and o4d20 (5476)]
+          #bullet[GAP-18 Si database\; models o3d12 (223 parameters) and o4d20 (5476 parameters)]
         ],
         [
           #bullet[Baselines: Bayesian posterior × one conformal scale (B1, Best et al. 2024)\; POPS (B2, Swinburne & Perez 2025)]
-          #bullet[95 % coverage of DFT: 17/20 (o3d12), 15/20 (o4d20)\; 20/20 and 18/20 with a defect discrepancy term measured from training labels]
+          #bullet[95% coverage of DFT: 17/20 (o3d12), 15/20 (o4d20)\; 20/20 and 18/20 with a defect discrepancy term measured from training labels]
         ],
         gutter: 1em,
       )
@@ -2292,21 +2315,7 @@ while not done:
     #text(size: 10pt, fill: gray)[J. R. Kermode, Jackknife-conformal uncertainty for linear ACE potentials: calibrated forces and silicon properties compared with Bayesian and POPS baselines, arXiv:2611.08678 (2026). Code and data: Zenodo 10.5281/zenodo.23986930.]
   ]
 
-  // From the MMM12 Jeju talk (10 Nov 2026), slide 25; figure from
-  // si-qoi-uq-paper bench/si_qoi_uq/figures/talk/talk_dumbbell.png.
-  // TRIM?
-  #slide(title: "Why CR3, when POPS covers the properties as well?")[
-    #align(center, image("figures/uq-cr3-pops-dumbbell.png", width: 80%))
-    #v(0.3em)
-    #text(size: 15pt)[
-      #bullet[POPS matches or beats CR3 on the properties (17/20 against 15/20 at o4d20), but on forces it loses calibration as the model grows (87 → 51 % for the worst type, 89 → 59 % on held-out cracks and dislocations)\; CR3 reaches 91 % there]
-      #bullet[Next: more expressive linear(ish) models to compete with MPNNs\; multivariate conformal guarantees on QoIs]
-    ]
-    #v(1fr)
-    #text(size: 10pt, fill: gray)[Open circles o3d12, filled o4d20. J. R. Kermode, arXiv:2611.08678 (2026). POPS: Swinburne & Perez, MLST (2025).]
-  ]
-
-  #slide(title: "Six days from spec to preprint")[
+    #slide(title: "Six days from spec to preprint")[
     #let stage(date, label, body, fill: light) = block(
       fill: fill, radius: 4pt, inset: (x: 0.6em, y: 0.5em), width: 100%, height: 9.2em,
       [
@@ -2321,23 +2330,26 @@ while not done:
       columns: (1fr,) * 6, gutter: 0.4em,
       stage("31 Oct", "Spec + recon", [Spec written for Claude Code\; recon findings and open questions logged before any heavy compute]),
       stage("31 Oct", "Software", [Delta rows checked against finite differences\; physics tests in the same session]),
-      stage("31 Oct – 2 Nov", "Experiments", [Fits, committees, POPS sweep\; degenerate ARD replaced by BLR]),
+      stage("31 Oct – 2 Nov", "Experiments", [Fits, committees, POPS sweep\; degenerate ARD simplified to BLR]),
       stage("1–3 Nov", "Analysis", [Defect bias, scale evidence, held-out cracks and dislocations]),
       stage("2–5 Nov", "Manuscript", [Paper generated from results files\; REVTeX\; references checked against publisher records]),
       stage("5 Nov", "Release", [v1.0.0 on Zenodo\; arXiv package rebuilt clean-room], fill: green),
     )
     #v(0.6em)
     #text(size: 15pt)[
-      #bullet[About 180 commits from 31 October to 8 November (62 on 2 November)\; 194 of 196 commits in the repository (revision branch) carry a Claude trailer]
+      #bullet[About 180 commits from 31 October to 8 November (62 on 2 November)\; almost all with a Claude trailer]
       #bullet[Drove three fixes back into ace-jax (degenerate evidence floor, QR-based fit, POPS numerics)]
+      #bullet[In some ways more reproducible and complete than a PhD student driven study...]
+      #bullet[... but good science requires time to fully digest results and their implications]
+      #bullet[An experiment with PI-driven fully agentic workflow, won't be submitting paper in quite this form!]
     ]
   ]
 
   #slide(title: "Quality assurance at every stage")[
-    #text(size: 13.5pt)[
+    #text(size: 16pt)[
       #twocol(
         [
-          *Before results:* spec forbids tuning on the target properties\; a `RECON.md` research log (364 lines) records decisions with dates, negative results and selection risks
+          *Before results:* spec forbids tuning on the target properties\; research log records decisions with dates, negative results and selection risks
           #v(0.35em)
           *Code:* linearity to 10#super[−9]\; finite differences in θ\; virial rows equal the fit's own design rows\; implicit derivatives against central differences
           #v(0.35em)
@@ -2348,32 +2360,36 @@ while not done:
           #v(0.35em)
           *Reproducibility:* lock file\; every run records git hash, dirty flag, versions and seeds\; every number in the paper is read from results files by the generator
           #v(0.35em)
-          *Honesty:* "What was fixed in advance" paragraph: which choices were made after seeing results ("they were not made blind")
+          *Honesty:* "What was fixed in advance" paragraph: which choices were made after seeing results
         ],
       )
     ]
   ]
 
   #phased-slide(title: "What the checks caught", phases: 2, k => {
-    text(size: 13pt)[
+    text(size: 16pt)[
       #twocol(
         [
           #bad-block[*Data leak:* the defect discrepancy term silently read test-split cells, although the text said training only. Refixed\; the numbers moved, coverage did not.]
           #bad-block[*Unequal comparison:* one figure drew an ellipsoid for one method and a ball for the others. On one shared rule, coverage fell from 0.95 to 0.79, and the shortfall is reported, not retuned.]
-          #bad-block[*Silent overwrite:* a dictionary-key bug printed one model's ratios for both.]
+          #bad-block[*Overwrite:* a bug mixed up two model's results.]
         ],
         [
           #bad-block[*Artefact:* most of an apparent advantage for group-wise conformal scales came from a weighting error. The groups were later dropped.]
-          #bad-block[*Stale figure:* drawn a minute before its inputs were rerun.]
+          #bad-block[*Stale figure:* drawn before inputs were rerun.]
           #phase(k, 2)[
-            #good-block[The agent makes these errors at scale, and fast. They were caught because the checks were designed in advance: what to compare, against what, at which tolerance.]
+            #good-block[The agent makes these errors at scale, and fast.
+              #v(0.4em)
+              They were caught because the checks were designed in advance, and because I forced it to slow down as I tried to understand everything: what to compare with what, at which tolerance.\
+              #v(0.4em)
+              All the same kinds of errors that (good) PhD students would make; spotting bogus results is the critical skill.]
           ]
         ],
       )
     ]
   })
 
-  #slide(title: "Provenance: what the paper declares")[
+  #slide(title: "Provenance: what the preprint declares")[
     #v(0.3em)
     #note[
       #text(size: 15pt)["The analysis software of this study was written and run with Claude Code (Anthropic; model Claude Opus 5.5) … Claude Code was used to implement the analysis the author specified, to carry out the runs and to draft text. It did not generate or alter any data: every number comes from the stored results of that code. The author checked the code, the results and the text, including the parity tests and finite-difference checks … Session transcripts are available on request."]
@@ -2403,7 +2419,7 @@ while not done:
     In a research group context:
     #bullet[Don't push simulation code to a shared repo without running it and understanding it]
     #bullet[Review the *PR description* too: agents write convincing summaries]
-    #if version == "fhi" [#bullet[Include evidence of testing, and CI that fails rather than skips (ace-jax: `ACEJAX_REQUIRE_FIXTURES`)]] else [#bullet[Include evidence of testing: a benchmark plot, diff against reference data, timing numbers]]
+    #if version == "fhi" [#bullet[Include evidence of testing, and CI that fails rather than skips (ace-jax)]] else [#bullet[Include evidence of testing: a benchmark plot, diff against reference data, timing numbers]]
   ]
   v(0.4em)
   phase(k, 3)[
@@ -2445,7 +2461,7 @@ while not done:
       *The scientific version is more dangerous:*
       #v(0.3em)
       #bullet[LAMMPS `pair_style` with wrong parameterisation – runs without error, wrong physics]
-      #if version == "fhi" [#bullet[Tests that compare a recompute with itself (ace-jax \#129: a wrong cache reuse passed three tests)]] else [#bullet[ASE constraints that silently don't constrain what you think]]
+      #if version == "fhi" [#bullet[Tests that compare a recompute with itself (ace-jax: wrong cache reuse passed tests)]] else [#bullet[ASE constraints that silently don't constrain what you think]]
       #bullet[Units error in force constants: eV/Å vs eV/Å², off by a factor of ~3.8 Å]
     ]
     v(0.4em)
@@ -2464,8 +2480,6 @@ while not done:
 
 // ── Anti-pattern 3 — Stateful notebooks (shared) ─────────────
 // CUT (fhi trim): set fhi-trimmed = false at the top of this file to restore
-#if not cut-fhi [
-// TRIM? (fhi)
 #phased-slide(title: "Anti-pattern 3 – Stateful notebooks", phases: 3, k => {
   phase(k, 1)[
     #note[
@@ -2499,7 +2513,6 @@ while not done:
     ]
   )
 })
-] // end CUT (fhi trim)
 
 // ── Anti-pattern 4 — Over-engineering by default (shared) ────
 #phased-slide(title: "Anti-pattern 4 – Over-engineering by default", phases: 3, k => {
@@ -2601,7 +2614,8 @@ while not done:
     block(fill: light, radius: 4pt, inset: 1em, width: 100%)[
       *Deciding what counts as correct*
       #v(0.2em)
-      #text(size: 18pt)[ace-jax: consistency checks are not correctness checks. Green CI ≠ right answer.]
+      #text(size: 18pt)[ace-jax: consistency checks are not correctness checks. \
+        Passing tests ≠ right answer.]
     ],
   )
   ]
@@ -2615,8 +2629,8 @@ while not done:
   ]
   ]
   #phase(k, 3)[
-  This doesn't mean preventing new researchers from using these tools at all, but rather
-  deciding deliberately which friction is educational and which can be removed without loss.
+  This doesn't mean preventing new researchers from using these tools completely, but rather
+  making concious choices of which friction is educational and which can be removed.
   ]
 ])
 
@@ -2740,9 +2754,9 @@ while not done:
           #bullet[Friction here builds the mental model of failure modes you will need later to supervise an agent]
           #bullet[Start hoarding working examples as you go (Pattern 1) – future-you will thank present-you!]
           #bullet[Fine to use AI for boilerplate (plotting, file I/O, CI, docstrings) from day one (in my opinion, check supervisor's view)]
-          #bullet[Spec-first becomes essential – novel work means you are the source of novelty, not the agent]
+          #bullet[Spec-first becomes essential – for novel work you are the source of novelty!]
           #bullet[Delegate the mechanical: input scaffolding, API wrangling, figure plotting, benchmarking harnesses]
-          #bullet[Keep one regular "no-AI" problem for skill maintenance – recall the Dec-2025 Anthropic comprehension result]
+          #bullet[Keep one regular "no-AI" problem for skill maintenance – cf. Dec-2025 Anthropic comprehension result]
           #bullet[Red/green TDD against relevant domain, not just code: the agent cannot guess your tolerances]
       ]
     ]
@@ -2766,9 +2780,9 @@ while not done:
         #text(size: 14pt)[
           *Year 3+: leverage, carefully*
           #v(0.15em)
-          #bullet[Spec-first becomes essential – novel work means you are the source of novelty, not the agent]
+          #bullet[Spec-first becomes essential – for novel work you are the source of novelty]
           #bullet[Delegate the mechanical: input scaffolding, API wrangling, figure plotting, benchmarking harnesses]
-          #bullet[Keep one regular "no-AI" problem for skill maintenance – recall the Dec-2025 Anthropic comprehension result]
+          #bullet[Keep one regular "no-AI" problem for skill maintenance – cf. Dec-2025 Anthropic comprehension result]
           #bullet[Red/green TDD against *physics* (or other relevant domain), not just code: the agent cannot guess your tolerances]
         ]
       ]
@@ -2792,11 +2806,14 @@ while not done:
     [
       #text(size: 15pt)[
         #bullet[Skill erosion is the central concern]
-        #bullet[Adapted from DTU Physics and the Vancouver Guidelines: AI is not an author]
-        #bullet[Checks matched to the mode of AI use, e.g. tests use physical laws and numerical tolerances you choose]
+        #bullet[Adapted from DTU Physics and Vancouver Guidelines:
+          - Human authors responsible for correctness
+          - AI is not an author
+          - Declare substansive use]
+        #bullet[Guidance on how to check different AI use modes]
         #bullet[Avoid "verification theatre": code looks verifiable but isn't]
-        #bullet[Supervisors declare their use too, to normalise it]
-        #bullet[Everyday test: would the same help from a colleague be acceptable?]
+        #bullet[Supervisors declare use too, to normalise it]
+        #bullet[Test: would same help from a colleague be acceptable?]
       ]
     ],
     [
@@ -2851,11 +2868,9 @@ while not done:
 
 // ── FHI: the closed loop (the poster's diagram, figures/closed-loop.pdf from poster-loop-figure.typ) ──
 #if version == "fhi" [
-  #slide(title: "Closing the loop: every check runs on a computer")[
+  #slide(title: "Closing the loop: can all checks now run computationally?")[
     #v(-0.2em)
     #align(center, image("figures/closed-loop.pdf", width: 100%))
-    #v(1fr)
-    #note[#text(size: 15pt)[Both case studies ran inside this loop: the scientist chooses the checks, the agent iterates against them.]]
   ]
 ]
 
@@ -2899,7 +2914,7 @@ while not done:
         #v(0.15em)
         #text(size: 15pt)[
           #bullet[Dumping unreviewed code on collaborators]
-          #bullet[Trusting output you haven't physically verified]
+          #bullet[Trusting output you haven't personally verified]
           #bullet[Stateful notebooks]
           #bullet[Over-engineering by default]
         ]
