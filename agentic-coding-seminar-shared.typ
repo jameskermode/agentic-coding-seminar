@@ -2104,7 +2104,7 @@ while not done:
           #bullet[Why a rewrite: ACEpotentials.jl, the Julia reference, was hard to adopt for Python users, and its LAMMPS export had been dropped some years ago]
           #bullet[From empty repo to Pareto optimal in about 8 weeks.]
           #bullet[Agent co-authored, except initial spec, licence edits and PR merges]
-          #bullet[About 25k lines of source, 30k lines of tests]
+          #bullet[About 30k lines of source, 30k lines of tests]
           #bullet[Multi-language: Python/JAX; Julia compiled ahead-of-time into native code Python wheels; #box[C++] and CUDA kernels]
           #bullet[Human work: high-level design, choice of references, tolerances and benchmarks, certifying the implementation and results]
         ]
@@ -2128,14 +2128,16 @@ while not done:
       columns: (1fr, auto), gutter: 1em,
       [
         #text(size: 14pt)[
-          #bullet[Also compared with MACE-MH-1 and GRACE-OMAT (1L, 2L), scored zero-shot and after fine-tuning on same training split
-            - Zero-shot: QoI error two to five times the target.
-            - Fine-tuned: 0.29 (MACE-MH-1), 0.23 (GRACE-2L-OMAT), 0.51 (GRACE-1L-OMAT), comparable with best from-scratch models (0.31)]
-          #bullet[Cost on A100 GPU: 6.1 µs/atom-step for fine-tuned MACE-MH-1, 5.6 for GRACE-2L-OMAT, vs. 0.25 for linear ACE o4d20]
-          #bullet[On a 128-core CPU node MACE is 45 µs, GRACE 8.8 µs, ace-jax 0.35 µs]
-          #bullet[Fine-tuned GRACE-2L-OMAT more accurate than from-scratch models...
-            - ... but at 2.7× the cost of from-scratch GRACE-2L.
-            - MACE-MH-1 costs 2.4–4.4× small MACE models with similar accuracy]
+          #bullet[Also compared with MACE-MH-1 and GRACE-OMAT (1L, 2L), scored zero-shot and after fine-tuning on same training split]
+          #bullet[Cost on A100 GPU:
+            - 6.1 µs/atom-step for fine-tuned MACE-MH-1
+            - 5.6 µs/atom-step for GRACE-2L-OMAT
+            - 0.25 µs/atom-step for linear ACE o4d20]
+          #bullet[On a 128-core CPU node:
+           - 45 µs/atom-step for MACE
+           - 8.8 µs/atom-step for GRACE
+           - 0.35 µs/atom-step for ace-jax ]
+          #bullet[Fine-tuned GRACE-2L-OMAT more accurate than from-scratch models]
           #bullet[Linear ACE reaches the QoI target >20× cheaper, with calibrated UQ]
         ]
         #v(0.6em)
@@ -2220,10 +2222,9 @@ while not done:
       ]
       #phase(k, 2)[
         *Post-mortem: five test layers each missed it*
-        #bullet[Julia parity tested the evaluator on model that Julia built, never ace-jax's own builder]
+        #bullet[Julia parity tested the evaluator on a model that Julia built, not on ace-jax's own builder]
         #bullet[Coupling parity compared columns only up to a permutation]
-        #bullet[The one end-to-end test used the ordering on which the bug cannot occur]
-        #bullet[Most basis builder tests used a primed cache, rather than the live library]
+        #bullet[Most basis builder tests used cache, rather than the live library]
         #bullet[No reference-free invariance test on a built basis]
       ]
       #phase(k, 3)[
@@ -2245,7 +2246,7 @@ while not done:
         AI agents excel at performance optimisation: given a target and closed loop verification setup, they will work relentlessly to achieve it!
         #bullet[CPU: C++ kernel, SIMD lanes, mixed precision, coupled product basis: 141× JAX, 15× ML-PACE at o4d20]
         #bullet[GPU: DAG product basis, CUDA kernel, coupled basis and analytic radial: 23× in under six weeks\; 5–10× patched ML-PACE. Symmetrix's ACE kernels are still up to 2× faster per pass]
-        #bullet[At QoI target linear ACE o4d20 is now cheapest model in benchmark: 0.25 µs/atom-step on A100 (MACE c16L0: 0.65), 0.35 on the CPU (0.59). GAP costs >500× more]
+        #bullet[At QoI target linear ACE o4d20 is now cheapest model in benchmark. GAP costs >500× more]
         #bullet[One accuracy gate failed (o3d8: 1.24×10#super[−9] > 10#super[−9] eV/Å). The agent traced it to roundoff in tabulated radials and moved
         to the splined-model tolerance (10#super[−8]). It did tell me at least...]
         #bullet[Aim of linear models that match message-passing networks on accuracy and cost largely achieved]
@@ -2294,7 +2295,7 @@ while not done:
 #if version == "fhi" [
   #sectionslide("An end-to-end agentic study", subtitle: "Calibrated UQ for linear ACE, from spec to preprint")
 
-  #slide(title: "The science: calibrated uncertainty for linear ACE")[
+  #slide(title: "Science: calibrated uncertainty for linear ACE")[
     #set block(spacing: 0.5em)
     #text(size: 13pt)[
       #twocol(
