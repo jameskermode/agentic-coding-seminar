@@ -2221,7 +2221,7 @@ while not done:
         ]
       ]
       #phase(k, 2)[
-        *Post-mortem: five test layers each missed it*
+        *Post-mortem: four test layers each missed it*
         #bullet[Julia parity tested the evaluator on a model that Julia built, not on ace-jax's own builder]
         #bullet[Coupling parity compared columns only up to a permutation]
         #bullet[Most basis builder tests used cache, rather than the live library]

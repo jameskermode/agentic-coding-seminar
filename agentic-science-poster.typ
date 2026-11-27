@@ -155,7 +155,7 @@
 // ── headline ─────────────────────────────────────────────────
 #block(height: 114mm, width: 100%, fill: accent2, radius: 5mm, inset: (x: 12mm, y: 8mm), align(horizon)[
   #set par(leading: 0.32em)
-  #text(size: headline-size, weight: "bold", fill: white)[In atomistic materials modelling, an AI agent can close \ the loop on its science in software.]
+  #text(size: headline-size, weight: "bold", fill: white)[In atomistic materials modelling, an AI agent can close \ the loop on its science in software]
   #v(4mm)
   #text(size: sub-size, fill: rgb("#CFE3F5"))[AI advanced fastest in mathematics, where a machine can check every proof. Our models are fast surrogates for quantum mechanics, so here too every result can be checked by machine, in minutes: by physical laws, reference codes and calibrated error bars.]
 ])
@@ -362,7 +362,7 @@
     #v(1fr)
     #step([3])[Watch Claude Code find the cause and fix it, without touching the tests.]
     #v(1.4fr)
-    #text(size: body-size, fill: rgb("#CFE3F5"))[About 90 seconds. The loop from the top of this poster, live.]
+    #text(size: body-size, fill: rgb("#CFE3F5"))[The loop from the top of this poster, live!]
   ],
   block(height: 210mm, width: 100%)[
     #grid(columns: 3, column-gutter: 1fr,
