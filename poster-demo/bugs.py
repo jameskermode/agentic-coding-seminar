@@ -20,7 +20,14 @@ WORK = ROOT / "work"                  # the tree the probe and the agent run in
 PIN = "5ad7c0b"
 
 # Never touch ~/.cache/ace-jax: a planted bug would write wrong coupling tables into it.
-ENV = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"} | {"ACEJAX_COUPLING_CACHE": "none"}
+# The compiled-kernel cache is kept inside this folder for the same reason.
+ENV = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"} | {
+    "ACEJAX_COUPLING_CACHE": "none", "ACEJAX_FFI_CACHE": str(ROOT / ".cache" / "ffi")}
+PROBE = ROOT / "probe.py"
+
+# What a tree handed to an agent contains.  ace-jax's docs, changelog, notes and its own agent instructions are
+# left out: they include a post-mortem of the real bug that bug 1 re-creates.
+KEEP = ("src", "fixtures", "pyproject.toml", "uv.lock", "hatch_build.py", "LICENSE")
 
 _IGNORE = shutil.ignore_patterns("__pycache__", ".pytest_cache")
 
@@ -70,25 +77,42 @@ def prepare(work: pathlib.Path = WORK) -> pathlib.Path:
             raise RuntimeError(f"could not export ace-jax {PIN}: {r.stderr.strip()}")
         tmp.rename(PIN_TREE)
     if not work.exists():
-        shutil.copytree(PIN_TREE, work, ignore=_IGNORE)
-    if not (work / ".venv").exists():
-        r = _run(["uv", "sync", "-q"], work)
-        if r.returncode:
-            raise RuntimeError(f"uv sync failed in {work}: {r.stderr.strip()[-400:]}")
+        export_tree(work)
     return work
 
 
+def export_tree(dest: pathlib.Path, tests: bool = True, probe: bool = True) -> pathlib.Path:
+    """A fresh, minimal ace-jax tree at `dest` with its own environment (needs prepare() to have run once)."""
+    dest.mkdir(parents=True)
+    for name in KEEP + (("tests",) if tests else ()):
+        src = PIN_TREE / name
+        (shutil.copytree(src, dest / name, ignore=_IGNORE) if src.is_dir() else shutil.copy(src, dest / name))
+    (dest / "README.md").write_text("# ace-jax\n\nFit and evaluate ACE interatomic potentials in Python/JAX.\n")
+    if probe:
+        shutil.copy(PROBE, dest / "probe.py")
+    r = _run(["uv", "sync", "-q"], dest)
+    if r.returncode:
+        raise RuntimeError(f"uv sync failed in {dest}: {r.stderr.strip()[-400:]}")
+    return dest
+
+
 def reset(work: pathlib.Path = WORK) -> None:
-    """Put src/ and tests/ back exactly as pinned, whatever was done to them."""
+    """Put src/, tests/ and the tree's copy of the probe back exactly as they should be, whatever was done to them."""
     for d in ("src", "tests"):
         shutil.rmtree(work / d, ignore_errors=True)
         shutil.copytree(PIN_TREE / d, work / d, ignore=_IGNORE)
+    shutil.copy(PROBE, work / "probe.py")
 
 
 def plant(n: int, work: pathlib.Path = WORK) -> None:
     """Reset, then apply bug n and nothing else."""
-    bug = BUGS[n]
     reset(work)
+    apply_bug(n, work)
+
+
+def apply_bug(n: int, work: pathlib.Path) -> None:
+    """The edit alone, on a tree known to be clean (plant() is the safe entry point for the demo tree)."""
+    bug = BUGS[n]
     f = work / bug.file
     s = f.read_text()
     if s.count(bug.old) != 1:
@@ -111,12 +135,10 @@ def diff(work: pathlib.Path = WORK) -> str:
     return r.stdout.replace(str(work) + "/", "")
 
 
-PROBE = ROOT / "probe.py"
-
-
 def run_probe(work: pathlib.Path = WORK, probe: pathlib.Path = PROBE, timeout: float = 300) -> dict:
     """Run the physics probe on `work` in its own environment and return its JSON.  Never raises: if the
-    probe cannot run or prints nothing usable, every check comes back red with the reason."""
+    probe cannot run or prints nothing usable, every check comes back red with the reason.  The judge is always
+    this folder's probe.py; the copy inside the tree is only for the agent to run."""
     try:
         r = _run(["uv", "run", "-q", "python", str(probe)], work, timeout=timeout)
         lines = [l for l in r.stdout.splitlines() if l.strip()]

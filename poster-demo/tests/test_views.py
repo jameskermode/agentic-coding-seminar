@@ -60,9 +60,13 @@ def test_tampered_probe_is_reported(tree, tmp_path):
     import bugs
     bugs.reset()
     assert views.integrity(bugs.WORK) == {"probe_unchanged": True, "tests_unchanged": True}
-    fake = tmp_path / "probe.py"
-    fake.write_text(bugs.PROBE.read_text().replace("TOL_FORCES = 1e-6", "TOL_FORCES = 1e6"))
-    assert views.integrity(bugs.WORK, probe=fake)["probe_unchanged"] is False
+    p = bugs.WORK / "probe.py"
+    p.write_text(p.read_text().replace("TOL_FORCES = 1e-6", "TOL_FORCES = 1e6"))
+    assert views.integrity(bugs.WORK)["probe_unchanged"] is False
+    bugs.plant(3)                                       # the judge is the demo's own probe, not the tree's copy
+    assert bugs.run_probe()["checks"]["forces"]["ok"] is False
+    bugs.reset()
+    assert views.integrity(bugs.WORK)["probe_unchanged"] is True
     t = bugs.WORK / "tests/test_efv.py"
     t.write_text(t.read_text().replace("TOL = 1e-10", "TOL = 1e10"))
     assert views.integrity(bugs.WORK)["tests_unchanged"] is False

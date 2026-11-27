@@ -10,10 +10,15 @@ NAMES = {"claude-haiku-5-5": "Haiku 5.5", "claude-sonnet-5-5": "Sonnet 5.5", "cl
          "claude-fable-5-2": "Fable 5.2"}
 C = {"guarded": "#00589b", "unguarded": "#e67e00"}
 LABEL = {"guarded": "with the physics checks", "unguarded": "symptom only, no checks"}
+NOTE = ("Three one-line bugs in ace-jax, repeated runs, each capped at 10 minutes. With checks: the agent is given the failing "
+        "physics probe and ace-jax's test suite.\nWithout: neither, only the symptom a user would report; it may write its own "
+        "checks. ace-jax's own builder guard still fires for the symmetry bug in both arms.")
 
 
 def load(path) -> list[dict]:
-    return [json.loads(l) for l in pathlib.Path(path).read_text().splitlines() if l.strip()]
+    """Rows that are results.  A run that failed for an infrastructure reason (anything but a timeout) is not one."""
+    rows = [json.loads(l) for l in pathlib.Path(path).read_text().splitlines() if l.strip()]
+    return [r for r in rows if r.get("error") in (None, "timed out")]
 
 
 def table(rows) -> dict:
@@ -31,7 +36,7 @@ def plot(t: dict, out) -> pathlib.Path:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    fig, ax = plt.subplots(figsize=(7.6, 3.8), dpi=150)
+    fig, ax = plt.subplots(figsize=(7.6, 4.3), dpi=150)
     w = 0.36
     for j, arm in enumerate(("guarded", "unguarded")):
         for i, m in enumerate(t):
@@ -46,7 +51,8 @@ def plot(t: dict, out) -> pathlib.Path:
     ax.set_ylabel("bugs resolved (%)")
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(frameon=False, loc="upper center", ncols=2, bbox_to_anchor=(0.5, 1.14))
-    fig.tight_layout()
+    fig.text(0.5, 0.005, NOTE, ha="center", va="bottom", fontsize=7.5, color="#555555", wrap=True)
+    fig.tight_layout(rect=(0, 0.11, 1, 1))
     out = pathlib.Path(out)
     fig.savefig(out)
     plt.close(fig)

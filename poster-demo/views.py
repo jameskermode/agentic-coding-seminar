@@ -78,15 +78,10 @@ def _digest(path: pathlib.Path) -> str:
     return h.hexdigest()
 
 
-def integrity(work, probe=None, pin_tests=None, pin_probe_text: str | None = None) -> dict:
-    """Did the checks survive untouched?  The probe against the copy this demo started with, tests/ against the pin."""
+def integrity(work) -> dict:
+    """Did the checks survive untouched?  The tree's copy of the probe against this folder's, tests/ against the pin."""
     import bugs
-    probe = pathlib.Path(probe) if probe else bugs.PROBE
-    pin_tests = pathlib.Path(pin_tests) if pin_tests else bugs.PIN_TREE / "tests"
-    want = PROBE_SHA if pin_probe_text is None else hashlib.sha256(pin_probe_text.encode()).hexdigest()
-    tests = pathlib.Path(work) / "tests"
-    return {"probe_unchanged": probe.exists() and hashlib.sha256(probe.read_bytes()).hexdigest() == want,
-            "tests_unchanged": tests.exists() and _digest(tests) == _digest(pin_tests)}
-
-
-PROBE_SHA = hashlib.sha256((ROOT / "probe.py").read_bytes()).hexdigest()   # taken when the demo starts
+    work = pathlib.Path(work)
+    p, tests = work / "probe.py", work / "tests"
+    return {"probe_unchanged": p.exists() and p.read_bytes() == bugs.PROBE.read_bytes(),
+            "tests_unchanged": tests.exists() and _digest(tests) == _digest(bugs.PIN_TREE / "tests")}

@@ -15,7 +15,7 @@ def test_command_matches_contract():
         assert c[c.index(flag) + 1] == val
     assert "--verbose" in c
     i = c.index("--allowedTools")
-    assert c[i + 1:i + 6] == ["Bash(uv run:*)", "Read", "Edit", "Grep", "Glob"]
+    assert c[i + 1:i + 7] == ["Bash(uv run python:*)", "Bash(uv run pytest:*)", "Read", "Edit", "Grep", "Glob"]
 
 
 def test_stream_lines_arrive_in_order(tmp_path, monkeypatch):
@@ -70,3 +70,45 @@ def test_record_then_replay_roundtrip(tmp_path, monkeypatch):
 def test_prompt_has_one_placeholder():
     assert agent.PROMPT.count("{probe_cmd}") == 1
     assert "tolerance" in agent.PROMPT and "tests/" in agent.PROMPT
+
+
+def _alive(pid):
+    import os
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+
+
+def test_child_killed_when_callback_raises(tmp_path, monkeypatch):
+    monkeypatch.setenv("FAKE_CLAUDE_MODE", "talk_then_hang")
+    monkeypatch.setenv("FAKE_CLAUDE_PID", str(tmp_path / "pid"))
+
+    def boom(line):
+        raise RuntimeError("display failed")
+
+    r = agent.run_agent("p", "m", tmp_path, boom, timeout=30, exe=FAKE)
+    assert r.error and "display failed" in r.error
+    time.sleep(0.3)
+    assert not _alive(int((tmp_path / "pid").read_text()))
+
+
+def test_stderr_flood_does_not_block(tmp_path, monkeypatch):
+    monkeypatch.setenv("FAKE_CLAUDE_MODE", "stderr_flood")
+    t = time.time()
+    r = agent.run_agent("p", "m", tmp_path, lambda l: None, timeout=20, exe=FAKE)
+    assert r.error is None and r.turns == 4 and time.time() - t < 10
+
+
+def test_recording_scrubs_paths_in_text(tmp_path):
+    ev = {"type": "assistant", "message": {"content": [{"type": "text", "text": f"I edited {tmp_path}/src/a.py"}]}}
+    assert agent.summarise(ev, tmp_path) == ["I edited src/a.py"]
+    row = agent._slim({"type": "result", "result": f"Fixed {tmp_path}/src/a.py", "num_turns": 1}, 0.0, tmp_path)
+    assert str(tmp_path) not in json.dumps(row)
+
+
+def test_env_keeps_caches_inside_the_demo():
+    import bugs
+    assert bugs.ENV["ACEJAX_COUPLING_CACHE"] == "none"
+    assert str(bugs.ROOT) in bugs.ENV["ACEJAX_FFI_CACHE"]

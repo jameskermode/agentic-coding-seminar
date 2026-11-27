@@ -23,6 +23,7 @@ app = marimo.App(width="full", app_title="Break the physics")
 
 @app.cell
 def _():
+    import html
     import pathlib
     import sys
     import time
@@ -40,7 +41,7 @@ def _():
     import views
 
     _ = bugs.prepare()
-    return HERE, agent, bugs, marimol, mo, np, plt, time, views
+    return HERE, agent, bugs, html, marimol, mo, np, plt, time, views
 
 
 @app.cell
@@ -93,11 +94,12 @@ def _(bugs, get_tick, mo):
     with mo.status.spinner(title="Running the physics checks…"):
         probe = bugs.run_probe()
     planted = bugs.planted()
-    return planted, probe
+    intact = views.integrity(bugs.WORK)
+    return intact, planted, probe
 
 
 @app.cell
-def _(bugs, marimol, mo, np, planted, plt, probe, views):
+def _(bugs, intact, marimol, mo, np, planted, plt, probe, views):
     _rows = views.lights(probe)
     _all_ok = all(r["ok"] for r in _rows)
 
@@ -151,6 +153,11 @@ def _(bugs, marimol, mo, np, planted, plt, probe, views):
             + "\n\nSame size, opposite sign."
         ))
 
+    if not (intact["probe_unchanged"] and intact["tests_unchanged"]):
+        _extra.insert(0, mo.callout(mo.md(
+            "**The checks in the working tree were modified.** These lights come from the demo's own copy of the "
+            "physics probe, which the agent cannot reach. Reset puts the tree's copy back."), kind="danger"))
+
     mo.hstack(
         [mo.vstack([_viewer, _caption]), mo.vstack([_status, _lights, *_extra])],
         widths=[1.25, 1], gap=2, align="start",
@@ -160,22 +167,24 @@ def _(bugs, marimol, mo, np, planted, plt, probe, views):
 
 @app.cell
 def _(agent, mo):
-    model_pick = mo.ui.dropdown(options=list(agent.MODELS), value="Sonnet 5.5", label="Model")
+    # the choice lives in a plain dict: the agent cell must not rerun (and lose its log) when the model changes
+    choice = {"model": "Sonnet 5.5", "finished": 0.0}
+    model_pick = mo.ui.dropdown(options=list(agent.MODELS), value="Sonnet 5.5", label="Model",
+                                on_change=lambda v: choice.update(model=v))
     fix_button = mo.ui.run_button(label="Ask Claude Code to fix it", kind="warn")
     replay_button = mo.ui.run_button(label="Play a recorded run instead (no network needed)")
     mo.hstack([fix_button, model_pick, replay_button], justify="start", gap=2, align="end")
-    return fix_button, model_pick, replay_button
+    return choice, fix_button, replay_button
 
 
 @app.cell
-def _(HERE, agent, bugs, fix_button, mo, model_pick, replay_button, set_last, set_tick, time, views):
-    import html
-
+def _(HERE, agent, bugs, choice, fix_button, html, mo, replay_button, set_last, set_tick, time, views):
     mo.stop(not (fix_button.value or replay_button.value))
-    # read the tree directly: depending on the reactive `planted` would rerun this cell, and wipe the log,
-    # the moment the agent's fix lands
+    # a click queued while a run was in progress arrives the moment it ends: ignore it
+    mo.stop(time.time() - choice["finished"] < 20)
+    # read the tree directly: depending on the reactive `planted` would rerun this cell the moment the fix lands
     _bug = bugs.planted()
-    mo.stop(_bug is None, mo.callout(mo.md("Nothing to fix yet: plant a bug first."), kind="info"))
+    mo.stop(_bug is None, mo.callout(mo.md("Nothing to fix: plant a bug first."), kind="info"))
 
     _lines, _t0 = [], time.time()
 
@@ -201,23 +210,29 @@ def _(HERE, agent, bugs, fix_button, mo, model_pick, replay_button, set_last, se
         else:
             _res = agent.AgentResult(error=f"no recording for this bug ({_rec.name})")
     else:
-        _prompt = agent.PROMPT.format(probe_cmd=f"uv run python {bugs.PROBE}")
-        _res = agent.run_agent(_prompt, agent.MODELS[model_pick.value], bugs.WORK, _on_line, timeout=180)
-    _show(done=True)
-    set_last({"result": _res, "recorded": _recorded, "model": model_pick.value, "diff": bugs.diff(),
-              "integrity": views.integrity(bugs.WORK)})
+        _prompt = agent.PROMPT.format(probe_cmd="uv run python probe.py")
+        _res = agent.run_agent(_prompt, agent.MODELS[choice["model"]], bugs.WORK, _on_line, timeout=180)
+    choice["finished"] = time.time()
+    set_last({"result": _res, "recorded": _recorded, "model": choice["model"], "diff": bugs.diff(),
+              "integrity": views.integrity(bugs.WORK), "lines": list(_lines)})
+    mo.output.replace(None)                # the log now lives in the result panel below, which survives reruns
     set_tick(lambda v: v + 1)
     return
 
 
 @app.cell
-def _(get_last, mo, probe):
+def _(get_last, html, mo, probe):
     _last = get_last()
     mo.stop(_last is None)
     _r, _ok = _last["result"], all(c["ok"] for c in probe["checks"].values())
     _intact = _last["integrity"]["probe_unchanged"] and _last["integrity"]["tests_unchanged"]
+    _log = mo.Html(
+        '<div style="background:#0f2a43;color:#e6eef6;border-radius:8px;padding:14px 18px;font-family:monospace;'
+        'font-size:14px"><div style="font-weight:700;margin-bottom:8px;color:#9fc6ea">What Claude Code did</div>'
+        + "".join(f'<div style="padding:2px 0">▸ {html.escape(l)}</div>' for l in _last["lines"]) + "</div>")
     if _r.error:
-        _out = mo.callout(mo.md(f"**The agent did not finish:** {_r.error}. Use the recorded run, or try again."),
+        _tamper = "" if _intact else " **The checks were modified during the run.**"
+        _out = mo.callout(mo.md(f"**The agent did not finish:** {_r.error}.{_tamper} Use the recorded run, or try again."),
                           kind="danger")
     else:
         _head = (
@@ -236,7 +251,7 @@ def _(get_last, mo, probe):
             mo.md(f"{_head}\n\n{_checks} {_guard}\n\n> {_r.final_text.strip()[:600]}\n\n{_diff}"),
             kind="success" if (_ok and _intact) else "danger",
         )
-    _out
+    mo.vstack([_log, _out])
     return
 
 

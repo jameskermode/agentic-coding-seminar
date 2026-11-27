@@ -42,3 +42,17 @@ def test_work_has_no_git(tree):
 
 def test_env_disables_cache():
     assert bugs.ENV["ACEJAX_COUPLING_CACHE"] == "none"
+
+
+def test_tree_is_minimal(tree):
+    names = {p.name for p in bugs.WORK.iterdir()}
+    assert {"src", "tests", "fixtures", "pyproject.toml", "probe.py"} <= names
+    assert not names & {"docs", "CHANGELOG.md", "julia", "bench", ".github", "CLAUDE.md", "skills", ".git"}
+    assert "postmortem" not in (bugs.WORK / "README.md").read_text().lower()
+
+
+def test_reset_restores_probe_copy(tree):
+    p = bugs.WORK / "probe.py"
+    p.write_text(p.read_text().replace("TOL_FORCES = 1e-6", "TOL_FORCES = 1e6"))
+    bugs.reset()
+    assert p.read_bytes() == bugs.PROBE.read_bytes()

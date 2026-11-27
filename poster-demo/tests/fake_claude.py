@@ -15,6 +15,13 @@ def emit(o):
     sys.stdout.write(json.dumps(o) + "\n"); sys.stdout.flush(); time.sleep(0.02)
 
 
+if os.environ.get("FAKE_CLAUDE_PID"):
+    open(os.environ["FAKE_CLAUDE_PID"], "w").write(str(os.getpid()))
+if mode == "talk_then_hang":
+    emit({"type": "assistant", "message": {"content": [{"type": "text", "text": "Thinking."}]}})
+    time.sleep(600)
+if mode == "stderr_flood":
+    sys.stderr.write("x" * 300000); sys.stderr.flush()
 if mode == "hang":
     emit({"type": "system", "subtype": "init"})
     time.sleep(600)

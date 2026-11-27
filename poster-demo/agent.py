@@ -7,6 +7,7 @@ import os
 import pathlib
 import signal
 import subprocess
+import tempfile
 import threading
 import time
 from typing import Callable
@@ -30,7 +31,8 @@ class AgentResult:
 def command(prompt: str, model: str, exe: str = "claude") -> list[str]:
     return [exe, "-p", prompt, "--output-format", "stream-json", "--verbose",
             "--permission-mode", "acceptEdits", "--setting-sources", "project",
-            "--allowedTools", "Bash(uv run:*)", "Read", "Edit", "Grep", "Glob", "--model", model]
+            "--allowedTools", "Bash(uv run python:*)", "Bash(uv run pytest:*)", "Read", "Edit", "Grep", "Glob",
+            "--model", model]
 
 
 def _short(s, n):
@@ -48,7 +50,7 @@ def summarise(event: dict, work=None) -> list[str]:
     out = []
     for item in (event.get("message") or {}).get("content") or []:
         if item.get("type") == "text" and item.get("text", "").strip():
-            out.append(_short(item["text"], 200))
+            out.append(_short(rel(item["text"]), 200))
         elif item.get("type") == "tool_use":
             name, inp = item.get("name", "tool"), item.get("input") or {}
             if name == "Bash":
@@ -68,6 +70,8 @@ def _slim(event, t, work) -> dict:
     keep = {"type": event.get("type")} if isinstance(event, dict) else {}
     if keep.get("type") == "result":
         keep |= {k: event.get(k) for k in ("num_turns", "total_cost_usd", "result", "is_error")}
+        if work and isinstance(keep.get("result"), str):
+            keep["result"] = keep["result"].replace(str(work) + "/", "").replace(str(pathlib.Path(work).parent) + "/", "")
     return {"t": t, "lines": summarise(event, work), "event": keep}
 
 
@@ -86,12 +90,15 @@ def run_agent(prompt: str, model: str, work, on_line: Callable[[str], None], tim
               exe: str = "claude", record_to=None, env=None) -> AgentResult:
     """Run the agent in `work`.  Never raises: a missing CLI, a timeout or a failed run comes back in `.error`."""
     res, t0 = AgentResult(), time.time()
-    env = dict(os.environ if env is None else env) | {"ACEJAX_COUPLING_CACHE": "none"}
+    env = dict(os.environ if env is None else env) | {"ACEJAX_COUPLING_CACHE": "none",
+                                                       "ACEJAX_FFI_CACHE": str(ROOT / ".cache" / "ffi")}
     env.pop("VIRTUAL_ENV", None)
+    errf = tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace")   # a file, not a pipe: cannot fill up
     try:
         proc = subprocess.Popen(command(prompt, model, exe), cwd=str(work), env=env, stdout=subprocess.PIPE,
-                                stderr=subprocess.PIPE, text=True, start_new_session=True)
+                                stderr=errf, text=True, encoding="utf-8", errors="replace", start_new_session=True)
     except (FileNotFoundError, PermissionError):
+        errf.close()
         res.error = f"Claude Code CLI not found ({exe})"
         return res
     timed_out = threading.Event()
@@ -106,7 +113,7 @@ def run_agent(prompt: str, model: str, work, on_line: Callable[[str], None], tim
     timer = threading.Timer(timeout, kill)
     timer.start()
     rec = open(record_to, "w") if record_to else None
-    got_result = False
+    got_result, failure = False, None
     try:
         for raw in proc.stdout:
             try:
@@ -118,15 +125,28 @@ def run_agent(prompt: str, model: str, work, on_line: Callable[[str], None], tim
             got_result |= isinstance(event, dict) and event.get("type") == "result"
             _absorb(event, res, on_line, work)
         proc.wait()
+    except Exception as e:                                    # a failing display callback must not leave the agent running
+        failure = f"{type(e).__name__}: {e}"
     finally:
         timer.cancel()
+        if proc.poll() is None:                               # also on Ctrl-C: the child has its own session
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            proc.wait()
         if rec:
             rec.close()
+        errf.seek(0)
+        stderr = errf.read()
+        errf.close()
     res.seconds = round(time.time() - t0, 1)
     if timed_out.is_set():
         res.error = "timed out"
+    elif failure:
+        res.error = _short(failure, 200)
     elif not got_result:
-        res.error = _short(proc.stderr.read() or f"the agent stopped without a result (exit {proc.returncode})", 200)
+        res.error = _short(stderr or f"the agent stopped without a result (exit {proc.returncode})", 200)
     return res
 
 
