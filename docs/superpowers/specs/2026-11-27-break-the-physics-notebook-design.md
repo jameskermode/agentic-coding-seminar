@@ -104,6 +104,20 @@ tested and not assumed: only the more expensive models debug without physics hel
   one-token bugs with helpful docstrings), the panel says so; harder bugs would be a
   follow-up, not a quiet change to this grid.
 
+## Addition of 27 Nov, after the first grid: cost, and a harder task
+
+The first grid showed little difference in success rate (with checks 45 of 45; without, Haiku 13 of 15,
+Sonnet 15 of 15, Opus 14 of 15) and a clear one in cost. James asked for the cost on the plot and for a
+harder task run on all models including Fable 5.2.
+
+- The plot labels each bar with its count and mean cost per run, and has one panel per task.
+- Bug 4 (`bugs.BUGS[4]`, experiment only): a wrong Legendre recurrence in `eval/harmonics.py`, consistent
+  across both functions and their comments. Only rotation invariance fails, only for l >= 3, and ace-jax's
+  builder guard is silent. The probe's rotation basis was raised to order 2, degree 10, `wL` 1.0 to reach it.
+- `experiment.py hard`: bug 4 x (Haiku, Sonnet, Opus, Fable) x 2 arms x 5 repeats = 40 runs, same cap and
+  same definition of resolved. The unguarded prompt names the basis shape the user fitted with, since the
+  default shape does not show the problem.
+
 ## Known limits
 
 - marimol loads three.js from esm.sh in the browser, so the viewer needs a network

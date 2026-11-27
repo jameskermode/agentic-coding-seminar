@@ -30,6 +30,14 @@ The three bugs are one-line edits: the coupling columns permuted with the invers
 bug behind ace-jax #57), the virial returned with the wrong sign, and the forces assembled with the
 opposite sign.
 
+A fourth, harder bug is used only by the experiment (`experiment.py hard`, no button in the notebook): a wrong
+three-term recurrence for the associated Legendre functions in `eval/harmonics.py`, written the same way in
+both functions that use it and in the comments beside them. The m = 0 harmonics stay correct and the first
+wrong one is l = 3, m = 1, so forces and stress still pass and only a basis that reaches l = 3 loses rotation
+invariance. ace-jax's own builder guard does not fire for it. The probe's rotation basis (order 2, degree 10,
+`wL` 1.0) is chosen to reach it; the first grid (bugs 1 to 3) was judged with the earlier, smaller basis
+(order 2, degree 6), which catches those three equally.
+
 ## On the day
 
 1. Start it and load the page before visitors arrive. The first run of the checks compiles; after that
