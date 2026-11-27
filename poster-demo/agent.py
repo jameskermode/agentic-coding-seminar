@@ -62,6 +62,15 @@ def summarise(event: dict, work=None) -> list[str]:
     return out
 
 
+def _slim(event, t, work) -> dict:
+    """What a recording keeps of one event: the display lines (paths already relative) and, for the final
+    event, the result fields.  Raw events are dropped: they carry local paths and session details."""
+    keep = {"type": event.get("type")} if isinstance(event, dict) else {}
+    if keep.get("type") == "result":
+        keep |= {k: event.get(k) for k in ("num_turns", "total_cost_usd", "result", "is_error")}
+    return {"t": t, "lines": summarise(event, work), "event": keep}
+
+
 def _absorb(event, res: AgentResult, on_line, work, lines=None):
     for line in (summarise(event, work) if lines is None else lines):
         res.lines.append(line)
@@ -104,9 +113,8 @@ def run_agent(prompt: str, model: str, work, on_line: Callable[[str], None], tim
                 event = json.loads(raw)
             except ValueError:
                 continue
-            if rec:                                   # the display lines are stored too: paths are already relative
-                rec.write(json.dumps({"t": round(time.time() - t0, 3), "lines": summarise(event, work),
-                                      "event": event}) + "\n")
+            if rec:
+                rec.write(json.dumps(_slim(event, round(time.time() - t0, 3), work)) + "\n")
             got_result |= isinstance(event, dict) and event.get("type") == "result"
             _absorb(event, res, on_line, work)
         proc.wait()

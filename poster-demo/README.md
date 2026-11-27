@@ -1,0 +1,63 @@
+# Break the physics
+
+The laptop demo for the poster *Agentic Science with Claude Code* (Anthropic in London, 8 Dec 2026).
+A visitor plants one of three bugs in [ace-jax](https://github.com/ACEsuit/ace-jax), sees the physics
+checks fail on a small silicon structure, then watches Claude Code find and fix the bug.
+
+```sh
+uv run python bugs.py prepare        # once: clones ace-jax at a pinned commit, builds work/ (about 1 GB)
+marimo run --sandbox demo.py         # the demo page; `marimo edit --sandbox demo.py` to work on it
+```
+
+Needs `uv`, `gh` (logged in, to clone ace-jax) and the `claude` CLI (logged in). The notebook's own
+dependencies are declared inline at the top of `demo.py`; `--sandbox` installs them in an isolated environment.
+
+## How it fits together
+
+| File | Role |
+|---|---|
+| `demo.py` | marimo notebook: bug buttons, [marimol](https://pypi.org/project/marimol/) viewer, check lights, agent log. It only draws. |
+| `probe.py` | The physics checks. Runs inside `work/` in ace-jax's own environment and prints JSON: forces against finite differences, virial against the strain derivative of the energy, energy under rotation. Its tolerances define "correct". |
+| `bugs.py` | Builds `work/` (ace-jax without `.git`), plants a bug, resets, runs the probe. |
+| `agent.py`, `prompt.txt` | Runs `claude -p` in `work/` with a fixed prompt, streams its steps, enforces a time limit, records and replays. |
+| `views.py` | Probe JSON to arrows, frames and check lights. |
+| `recordings/` | One recorded Sonnet 5.5 run per bug, for when there is no network. |
+| `experiment.py`, `plot_guards.py`, `results/` | Resolution rate by model with and without the physics checks. |
+| `tests/` | `uv run --with pytest --with numpy --with matplotlib pytest tests -q` |
+| `trial/` | The viability trial of 24 Nov (terminal harness and its results). |
+
+The three bugs are one-line edits: the coupling columns permuted with the inverse permutation (the real
+bug behind ace-jax #57), the virial returned with the wrong sign, and the forces assembled with the
+opposite sign.
+
+## On the day
+
+1. Start it and load the page before visitors arrive. The first run of the checks compiles; after that
+   they take about 7 seconds. The viewer loads its 3D library from the network once per browser session.
+2. Plant each bug and reset once as a warm-up.
+3. Patter, about a minute: pick a bug → the arrows (model force in blue, finite-difference force in
+   orange) split, or the energy changes as the cluster rotates → a light goes red → "Ask Claude Code to
+   fix it" → the log shows it running the check, reading the code, editing one line → green, with the
+   source back to the original and the checks untouched.
+4. No network: "Play a recorded run instead". The page says it is a recording, and the demo itself puts
+   the correct code back. A phone hotspot is the better fallback.
+
+Live runs took 33–48 seconds on Sonnet 5.5 (27 Nov). The agent is stopped after 3 minutes.
+
+## Rules the demo keeps
+
+- Nothing is written outside this folder. Every subprocess runs with `ACEJAX_COUPLING_CACHE=none`: in
+  the trial a planted bug wrote wrong tables into `~/.cache/ace-jax`, and a test now fails if that
+  directory changes.
+- Red and green come only from `probe.py`. After each run the page checks that the probe and ace-jax's
+  `tests/` are unchanged and says so if not.
+- The agent may edit files and run `uv run …`, nothing else, and loads no user-level plugins.
+
+## Known limits
+
+- `work/` sits inside this repository, so an agent that looked outside its tree could find `bugs.py` or
+  the pristine source in `.acejax-pin/`. In the recorded runs it did not; the experiment avoids the
+  question by giving each run a tree in a temporary directory with nothing beside it.
+- For the symmetry bug, ace-jax's own builder now raises an internal consistency error (a guard added
+  after the real bug). The probe steps past that guard to measure the physical consequence, which ties
+  it to the pinned ace-jax commit (`PIN` in `bugs.py`).

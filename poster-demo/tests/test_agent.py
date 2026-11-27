@@ -61,6 +61,7 @@ def test_record_then_replay_roundtrip(tmp_path, monkeypatch):
     rec = tmp_path / "rec.jsonl"
     r = agent.run_agent("p", "m", tmp_path, lambda l: None, exe=FAKE, record_to=rec)
     assert all("t" in json.loads(l) and "event" in json.loads(l) for l in rec.read_text().splitlines())
+    assert str(tmp_path) not in rec.read_text() and "tool_use" not in rec.read_text()      # slim: no raw events
     seen = []
     r2 = agent.replay(rec, seen.append, speed=100)
     assert seen == r.lines and r2.final_text == r.final_text and r2.error is None

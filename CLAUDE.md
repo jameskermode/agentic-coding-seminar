@@ -98,8 +98,11 @@ the sheet is laid out on an 805 mm canvas and scaled as a whole to the 761 mm pr
 `agentic-science-poster-cmyk.pdf` with Ghostscript, the file to send, and fails if the margin is
 under 40 mm or any RGB colour is left in it (`poster_colour_scan.py`). `poster-loop-figure.typ` imports the poster's `loop-diagram` and compiles it alone to
 `figures/closed-loop.pdf` (`typst compile poster-loop-figure.typ figures/closed-loop.pdf`),
-which the FHI deck shows just before its Summary slide; recompile it if the diagram changes. A laptop
-demo ("Break the physics") is planned in `poster-demo/`. Design and plan:
+which the FHI deck shows just before its Summary slide; recompile it if the diagram changes. The laptop
+demo ("Break the physics") is in `poster-demo/`: a marimo notebook (`marimo run --sandbox poster-demo/demo.py`) that
+plants a bug in a throwaway ace-jax tree, shows the physics checks failing and runs Claude Code to fix it. It is separate
+from the decks and the poster; its README has the layout, the rules (nothing written outside the folder) and the tests
+(`uv run --with pytest --with numpy --with matplotlib pytest poster-demo/tests -q`). Design and plan:
 `docs/superpowers/`.
 
 ### Progressive reveals

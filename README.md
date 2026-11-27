@@ -87,7 +87,7 @@ All ten shims `#import` `deck` from `agentic-coding-seminar-shared.typ` and invo
 ├── agentic-science-poster-cmyk.pdf                  # the same for print (CMYK, 40 mm margin)
 ├── check_poster.sh, poster_colour_scan.py           # build and check the poster
 ├── poster-loop-figure.typ                           # the poster's loop diagram alone → figures/closed-loop.pdf
-├── poster-demo/trial/                               # viability trial for a planned laptop demo
+├── poster-demo/                                     # "Break the physics" laptop demo for the poster (marimo notebook; see its README)
 ├── figures/
 │   ├── heatmap.png                                  # GitHub contribution heatmap
 │   ├── transition.png                               # weekly commit transition chart

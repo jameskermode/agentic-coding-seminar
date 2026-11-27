@@ -50,6 +50,7 @@ uv run github_claude_stats.py
 - `agentic-coding-seminar-shared.typ`: Contains the `#deck(version, handout: false)` function and all slide content.
 - `github_claude_stats.py`: Python script for GitHub API analysis and `matplotlib` rendering.
 - `agentic-science-poster.typ`: Standalone A0 poster (does not use `deck()`; shares only the palette). Built and checked by `check_poster.sh`; `agentic-science-poster.pdf` is committed.
+- `poster-demo/`: "Break the physics" laptop demo for the poster, a marimo notebook (`marimo run --sandbox poster-demo/demo.py`); separate from the decks. See `poster-demo/README.md`.
 - `plot_acejax_pareto.py`: ace-jax accuracy-cost figures; `--fm` (FHI foundation-model slide) and `--poster` (poster) read `figures/acejax-si-pareto-a100-2026-12.json`.
 - `figures/`: Contains the generated images used in the slides.
 - `README.md`: Original project documentation.

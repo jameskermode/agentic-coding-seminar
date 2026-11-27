@@ -56,7 +56,7 @@ def prompt_for(run: Run) -> str:
     return UNGUARDED.format(symptom=SYMPTOMS[run.bug])
 
 
-def run_one(run: Run, exe: str = "claude", timeout: float = 300, base=None) -> dict:
+def run_one(run: Run, exe: str = "claude", timeout: float = 600, base=None) -> dict:
     bugs.prepare()
     base = pathlib.Path(base) if base else pathlib.Path(tempfile.gettempdir())
     base.mkdir(parents=True, exist_ok=True)
