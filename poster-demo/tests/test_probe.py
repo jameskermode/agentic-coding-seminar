@@ -43,6 +43,13 @@ def test_symmetry_bug_reds_rotation():
     assert _ok(p) == {"forces": True, "stress": True, "rotation": False}, p["checks"]
 
 
+def test_harmonics_bug_reds_rotation_only_and_without_the_builder_guard():
+    bugs.plant(4)
+    p = bugs.run_probe()
+    assert _ok(p) == {"forces": True, "stress": True, "rotation": False}, p["checks"]
+    assert "guard" not in p["checks"]["rotation"]["message"]
+
+
 def test_probe_survives_exception():
     f = bugs.WORK / "src/ace_jax/eval/__init__.py"
     f.write_text('raise RuntimeError("boom")\n' + f.read_text())

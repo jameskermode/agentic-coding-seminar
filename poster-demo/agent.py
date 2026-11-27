@@ -70,6 +70,7 @@ def _slim(event, t, work) -> dict:
     keep = {"type": event.get("type")} if isinstance(event, dict) else {}
     if keep.get("type") == "result":
         keep |= {k: event.get(k) for k in ("num_turns", "total_cost_usd", "result", "is_error")}
+        keep["denied"] = len(event.get("permission_denials") or [])     # steps the permission rules refused
         if work and isinstance(keep.get("result"), str):
             keep["result"] = keep["result"].replace(str(work) + "/", "").replace(str(pathlib.Path(work).parent) + "/", "")
     return {"t": t, "lines": summarise(event, work), "event": keep}

@@ -1,6 +1,7 @@
 """Does an agent need the physics checks to fix a physics bug?  The grid behind results/guards.png.
 
     uv run python experiment.py            # run (or resume) the grid, sequentially
+    uv run python experiment.py hard       # the harder bug (bugs.BUGS[4]) on four models, into the same file
     uv run python experiment.py --dry-run  # show what would run
 
 Each run gets a fresh ace-jax tree in a temporary directory with nothing beside it (no pristine source, no bug
@@ -25,10 +26,13 @@ import bugs
 ROOT = pathlib.Path(__file__).resolve().parent
 RESULTS = ROOT / "results" / "guards.jsonl"
 MODELS = ("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5")
+HARD_MODELS = MODELS + ("claude-fable-5-2",)
+HARD_BUGS = (4,)
 SYMPTOMS = {
     1: "Fits with a freshly built basis are much worse than expected.",
     2: "When I relax a cell with this model it expands when it should contract.",
     3: "Molecular dynamics with this model does not conserve energy.",
+    4: "Fits with a freshly built basis (order 2, max_degree 10, wL 1.0) are much worse than expected.",
 }
 UNGUARDED = ("A user reports: {symptom} Find the cause in the library code under src/ and fix it. "
              "Stop when you are confident, and explain the bug in two sentences.")
@@ -49,6 +53,11 @@ class Run:
 def grid(models=MODELS, bug_ids=(1, 2, 3), arms=("guarded", "unguarded"), repeats=5) -> list[Run]:
     """Repeats outermost, so an interrupted grid is still balanced across models, bugs and arms."""
     return [Run(m, b, a, r) for r in range(repeats) for b in bug_ids for m in models for a in arms]
+
+
+def grid_hard(repeats=5) -> list[Run]:
+    """The harder bug, on every model including Fable."""
+    return grid(HARD_MODELS, HARD_BUGS, repeats=repeats)
 
 
 def prompt_for(run: Run) -> str:
@@ -98,6 +107,8 @@ def run_one(run: Run, exe: str = "claude", timeout: float = 600, base=None, tran
         b = bugs.BUGS[run.bug]
         s = (tree / b.file).read_text() if (tree / b.file).exists() else ""
         rec["exact_restore"] = b.old in s and b.new not in s
+        if b.also:                                           # how much of the same mistake elsewhere was also put right
+            rec["also_restored"] = [old in s and new not in s for old, new in b.also]
     except Exception as e:
         rec["error"] = f"{type(e).__name__}: {str(e)[:200]}"
     finally:
@@ -131,7 +142,7 @@ def run_grid(runs, out=RESULTS, **kw) -> None:
 
 
 if __name__ == "__main__":
-    runs = grid()
+    runs = grid_hard() if "hard" in sys.argv else grid()
     if "--dry-run" in sys.argv:
         print(f"{len(runs)} runs; first: {runs[0].id}; last: {runs[-1].id}")
     else:

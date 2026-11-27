@@ -112,3 +112,9 @@ def test_env_keeps_caches_inside_the_demo():
     import bugs
     assert bugs.ENV["ACEJAX_COUPLING_CACHE"] == "none"
     assert str(bugs.ROOT) in bugs.ENV["ACEJAX_FFI_CACHE"]
+
+
+def test_recording_keeps_the_count_of_refused_steps():
+    ev = {"type": "result", "num_turns": 3, "result": "done", "permission_denials": [{"tool_name": "Bash"}, {"tool_name": "Write"}]}
+    assert agent._slim(ev, 1.0, None)["event"]["denied"] == 2
+    assert agent._slim({"type": "result", "result": "done"}, 1.0, None)["event"]["denied"] == 0

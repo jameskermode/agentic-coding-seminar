@@ -15,7 +15,9 @@ TOL_FORCES = 1e-6      # eV/Å
 TOL_STRESS = 1e-6      # eV
 TOL_ROTATION = 1e-10   # relative
 H_POS, H_EPS = 1e-4, 1e-5
-BASIS = dict(order=2, max_degree=6, elements=("Si",), rcut=5.0)   # smallest tested shape that exposes bug 1
+# Reaches l = 4 in the angular part (wL = 1.0), so that an error in the higher spherical harmonics shows; the default
+# weighting stops at l = 2.  Still exposes bug 1.
+BASIS = dict(order=2, max_degree=10, wL=1.0, elements=("Si",), rcut=5.0)
 N_ROT = 13
 
 

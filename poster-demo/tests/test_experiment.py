@@ -16,6 +16,14 @@ def test_grid_has_90_runs():
     assert {r.model for r in g} == {"claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"}
 
 
+def test_hard_grid_runs_one_bug_on_four_models():
+    g = ex.grid_hard()
+    assert len(g) == 40 and {r.bug for r in g} == {4} and not {r.id for r in g} & {r.id for r in ex.grid()}
+    assert {r.model for r in g} == {"claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-2"}
+    u = ex.prompt_for(ex.Run("m", 4, "unguarded", 0)).lower()
+    assert "max_degree" in u and not any(w in u for w in ("harmonic", "rotat", "invarian", "legendre", "probe", "test"))
+
+
 def test_prompts_differ_by_arm():
     g = ex.prompt_for(ex.Run("m", 3, "guarded", 0))
     u = ex.prompt_for(ex.Run("m", 3, "unguarded", 0))
@@ -90,13 +98,21 @@ def test_plot_counts_match_jsonl(tmp_path):
     rows = []
     for m, g, u in [("claude-haiku-5-5", 3, 1), ("claude-sonnet-5-5", 4, 2), ("claude-opus-5-5", 4, 4)]:
         for arm, k in (("guarded", g), ("unguarded", u)):
-            rows += [{"id": f"{m}{arm}{i}", "model": m, "bug": 1, "arm": arm, "resolved": i < k} for i in range(4)]
+            rows += [{"id": f"{m}{arm}{i}", "model": m, "bug": 1, "arm": arm, "resolved": i < k, "cost_usd": 0.5}
+                     for i in range(4)]
+    rows += [{"id": f"h{i}", "model": "claude-fable-5-2", "bug": 4, "arm": "unguarded", "resolved": i < 1,
+              "cost_usd": 2.0 + i} for i in range(2)]
     f = tmp_path / "g.jsonl"
     rows.append({"id": "x", "model": "claude-opus-5-5", "bug": 1, "arm": "unguarded", "resolved": False,
                  "error": "RuntimeError: network"})          # infrastructure failure: not a model result
     f.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
-    t = plot_guards.table(plot_guards.load(f))
-    assert t["claude-haiku-5-5"] == {"guarded": (3, 4), "unguarded": (1, 4)}
-    assert t["claude-opus-5-5"]["unguarded"] == (4, 4)
-    png = plot_guards.plot(t, tmp_path / "g.png")
+    rows = plot_guards.load(f)
+    t = plot_guards.table(rows, (1, 2, 3))
+    assert t["claude-haiku-5-5"] == {"guarded": (3, 4, 0.5), "unguarded": (1, 4, 0.5)}
+    assert t["claude-opus-5-5"]["unguarded"] == (4, 4, 0.5) and "claude-fable-5-2" not in t
+    hard = plot_guards.table(rows, (4,))
+    assert list(hard) == ["claude-fable-5-2"] and hard["claude-fable-5-2"]["unguarded"] == (1, 2, 2.5)
+    assert hard["claude-fable-5-2"]["guarded"] == (0, 0, None)
+    assert plot_guards.bar_label(1, 2, 2.5) == "1 of 2\n$2.50/run" and plot_guards.bar_label(3, 4, 0.004) == "3 of 4\n<$0.01/run"
+    png = plot_guards.plot(plot_guards.panels(rows), tmp_path / "g.png")
     assert png.exists() and png.stat().st_size > 5000

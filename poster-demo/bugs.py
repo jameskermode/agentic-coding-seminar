@@ -1,4 +1,4 @@
-"""The demo's throwaway ace-jax tree: prepare it, plant one of three bugs, reset it.
+"""The demo's throwaway ace-jax tree: prepare it, plant a bug (three for the demo, a harder one for the experiment), reset it.
 
 Everything stays under poster-demo/.  The tree has no .git, so an agent cannot find a planted bug
 with `git diff`; the pristine copy it is compared against lives beside it in .acejax-pin/.
@@ -40,6 +40,8 @@ class Bug:
     old: str
     new: str
     law: str
+    also: tuple = ()        # further (old, new) edits in the same file that belong to the same mistake
+    demo: bool = True       # has a button in the notebook
 
 
 BUGS = {
@@ -55,7 +57,21 @@ BUGS = {
            "             .at[senders].add(g_r).at[receivers].add(-g_r))\n        return E, F, -g_eps",
            "             .at[senders].add(-g_r).at[receivers].add(g_r))\n        return E, F, -g_eps",
            "Force is minus the derivative of the energy with position"),
+    # The harder one, for the experiment only.  A wrong three-term recurrence for the associated Legendre functions,
+    # written the same way in both places it appears and in the comments beside them, as an author who believed it
+    # would have.  m = 0 is unaffected (the Legendre polynomials are right); the first wrong harmonic is l = 3, m = 1.
+    4: Bug("harmonics", "Wrong spherical-harmonic recurrence", "src/ace_jax/eval/harmonics.py",
+           "                            - (l + m - 1) * Rbar[(l - 2, m)]) / (l - m)\n",
+           "                            - (l - m - 1) * Rbar[(l - 2, m)]) / (l - m)\n",
+           "Energy must not change when the atoms are rotated",
+           also=(("#   Rbar_l^m     = [(2l-1) u Rbar_{l-1}^m - (l+m-1) Rbar_{l-2}^m] / (l-m)",
+                  "#   Rbar_l^m     = [(2l-1) u Rbar_{l-1}^m - (l-m-1) Rbar_{l-2}^m] / (l-m)"),
+                 ("S_l^m = [(2l-1) z S_{l-1}^m - (l+m-1) r^2 S_{l-2}^m] / (l-m).",
+                  "S_l^m = [(2l-1) z S_{l-1}^m - (l-m-1) r^2 S_{l-2}^m] / (l-m)."),
+                 ("- (l + m - 1) * r2 * S[(l - 2, m)]) / (l - m)", "- (l - m - 1) * r2 * S[(l - 2, m)]) / (l - m)")),
+           demo=False),
 }
+DEMO_BUGS = {n: b for n, b in BUGS.items() if b.demo}
 
 
 def _run(cmd, cwd, **kw):
@@ -115,9 +131,11 @@ def apply_bug(n: int, work: pathlib.Path) -> None:
     bug = BUGS[n]
     f = work / bug.file
     s = f.read_text()
-    if s.count(bug.old) != 1:
-        raise ValueError(f"bug {n}: anchor found {s.count(bug.old)} times in {bug.file}")
-    f.write_text(s.replace(bug.old, bug.new))
+    for old, new in ((bug.old, bug.new),) + tuple(bug.also):
+        if s.count(old) != 1:
+            raise ValueError(f"bug {n}: anchor found {s.count(old)} times in {bug.file}")
+        s = s.replace(old, new)
+    f.write_text(s)
 
 
 def planted(work: pathlib.Path = WORK) -> int | None:

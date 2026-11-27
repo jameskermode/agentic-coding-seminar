@@ -20,6 +20,17 @@ def test_plant_changes_one_line(tree, n):
     assert bugs.diff() == "" and bugs.planted() is None
 
 
+def test_hard_bug_agrees_with_its_own_comments_and_is_not_a_demo_button(tree):
+    assert list(bugs.DEMO_BUGS) == [1, 2, 3] and 4 in bugs.BUGS
+    bugs.plant(4)
+    minus, plus = _changed(bugs.diff())
+    assert len(minus) == 4 and len(plus) == 4 and bugs.planted() == 4
+    assert all("l+m-1" in l.replace(" ", "") for l in minus) and all("l-m-1" in l.replace(" ", "") for l in plus)
+    assert "harmonics.py" in bugs.diff() and bugs.diff().count("+++ ") == 1
+    bugs.reset()
+    assert bugs.diff() == "" and bugs.planted() is None
+
+
 def test_plant_is_idempotent_and_exclusive(tree):
     bugs.plant(1); bugs.plant(1); bugs.plant(3)
     minus, plus = _changed(bugs.diff())

@@ -80,7 +80,7 @@ def _(bugs, mo, set_last, set_tick):
         set_tick(lambda v: v + 1)
 
     bug_buttons = mo.hstack(
-        [mo.ui.button(label=f"{b.title}", on_click=_plant(n), kind="danger") for n, b in bugs.BUGS.items()]
+        [mo.ui.button(label=f"{b.title}", on_click=_plant(n), kind="danger") for n, b in bugs.DEMO_BUGS.items()]
         + [mo.ui.button(label="Reset to the correct code", on_click=_reset, kind="success")],
         justify="start", gap=1,
     )
