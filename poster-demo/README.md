@@ -46,18 +46,23 @@ Live runs took 33–48 seconds on Sonnet 5.5 (27 Nov). The agent is stopped afte
 
 ## Rules the demo keeps
 
-- Nothing is written outside this folder. Every subprocess runs with `ACEJAX_COUPLING_CACHE=none`: in
-  the trial a planted bug wrote wrong tables into `~/.cache/ace-jax`, and a test now fails if that
-  directory changes.
-- Red and green come only from `probe.py`. After each run the page checks that the probe and ace-jax's
-  `tests/` are unchanged and says so if not.
-- The agent may edit files and run `uv run …`, nothing else, and loads no user-level plugins.
+- The demo's own code writes only inside this folder. Every subprocess runs with
+  `ACEJAX_COUPLING_CACHE=none` and its compiled-kernel cache under `.cache/`: in the trial a planted
+  bug wrote wrong tables into `~/.cache/ace-jax`, and a test now fails if that directory changes. The
+  agent is not sandboxed beyond its tool list, and Claude Code keeps its own session files under
+  `~/.claude/`.
+- Red and green come only from this folder's `probe.py`. The tree holds a copy for the agent to run;
+  if that copy or ace-jax's `tests/` is changed, the page says so, and Reset restores them.
+- The agent may edit files and run `uv run python …` or `uv run pytest …`, nothing else, and loads no
+  user-level plugins.
+- `work/` holds only ace-jax's source, fixtures and tests. Its documentation and notes are left out,
+  because they include a post-mortem of the real bug that the symmetry bug re-creates.
 
 ## Known limits
 
 - `work/` sits inside this repository, so an agent that looked outside its tree could find `bugs.py` or
-  the pristine source in `.acejax-pin/`. In the recorded runs it did not; the experiment avoids the
-  question by giving each run a tree in a temporary directory with nothing beside it.
+  the pristine source in `.acejax-pin/`. The experiment gives each run a tree in a temporary directory
+  with nothing beside it, keeps a transcript, and flags any step that reaches outside the tree.
 - For the symmetry bug, ace-jax's own builder now raises an internal consistency error (a guard added
   after the real bug). The probe steps past that guard to measure the physical consequence, which ties
   it to the pinned ace-jax commit (`PIN` in `bugs.py`).
