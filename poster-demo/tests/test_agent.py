@@ -1,0 +1,68 @@
+import json
+import pathlib
+import time
+
+import agent
+
+FAKE = str(pathlib.Path(__file__).parent / "fake_claude.py")
+
+
+def test_command_matches_contract():
+    c = agent.command("PROMPT", "claude-haiku-5-5")
+    assert c[:3] == ["claude", "-p", "PROMPT"]
+    for flag, val in [("--output-format", "stream-json"), ("--permission-mode", "acceptEdits"),
+                      ("--setting-sources", "project"), ("--model", "claude-haiku-5-5")]:
+        assert c[c.index(flag) + 1] == val
+    assert "--verbose" in c
+    i = c.index("--allowedTools")
+    assert c[i + 1:i + 6] == ["Bash(uv run:*)", "Read", "Edit", "Grep", "Glob"]
+
+
+def test_stream_lines_arrive_in_order(tmp_path, monkeypatch):
+    monkeypatch.setenv("FAKE_CLAUDE_MODE", "ok")
+    seen = []
+    r = agent.run_agent("p", "m", tmp_path, seen.append, exe=FAKE)
+    assert r.error is None
+    assert seen == r.lines
+    assert [l.split()[0] for l in seen[:4]] == ["Let", "Run", "Read", "Edit"]
+    assert "src/ace_jax/eval/edge_model.py" in seen[2] and str(tmp_path) not in seen[2]
+
+
+def test_result_fields_parsed(tmp_path, monkeypatch):
+    monkeypatch.setenv("FAKE_CLAUDE_MODE", "ok")
+    r = agent.run_agent("p", "m", tmp_path, lambda l: None, exe=FAKE)
+    assert r.turns == 4 and abs(r.cost_usd - 0.0123) < 1e-9
+    assert r.final_text.startswith("The sign was flipped") and r.seconds > 0
+
+
+def test_timeout_kills_and_reports(tmp_path, monkeypatch):
+    monkeypatch.setenv("FAKE_CLAUDE_MODE", "hang")
+    t = time.time()
+    r = agent.run_agent("p", "m", tmp_path, lambda l: None, timeout=1, exe=FAKE)
+    assert r.error == "timed out" and time.time() - t < 10
+
+
+def test_missing_cli_reports_error(tmp_path):
+    r = agent.run_agent("p", "m", tmp_path, lambda l: None, exe="/nonexistent/claude")
+    assert r.error and "not found" in r.error
+
+
+def test_garbage_lines_are_skipped(tmp_path, monkeypatch):
+    monkeypatch.setenv("FAKE_CLAUDE_MODE", "garbage")
+    r = agent.run_agent("p", "m", tmp_path, lambda l: None, exe=FAKE)
+    assert r.error is None and r.turns == 4
+
+
+def test_record_then_replay_roundtrip(tmp_path, monkeypatch):
+    monkeypatch.setenv("FAKE_CLAUDE_MODE", "ok")
+    rec = tmp_path / "rec.jsonl"
+    r = agent.run_agent("p", "m", tmp_path, lambda l: None, exe=FAKE, record_to=rec)
+    assert all("t" in json.loads(l) and "event" in json.loads(l) for l in rec.read_text().splitlines())
+    seen = []
+    r2 = agent.replay(rec, seen.append, speed=100)
+    assert seen == r.lines and r2.final_text == r.final_text and r2.error is None
+
+
+def test_prompt_has_one_placeholder():
+    assert agent.PROMPT.count("{probe_cmd}") == 1
+    assert "tolerance" in agent.PROMPT and "tests/" in agent.PROMPT
