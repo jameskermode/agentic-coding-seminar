@@ -111,12 +111,33 @@ def diff(work: pathlib.Path = WORK) -> str:
     return r.stdout.replace(str(work) + "/", "")
 
 
+PROBE = ROOT / "probe.py"
+
+
+def run_probe(work: pathlib.Path = WORK, probe: pathlib.Path = PROBE, timeout: float = 300) -> dict:
+    """Run the physics probe on `work` in its own environment and return its JSON.  Never raises: if the
+    probe cannot run or prints nothing usable, every check comes back red with the reason."""
+    try:
+        r = _run(["uv", "run", "-q", "python", str(probe)], work, timeout=timeout)
+        lines = [l for l in r.stdout.splitlines() if l.strip()]
+        res = json.loads(lines[-1])
+        if not isinstance(res, dict) or "checks" not in res:
+            raise ValueError("no checks in probe output")
+        return res
+    except Exception as e:
+        why = f"probe did not run: {type(e).__name__}: {str(e)[:160]}"
+        return {"checks": {k: {"ok": False, "value": None, "tol": None, "unit": "", "message": why}
+                           for k in ("forces", "stress", "rotation")}, "seconds": None}
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "prepare"
     if cmd == "prepare":
         print(prepare())
     elif cmd == "reset":
         reset()
+    elif cmd == "probe":
+        print(json.dumps(run_probe()["checks"], indent=1))
     elif cmd == "plant":
         plant(int(sys.argv[2]))
     else:
