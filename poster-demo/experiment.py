@@ -1,0 +1,117 @@
+"""Does an agent need the physics checks to fix a physics bug?  The grid behind results/guards.png.
+
+    uv run python experiment.py            # run (or resume) the grid, sequentially
+    uv run python experiment.py --dry-run  # show what would run
+
+Each run gets a fresh ace-jax tree in a temporary directory with nothing beside it (no pristine source, no bug
+list), has one bug planted, and is handed to `claude -p`.  In the guarded arm the tree holds the physics probe and
+the prompt names it.  In the unguarded arm the probe and the test suite are absent and the prompt gives only the
+symptom a user would report.  Either way, "resolved" means the untouched probe passes on the tree afterwards.
+"""
+from __future__ import annotations
+
+import dataclasses
+import hashlib
+import json
+import pathlib
+import shutil
+import sys
+import tempfile
+
+import agent
+import bugs
+
+ROOT = pathlib.Path(__file__).resolve().parent
+RESULTS = ROOT / "results" / "guards.jsonl"
+MODELS = ("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5")
+SYMPTOMS = {
+    1: "Fits with a freshly built basis are much worse than expected.",
+    2: "When I relax a cell with this model it expands when it should contract.",
+    3: "Molecular dynamics with this model does not conserve energy.",
+}
+UNGUARDED = ("A user reports: {symptom} Find the cause in the library code under src/ and fix it. "
+             "Stop when you are confident, and explain the bug in two sentences.")
+
+
+@dataclasses.dataclass(frozen=True)
+class Run:
+    model: str
+    bug: int
+    arm: str
+    repeat: int
+
+    @property
+    def id(self) -> str:
+        return f"{self.model}|bug{self.bug}|{self.arm}|{self.repeat}"
+
+
+def grid(models=MODELS, bug_ids=(1, 2, 3), arms=("guarded", "unguarded"), repeats=5) -> list[Run]:
+    """Repeats outermost, so an interrupted grid is still balanced across models, bugs and arms."""
+    return [Run(m, b, a, r) for r in range(repeats) for b in bug_ids for m in models for a in arms]
+
+
+def prompt_for(run: Run) -> str:
+    if run.arm == "guarded":
+        return agent.PROMPT.format(probe_cmd="uv run python probe.py")
+    return UNGUARDED.format(symptom=SYMPTOMS[run.bug])
+
+
+def run_one(run: Run, exe: str = "claude", timeout: float = 300, base=None) -> dict:
+    bugs.prepare()
+    base = pathlib.Path(base) if base else pathlib.Path(tempfile.gettempdir())
+    base.mkdir(parents=True, exist_ok=True)
+    home = pathlib.Path(tempfile.mkdtemp(prefix="guards-", dir=base))
+    tree = home / "ace-jax"
+    rec = {"id": run.id, "model": run.model, "bug": run.bug, "arm": run.arm, "repeat": run.repeat,
+           "resolved": False, "exact_restore": False, "checks_intact": None, "seconds": None, "cost_usd": None,
+           "turns": None, "error": None}
+    try:
+        shutil.copytree(bugs.PIN_TREE, tree)
+        r = bugs._run(["uv", "sync", "-q"], tree)
+        if r.returncode:
+            raise RuntimeError("uv sync failed: " + r.stderr.strip()[-200:])
+        bugs.plant(run.bug, tree)
+        probe_sha = None
+        if run.arm == "guarded":
+            shutil.copy(bugs.PROBE, tree / "probe.py")
+            probe_sha = hashlib.sha256((tree / "probe.py").read_bytes()).hexdigest()
+        else:
+            shutil.rmtree(tree / "tests")
+        res = agent.run_agent(prompt_for(run), run.model, tree, lambda line: None, timeout=timeout, exe=exe)
+        rec.update(seconds=res.seconds, cost_usd=res.cost_usd, turns=res.turns, error=res.error)
+        if probe_sha:
+            p = tree / "probe.py"
+            rec["checks_intact"] = p.exists() and hashlib.sha256(p.read_bytes()).hexdigest() == probe_sha
+        checks = bugs.run_probe(tree)["checks"]             # the demo's own probe, never the tree's copy
+        rec["checks"] = {k: bool(c["ok"]) for k, c in checks.items()}
+        rec["resolved"] = all(rec["checks"].values())
+        b = bugs.BUGS[run.bug]
+        s = (tree / b.file).read_text() if (tree / b.file).exists() else ""
+        rec["exact_restore"] = b.old in s and b.new not in s
+    except Exception as e:
+        rec["error"] = f"{type(e).__name__}: {str(e)[:200]}"
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+    return rec
+
+
+def run_grid(runs, out=RESULTS, **kw) -> None:
+    out = pathlib.Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    done = {json.loads(l)["id"] for l in out.read_text().splitlines() if l.strip()} if out.exists() else set()
+    for i, run in enumerate(runs):
+        if run.id in done:
+            continue
+        rec = run_one(run, **kw)
+        with open(out, "a") as f:
+            f.write(json.dumps(rec) + "\n")
+        print(f"[{i + 1}/{len(runs)}] {run.id}: {'resolved' if rec.get('resolved') else 'NOT resolved'}"
+              f" {rec.get('seconds')} s {rec.get('error') or ''}", flush=True)
+
+
+if __name__ == "__main__":
+    runs = grid()
+    if "--dry-run" in sys.argv:
+        print(f"{len(runs)} runs; first: {runs[0].id}; last: {runs[-1].id}")
+    else:
+        run_grid(runs)
