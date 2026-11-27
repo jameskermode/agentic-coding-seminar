@@ -42,7 +42,9 @@ def summarise(event: dict, work=None) -> list[str]:
     """Display lines for one stream-json event: what the agent said, read, ran or edited."""
     if not isinstance(event, dict) or event.get("type") != "assistant":
         return []
-    rel = lambda p: str(p).replace(str(work) + "/", "") if work else str(p)
+    def rel(p):                                  # paths as a visitor should read them: inside the tree, or the demo folder
+        p = str(p)
+        return p.replace(str(work) + "/", "").replace(str(pathlib.Path(work).parent) + "/", "") if work else p
     out = []
     for item in (event.get("message") or {}).get("content") or []:
         if item.get("type") == "text" and item.get("text", "").strip():

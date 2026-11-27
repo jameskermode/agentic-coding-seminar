@@ -26,6 +26,9 @@ def test_stream_lines_arrive_in_order(tmp_path, monkeypatch):
     assert seen == r.lines
     assert [l.split()[0] for l in seen[:4]] == ["Let", "Run", "Read", "Edit"]
     assert "src/ace_jax/eval/edge_model.py" in seen[2] and str(tmp_path) not in seen[2]
+    ev = {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {
+        "command": f"uv run python {tmp_path.parent}/probe.py"}}]}}
+    assert agent.summarise(ev, tmp_path) == ["Run uv run python probe.py"]
 
 
 def test_result_fields_parsed(tmp_path, monkeypatch):

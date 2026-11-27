@@ -46,7 +46,7 @@ BUGS = {
            "Stress is minus the derivative of the energy with strain"),
     3: Bug("force", "Wrong force", "src/ace_jax/eval/edge_model.py",
            "             .at[senders].add(g_r).at[receivers].add(-g_r))\n        return E, F, -g_eps",
-           "             .at[senders].add(g_r).at[receivers].add(g_r))\n        return E, F, -g_eps",
+           "             .at[senders].add(-g_r).at[receivers].add(g_r))\n        return E, F, -g_eps",
            "Force is minus the derivative of the energy with position"),
 }
 

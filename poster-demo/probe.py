@@ -104,7 +104,25 @@ def main():
         from ase.data import atomic_numbers
         from ace_jax.basis.model import BasisSpec, build_basis
         from ace_jax.eval.api import site_descriptors
-        bmodel, bmeta = build_basis(BasisSpec(**BASIS)).eval_pair()
+        guard = ""
+        try:
+            bmodel, bmeta = build_basis(BasisSpec(**BASIS)).eval_pair()
+        except AssertionError as e:
+            # ace-jax has its own consistency guard in the basis builder (added after the real bug).  When it
+            # fires, step past it so that the physical consequence is still measured: build with the guard's
+            # derived channel list replaced by the coupling library's own.
+            import ace_jax.basis.coupling as bc
+            import ace_jax.basis.model as bm
+            guard, seen = " (ace-jax's own consistency guard also fires)", {}
+
+            def keep(f):
+                def g(*a, **k):
+                    seen["cpl"] = f(*a, **k)
+                    return seen["cpl"]
+                return g
+            bm.couple, bc.couple_cached = keep(bm.couple), keep(bc.couple_cached)
+            bm.nnll_from_coupling = lambda A2B, sig: list(seen["cpl"].nnll_spec)
+            bmodel, bmeta = build_basis(BasisSpec(**BASIS)).eval_pair()
         rng = np.random.default_rng(3)
         cl = rng.uniform(0, 6, size=(12, 3)); cl -= cl.mean(0)
         num = np.full(12, atomic_numbers["Si"])
@@ -125,7 +143,7 @@ def main():
         out["rotation"] = {"angles_deg": angles.tolist(), "energy": energy, "frames": frames}
         chk["rotation"].update(ok=v < TOL_ROTATION, value=v,
                                message="energy is unchanged by rotation" if v < TOL_ROTATION
-                               else "energy changes when the atoms are rotated")
+                               else "energy changes when the atoms are rotated" + guard)
     except Exception as e:
         chk["rotation"]["message"] = _first_line(e)
 
