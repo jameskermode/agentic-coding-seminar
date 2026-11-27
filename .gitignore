@@ -14,3 +14,8 @@ agentic-coding-seminar-fhi.pdf
 
 # brainstorming / plan-execution scratch
 .superpowers/
+
+# poster demo: throwaway ace-jax trees
+poster-demo/work*/
+poster-demo/.acejax-src/
+poster-demo/.acejax-pin/
