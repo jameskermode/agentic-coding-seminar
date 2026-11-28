@@ -12,8 +12,8 @@ C = {"guarded": "#00589b", "unguarded": "#e67e00"}
 LABEL = {"guarded": "with the physics checks", "unguarded": "symptom only, no checks"}
 EASY, HARD, REAL = (1, 2, 3), (4,), (5,)
 NOTE = ("Repeated runs, each capped at 10 minutes (20 for the real bug); the cost is the mean per run. With checks: the agent is "
-        "given the failing physics probe and ace-jax's test suite. Without: neither, only the symptom a user would report; it may "
-        "write its own checks. ace-jax's own builder guard still fires for the symmetry bug (one of the three) in both arms. "
+        "given the failing physics probe and ace-jax's test suite. Without: neither, only the symptom a user would report, and in 67 of "
+        "those 85 runs it never found the one permitted way to run code, so it worked by reading alone. ace-jax's own builder guard still fires for the symmetry bug (one of the three) in both arms. "
         "The real bug is ace-jax as it stood before the fix, nothing planted: both arms keep its test suite, which passes, and "
         "a run counts only if the tests added by the real fix, never shown to the agent, also pass.")
 

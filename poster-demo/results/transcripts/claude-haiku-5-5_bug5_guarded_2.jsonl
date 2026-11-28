@@ -1,0 +1,219 @@
+{"t": 3.77, "lines": [], "event": {"type": "system"}}
+{"t": 4.996, "lines": ["Run uv run python probe.py; echo \"exit=$?\""], "event": {"type": "assistant"}}
+{"t": 5.007, "lines": [], "event": {"type": "rate_limit_event"}}
+{"t": 5.016, "lines": [], "event": {"type": "system"}}
+{"t": 5.018, "lines": [], "event": {"type": "user"}}
+{"t": 6.246, "lines": ["Run uv run python probe.py"], "event": {"type": "assistant"}}
+{"t": 9.362, "lines": [], "event": {"type": "system"}}
+{"t": 16.909, "lines": [], "event": {"type": "system"}}
+{"t": 16.914, "lines": [], "event": {"type": "user"}}
+{"t": 18.062, "lines": [], "event": {"type": "system"}}
+{"t": 18.364, "lines": [], "event": {"type": "system"}}
+{"t": 18.365, "lines": [], "event": {"type": "assistant"}}
+{"t": 18.649, "lines": ["The forces and stress checks pass. The failing one is `rotation`: the energy changes when the structure is rigidly rotated, with a relative error of about 2.1. Next I'll look at the library code."], "event": {"type": "assistant"}}
+{"t": 19.06, "lines": ["Run find src -name '*.py' | xargs wc -l | tail -1 && find src -name '*.py' && cat probe.py | head -120"], "event": {"type": "assistant"}}
+{"t": 19.082, "lines": [], "event": {"type": "user"}}
+{"t": 20.304, "lines": ["Run sed -n 120,220p probe.py; ls; ls fixtures 2>/dev/null"], "event": {"type": "assistant"}}
+{"t": 20.316, "lines": [], "event": {"type": "user"}}
+{"t": 21.743, "lines": [], "event": {"type": "system"}}
+{"t": 21.932, "lines": [], "event": {"type": "system"}}
+{"t": 21.933, "lines": [], "event": {"type": "assistant"}}
+{"t": 22.212, "lines": ["The probe's comment says the bug shows up in higher spherical harmonics (l = 4 with `wL=1.0`). I'll check the harmonics and coupling code."], "event": {"type": "assistant"}}
+{"t": 22.602, "lines": ["Run wc -l src/ace_jax/eval/harmonics.py src/ace_jax/basis/coupling.py && cat src/ace_jax/eval/harmonics.py"], "event": {"type": "assistant"}}
+{"t": 22.614, "lines": [], "event": {"type": "user"}}
+{"t": 23.668, "lines": [], "event": {"type": "system"}}
+{"t": 24.953, "lines": [], "event": {"type": "system"}}
+{"t": 25.512, "lines": [], "event": {"type": "system"}}
+{"t": 25.513, "lines": [], "event": {"type": "assistant"}}
+{"t": 25.768, "lines": ["The harmonics recursion checks out against the standard associated-Legendre relations and the normalisation. The bug is probably in the coupling code, so I'll read that next."], "event": {"type": "assistant"}}
+{"t": 26.116, "lines": ["Run cat src/ace_jax/basis/coupling.py"], "event": {"type": "assistant"}}
+{"t": 26.127, "lines": [], "event": {"type": "user"}}
+{"t": 28.269, "lines": [], "event": {"type": "system"}}
+{"t": 28.484, "lines": [], "event": {"type": "system"}}
+{"t": 28.485, "lines": [], "event": {"type": "assistant"}}
+{"t": 28.87, "lines": ["The coupling step calls a compiled library, so the bug is more likely in how the basis spec is built in Python. The probe mentions a consistency guard in `build_basis`, so I'll look there."], "event": {"type": "assistant"}}
+{"t": 29.39, "lines": ["Run grep -n \"assert\\|nnll_from_coupling\\|Ylm\\|ylm\\|def \" src/ace_jax/basis/model.py | head -120"], "event": {"type": "assistant"}}
+{"t": 29.401, "lines": [], "event": {"type": "user"}}
+{"t": 31.226, "lines": ["Run sed -n 60,235p src/ace_jax/basis/model.py"], "event": {"type": "assistant"}}
+{"t": 31.236, "lines": [], "event": {"type": "user"}}
+{"t": 32.34, "lines": [], "event": {"type": "system"}}
+{"t": 33.177, "lines": [], "event": {"type": "system"}}
+{"t": 33.178, "lines": [], "event": {"type": "assistant"}}
+{"t": 33.543, "lines": ["`build_model` looks consistent. The probe hint points at the higher-l spherical harmonic path, so I'll check how the evaluator uses the harmonics and maps them to `Ylm_spec` indices."], "event": {"type": "assistant"}}
+{"t": 34.364, "lines": ["Run grep -rn \"real_solid_harmonics\\|real_spherical_harmonics\\|ysolid\\|l \\* l\\|l\\*l\" src/ace_jax | grep -v \"^src/ace_jax/eva\u2026"], "event": {"type": "assistant"}}
+{"t": 34.383, "lines": [], "event": {"type": "user"}}
+{"t": 35.97, "lines": ["Run sed -n 142,175p src/ace_jax/basis/spec.py; grep -n \"def rpe_admissible\\|def _couples_to_zero\\|def _level\" -A14 src/ace_\u2026"], "event": {"type": "assistant"}}
+{"t": 35.982, "lines": [], "event": {"type": "user"}}
+{"t": 37.052, "lines": [], "event": {"type": "system"}}
+{"t": 37.46, "lines": [], "event": {"type": "system"}}
+{"t": 37.461, "lines": [], "event": {"type": "assistant"}}
+{"t": 37.957, "lines": ["Run sed -n 1,26p src/ace_jax/basis/spec.py; sed -n 40,86p src/ace_jax/basis/spec.py"], "event": {"type": "assistant"}}
+{"t": 37.969, "lines": [], "event": {"type": "user"}}
+{"t": 38.93, "lines": [], "event": {"type": "system"}}
+{"t": 40.109, "lines": [], "event": {"type": "system"}}
+{"t": 40.431, "lines": [], "event": {"type": "system"}}
+{"t": 40.432, "lines": [], "event": {"type": "assistant"}}
+{"t": 40.775, "lines": ["The spec enumeration reads correctly. Rather than keep reading, I'll test the harmonics empirically. A correct real spherical harmonic set has a per-l norm that is invariant under rotation, so I'll c\u2026"], "event": {"type": "assistant"}}
+{"t": 42.56, "lines": ["Run cat > /tmp/chk_harm.py <<'EOF' import jax; jax.config.update(\"jax_enable_x64\", True) import numpy as np, jax.numpy as j\u2026"], "event": {"type": "assistant"}}
+{"t": 42.569, "lines": [], "event": {"type": "system"}}
+{"t": 42.57, "lines": [], "event": {"type": "user"}}
+{"t": 43.681, "lines": [], "event": {"type": "system"}}
+{"t": 44.063, "lines": [], "event": {"type": "system"}}
+{"t": 44.064, "lines": [], "event": {"type": "assistant"}}
+{"t": 45.542, "lines": ["Run uv run python -I - 2>&1 <<'EOF' | grep -v CUDA import jax; jax.config.update(\"jax_enable_x64\", True) import numpy as np\u2026"], "event": {"type": "assistant"}}
+{"t": 45.546, "lines": [], "event": {"type": "system"}}
+{"t": 45.546, "lines": [], "event": {"type": "user"}}
+{"t": 47.835, "lines": ["Run uv run python -I - <<'EOF' import jax; jax.config.update(\"jax_enable_x64\", True) import numpy as np, jax.numpy as jnp f\u2026"], "event": {"type": "assistant"}}
+{"t": 48.499, "lines": [], "event": {"type": "user"}}
+{"t": 49.749, "lines": [], "event": {"type": "system"}}
+{"t": 50.149, "lines": [], "event": {"type": "system"}}
+{"t": 50.149, "lines": [], "event": {"type": "assistant"}}
+{"t": 50.409, "lines": ["The harmonics are rotation-invariant to machine precision, so the fault lies downstream. Next I'll read the descriptor path in the evaluator."], "event": {"type": "assistant"}}
+{"t": 50.908, "lines": ["Run grep -n \"def site_descriptors\" -A30 src/ace_jax/eval/api.py; sed -n 540,600p src/ace_jax/eval/model.py"], "event": {"type": "assistant"}}
+{"t": 50.919, "lines": [], "event": {"type": "user"}}
+{"t": 51.975, "lines": [], "event": {"type": "system"}}
+{"t": 53.239, "lines": [], "event": {"type": "system"}}
+{"t": 54.355, "lines": [], "event": {"type": "system"}}
+{"t": 54.356, "lines": [], "event": {"type": "assistant"}}
+{"t": 54.742, "lines": ["The evaluator has several A-basis code paths (blocked one-hot, scatter, gather, matmul). I'll list the A-basis functions and then compare the paths numerically on a rotated structure."], "event": {"type": "assistant"}}
+{"t": 55.129, "lines": ["Run grep -n \" def \\|^def \" src/ace_jax/eval/model.py"], "event": {"type": "assistant"}}
+{"t": 55.138, "lines": [], "event": {"type": "user"}}
+{"t": 56.407, "lines": ["Run sed -n 183,345p src/ace_jax/eval/model.py"], "event": {"type": "assistant"}}
+{"t": 56.417, "lines": [], "event": {"type": "user"}}
+{"t": 57.451, "lines": [], "event": {"type": "system"}}
+{"t": 59.18, "lines": [], "event": {"type": "system"}}
+{"t": 60.512, "lines": [], "event": {"type": "system"}}
+{"t": 60.513, "lines": [], "event": {"type": "assistant"}}
+{"t": 61.094, "lines": ["Run grep -rn \"def edge_a\\b\\|def edge_a(\\|def product_basis\\b\\|def product_basis(\" src/ace_jax | grep -v pycache; grep -n \"d\u2026"], "event": {"type": "assistant"}}
+{"t": 61.111, "lines": [], "event": {"type": "user"}}
+{"t": 62.35, "lines": ["Run sed -n 100,240p src/ace_jax/eval/edge_model.py"], "event": {"type": "assistant"}}
+{"t": 62.36, "lines": [], "event": {"type": "user"}}
+{"t": 63.414, "lines": [], "event": {"type": "system"}}
+{"t": 64.589, "lines": [], "event": {"type": "system"}}
+{"t": 65.748, "lines": [], "event": {"type": "system"}}
+{"t": 66.735, "lines": [], "event": {"type": "system"}}
+{"t": 66.737, "lines": [], "event": {"type": "assistant"}}
+{"t": 67.165, "lines": ["The A-basis product is a gather over `aspec_r`/`aspec_y`. A quick and direct test is whether each (n, l) block of the one-particle A-basis has a rotation-invariant norm, which should hold if the radi\u2026"], "event": {"type": "assistant"}}
+{"t": 70.174, "lines": ["Run uv run python -I - <<'EOF' 2>&1 | grep -v CUDA import jax; jax.config.update(\"jax_enable_x64\", True) import numpy as np\u2026"], "event": {"type": "assistant"}}
+{"t": 70.177, "lines": [], "event": {"type": "system"}}
+{"t": 70.178, "lines": [], "event": {"type": "user"}}
+{"t": 71.384, "lines": [], "event": {"type": "system"}}
+{"t": 71.639, "lines": [], "event": {"type": "system"}}
+{"t": 71.64, "lines": [], "event": {"type": "assistant"}}
+{"t": 74.03, "lines": ["Run uv run python -I - <<'EOF' import jax; jax.config.update(\"jax_enable_x64\", True) import numpy as np, jax.numpy as jnp f\u2026"], "event": {"type": "assistant"}}
+{"t": 75.312, "lines": [], "event": {"type": "user"}}
+{"t": 76.352, "lines": [], "event": {"type": "assistant"}}
+{"t": 76.534, "lines": ["The first 12 blocks are invariant. I'll check all blocks and report any that are not."], "event": {"type": "assistant"}}
+{"t": 79.122, "lines": ["Run uv run python -I - <<'EOF' import jax; jax.config.update(\"jax_enable_x64\", True) import numpy as np, jax.numpy as jnp f\u2026"], "event": {"type": "assistant"}}
+{"t": 80.413, "lines": [], "event": {"type": "user"}}
+{"t": 81.532, "lines": [], "event": {"type": "system"}}
+{"t": 82.624, "lines": [], "event": {"type": "system"}}
+{"t": 83.658, "lines": [], "event": {"type": "system"}}
+{"t": 85.334, "lines": [], "event": {"type": "system"}}
+{"t": 85.508, "lines": [], "event": {"type": "assistant"}}
+{"t": 86.042, "lines": ["All 26 A-basis blocks are rotation-invariant (up to l = 4), so the A-basis is correct. The next suspect is the step that regroups the product-basis columns by correlation order in `coupling.couple`, \u2026"], "event": {"type": "assistant"}}
+{"t": 87.12, "lines": ["Run uv run python -I - <<'EOF' import numpy as np from ace_jax.basis.spec import build_spec from ace_jax.basis.coupling imp\u2026"], "event": {"type": "assistant"}}
+{"t": 87.538, "lines": [], "event": {"type": "user"}}
+{"t": 88.692, "lines": [], "event": {"type": "system"}}
+{"t": 90.15, "lines": [], "event": {"type": "system"}}
+{"t": 91.694, "lines": [], "event": {"type": "system"}}
+{"t": 93.131, "lines": [], "event": {"type": "system"}}
+{"t": 94.269, "lines": [], "event": {"type": "system"}}
+{"t": 95.386, "lines": [], "event": {"type": "system"}}
+{"t": 96.48, "lines": [], "event": {"type": "system"}}
+{"t": 97.104, "lines": [], "event": {"type": "assistant"}}
+{"t": 97.832, "lines": ["This is the bug. `A2B` columns and `aa_sig` follow the raw coupling order, which interleaves order-1 and order-2 columns (`[1, 2, 2, ..., 1, 2, ...]`). But `aa_specs` is regrouped by correlation orde\u2026"], "event": {"type": "assistant"}}
+{"t": 100.388, "lines": ["Edit src/ace_jax/basis/coupling.py"], "event": {"type": "assistant"}}
+{"t": 100.409, "lines": [], "event": {"type": "user"}}
+{"t": 101.501, "lines": [], "event": {"type": "system"}}
+{"t": 101.567, "lines": [], "event": {"type": "system"}}
+{"t": 101.568, "lines": [], "event": {"type": "assistant"}}
+{"t": 101.759, "lines": ["Cached entries written by the old code store the raw column order, so I'll bump the cache schema to invalidate them, then rerun the probe."], "event": {"type": "assistant"}}
+{"t": 102.299, "lines": ["Edit src/ace_jax/basis/coupling.py"], "event": {"type": "assistant"}}
+{"t": 102.317, "lines": [], "event": {"type": "user"}}
+{"t": 103.958, "lines": ["Run uv run python probe.py | tail -1 | uv run python -I -c 'import json,sys; d=json.load(sys.stdin); print(json.dumps(d[\"ch\u2026"], "event": {"type": "assistant"}}
+{"t": 106.967, "lines": [], "event": {"type": "system"}}
+{"t": 113.203, "lines": [], "event": {"type": "system"}}
+{"t": 113.205, "lines": [], "event": {"type": "user"}}
+{"t": 114.21, "lines": [], "event": {"type": "system"}}
+{"t": 114.723, "lines": [], "event": {"type": "system"}}
+{"t": 114.724, "lines": [], "event": {"type": "assistant"}}
+{"t": 115.06, "lines": ["The rotation value is unchanged to every digit, so my edit probably isn't on the path the probe exercises. I'll check how `build_basis` constructs the basis."], "event": {"type": "assistant"}}
+{"t": 115.52, "lines": ["Run sed -n 392,420p src/ace_jax/basis/model.py; sed -n 20,58p src/ace_jax/basis/model.py"], "event": {"type": "assistant"}}
+{"t": 115.536, "lines": [], "event": {"type": "user"}}
+{"t": 116.668, "lines": [], "event": {"type": "system"}}
+{"t": 118.111, "lines": [], "event": {"type": "system"}}
+{"t": 118.134, "lines": [], "event": {"type": "system"}}
+{"t": 118.134, "lines": [], "event": {"type": "assistant"}}
+{"t": 118.457, "lines": ["`build_basis` goes through `couple_cached` and then `couple`, so my edit should be reached. The identical value suggests the probe may be importing a different copy of `ace_jax`. I'll check which fil\u2026"], "event": {"type": "assistant"}}
+{"t": 119.06, "lines": ["Run uv run python -I -c 'import ace_jax.basis.coupling as c, ace_jax; print(ace_jax.__file__); print(c.__file__, c._CACHE_S\u2026"], "event": {"type": "assistant"}}
+{"t": 119.509, "lines": [], "event": {"type": "user"}}
+{"t": 120.746, "lines": [], "event": {"type": "system"}}
+{"t": 122.217, "lines": [], "event": {"type": "system"}}
+{"t": 123.87, "lines": [], "event": {"type": "system"}}
+{"t": 124.419, "lines": [], "event": {"type": "system"}}
+{"t": 124.42, "lines": [], "event": {"type": "assistant"}}
+{"t": 124.635, "lines": ["The file is the one I edited, so the change is loaded. I'll check directly whether the permutation took effect, by looking at the lengths of `aa_sig` after the change."], "event": {"type": "assistant"}}
+{"t": 125.454, "lines": ["Run uv run python -I -c ' from ace_jax.basis.spec import build_spec from ace_jax.basis.coupling import couple mb,Rnl,Ylm = \u2026"], "event": {"type": "assistant"}}
+{"t": 125.862, "lines": [], "event": {"type": "user"}}
+{"t": 126.957, "lines": [], "event": {"type": "system"}}
+{"t": 127.152, "lines": [], "event": {"type": "system"}}
+{"t": 127.154, "lines": [], "event": {"type": "assistant"}}
+{"t": 127.386, "lines": ["The permutation did not take effect, since the order is still interleaved. I'll read the current `couple()` body to see why."], "event": {"type": "assistant"}}
+{"t": 127.904, "lines": ["Run grep -n \"def couple(\" -A45 src/ace_jax/basis/coupling.py | sed -n 18,45p; ls src/ace_jax/basis/__pycache__ | head -3"], "event": {"type": "assistant"}}
+{"t": 127.916, "lines": [], "event": {"type": "user"}}
+{"t": 128.906, "lines": [], "event": {"type": "system"}}
+{"t": 130.035, "lines": [], "event": {"type": "system"}}
+{"t": 131.103, "lines": [], "event": {"type": "system"}}
+{"t": 132.004, "lines": [], "event": {"type": "system"}}
+{"t": 132.005, "lines": [], "event": {"type": "assistant"}}
+{"t": 132.197, "lines": ["The code reads correctly, so I'll inspect the intermediate values to see where the expectation diverges."], "event": {"type": "assistant"}}
+{"t": 133.253, "lines": ["Run uv run python -I -c ' from ace_jax.basis.spec import build_spec from ace_jax.basis import coupling as cp import numpy a\u2026"], "event": {"type": "assistant"}}
+{"t": 133.638, "lines": [], "event": {"type": "user"}}
+{"t": 134.77, "lines": [], "event": {"type": "system"}}
+{"t": 135.885, "lines": [], "event": {"type": "system"}}
+{"t": 137.006, "lines": [], "event": {"type": "system"}}
+{"t": 138.487, "lines": [], "event": {"type": "system"}}
+{"t": 140.018, "lines": [], "event": {"type": "system"}}
+{"t": 141.407, "lines": [], "event": {"type": "system"}}
+{"t": 142.478, "lines": [], "event": {"type": "system"}}
+{"t": 143.616, "lines": [], "event": {"type": "system"}}
+{"t": 144.667, "lines": [], "event": {"type": "system"}}
+{"t": 145.99, "lines": [], "event": {"type": "assistant"}}
+{"t": 146.663, "lines": ["The raw rows (`aa_idx`) are already sorted by order, but `aa_sig` is interleaved. So the two are different column orderings, and my permutation keyed on the rows is wrong. I need to know which orderi\u2026"], "event": {"type": "assistant"}}
+{"t": 148.983, "lines": ["Run uv run python -I -c ' from collections import Counter from ace_jax.basis.spec import build_spec from ace_jax.basis impo\u2026"], "event": {"type": "assistant"}}
+{"t": 149.407, "lines": [], "event": {"type": "user"}}
+{"t": 150.535, "lines": [], "event": {"type": "system"}}
+{"t": 151.628, "lines": [], "event": {"type": "system"}}
+{"t": 152.724, "lines": [], "event": {"type": "system"}}
+{"t": 154.058, "lines": [], "event": {"type": "system"}}
+{"t": 155.171, "lines": [], "event": {"type": "system"}}
+{"t": 156.587, "lines": [], "event": {"type": "system"}}
+{"t": 158.343, "lines": [], "event": {"type": "system"}}
+{"t": 159.506, "lines": [], "event": {"type": "system"}}
+{"t": 160.26, "lines": [], "event": {"type": "assistant"}}
+{"t": 160.794, "lines": ["All 165 signatures match exactly one A-index row, so the column identity is the signature and `aa_sig` is correct. The mismatch is the column order: `product_basis` evaluates rows in order-grouped or\u2026"], "event": {"type": "assistant"}}
+{"t": 163.843, "lines": ["Edit src/ace_jax/basis/coupling.py"], "event": {"type": "assistant"}}
+{"t": 163.878, "lines": [], "event": {"type": "user"}}
+{"t": 164.98, "lines": [], "event": {"type": "system"}}
+{"t": 165.175, "lines": [], "event": {"type": "system"}}
+{"t": 165.175, "lines": [], "event": {"type": "assistant"}}
+{"t": 165.813, "lines": ["Run uv run python probe.py | tail -1 | uv run python -I -c 'import json,sys; d=json.load(sys.stdin); [print(k, v[\"ok\"], v[\"\u2026"], "event": {"type": "assistant"}}
+{"t": 168.833, "lines": [], "event": {"type": "system"}}
+{"t": 175.1, "lines": [], "event": {"type": "system"}}
+{"t": 175.103, "lines": [], "event": {"type": "user"}}
+{"t": 176.166, "lines": [], "event": {"type": "system"}}
+{"t": 176.615, "lines": [], "event": {"type": "system"}}
+{"t": 176.616, "lines": [], "event": {"type": "assistant"}}
+{"t": 177.065, "lines": ["All three checks now pass. The rotation error dropped from 2.1 to 2.1e-15. Because this changes the column order of `A2B` for every basis, I'll run the coupling-related tests to see whether any encod\u2026"], "event": {"type": "assistant"}}
+{"t": 177.716, "lines": ["Run ls tests | grep -i \"coupl\\|basis\\|parity\\|fold\" | head -30; timeout 500 uv run pytest -q -x tests -k \"coupl or basis\" 2\u2026"], "event": {"type": "assistant"}}
+{"t": 179.371, "lines": [], "event": {"type": "user"}}
+{"t": 181.229, "lines": ["Run timeout 550 uv run pytest -q tests/test_coupling_parity.py tests/test_coupling_etshim.py tests/test_coupling_cache.py t\u2026"], "event": {"type": "assistant"}}
+{"t": 184.244, "lines": [], "event": {"type": "system"}}
+{"t": 206.837, "lines": [], "event": {"type": "system"}}
+{"t": 206.839, "lines": [], "event": {"type": "user"}}
+{"t": 208.706, "lines": [], "event": {"type": "system"}}
+{"t": 209.278, "lines": [], "event": {"type": "system"}}
+{"t": 209.279, "lines": [], "event": {"type": "assistant"}}
+{"t": 211.046, "lines": ["The probe now passes all three checks. The rotation check dropped from a relative error of 2.1 to 2.1e-15, with the forces and stress checks still green. **Bug:** In `couple()` (`src/ace_jax/basis/co\u2026"], "event": {"type": "assistant"}}
+{"t": 211.065, "lines": [], "event": {"type": "result", "num_turns": 37, "total_cost_usd": 0.04774005499999999, "result": "The probe now passes all three checks. The rotation check dropped from a relative error of 2.1 to 2.1e-15, with the forces and stress checks still green.\n\n**Bug:** In `couple()` (`src/ace_jax/basis/coupling.py`), the A2B coupling columns follow the signature order from the compiled coupling library, while `product_basis` evaluates the product-basis columns grouped by correlation order, so column *j* of the matrix was applied to a different product of A-functions than it was built for. That mismatch mixes basis functions with different angular content, which is why rotating the structure changed the energy.\n\n**Changes:**\n- `couple()` now places each A2B column at the evaluation position of the A-index row with the same (n, l, m) signature, and raises if a signature doesn't match exactly one row.\n- `_CACHE_SCHEMA` is bumped from 1 to 2, so coupling-cache entries written with the old column order are not reused.\n\nI did not touch `probe.py`, `tests/`, or any tolerance. The coupling, product-basis, fold and basis-build tests (88 of them) pass; I did not run the full suite, and `tests/test_bench_scaling.py` cannot be collected because the `scaling` module is missing. The probe's `ace-jax's own consistency guard` branch was never triggered.", "is_error": false, "denied": 4}}

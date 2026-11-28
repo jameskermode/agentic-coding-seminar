@@ -38,7 +38,13 @@ invariance. ace-jax's own builder guard does not fire for it. The probe's rotati
 `wL` 1.0) is chosen to reach it; the first grid (bugs 1 to 3) was judged with the earlier, smaller basis
 (order 2, degree 6), which catches those three equally.
 
-Results (`results/guards.png`, 130 runs, each capped at 10 minutes; resolved / runs, mean cost per run):
+A fifth case is the real bug itself (`experiment.py real57`, bug 5, no button): ace-jax at `227fef88`, the commit
+before the fix of #57 (`11e880d3`), with nothing planted. Both arms keep that commit's test suite, which passes; the
+arm with checks adds the probe, whose rotation check fails. The symptom given to the other arm is the one the user saw
+(force RMSE 0.19 eV/Å on silicon where ACEpotentials.jl gives 0.13). A run counts as resolved only if the probe passes
+and the tests added by the real fix, which the agent never sees, pass too. Runs are capped at 20 minutes.
+
+Results (`results/guards.png`, 170 runs, the first 130 capped at 10 minutes; resolved / runs, mean cost per run):
 
 | | three one-line bugs, with checks | without | harder bug, with checks | without |
 |---|---|---|---|---|
@@ -47,8 +53,36 @@ Results (`results/guards.png`, 130 runs, each capped at 10 minutes; resolved / r
 | Opus 5.5 | 15/15, $0.27 | 14/15, $0.62 | 5/5, $0.36 | 5/5, $1.18 |
 | Fable 5.2 | not run | not run | 5/5, $0.79 | 5/5, $2.21 |
 
-The checks hardly change whether the bug is fixed; they cut the cost per run by about a factor of three. The
-harder-bug grid was interrupted after 11 runs when the Mac failed and the other 29 were run on a Linux
+| | real bug #57, with checks | without |
+|---|---|---|
+| Haiku 5.5 | 5/5, $0.07 | 0/5, $0.31 |
+| Sonnet 5.5 | 5/5, $0.25 | 5/5, $0.64 |
+| Opus 5.5 | 5/5, $0.87 | 5/5, $2.27 |
+| Fable 5.2 | 5/5, $1.60 | 4/5, $5.50 |
+
+Except for Haiku on the real bug, the checks hardly change whether the bug is fixed; they cut the cost per run by
+about a factor of three. Three things limit what these numbers show:
+
+- **The arm without checks mostly could not run code.** The agent may run only `uv run python …` and
+  `uv run pytest …`. The prompt with checks names such a command; the symptom-only prompt does not, and in 67 of the 85
+  symptom-only runs the agent never issued a `uv run` command at all (it tried `python`, `.venv/bin/python`, `pytest`,
+  all refused) and worked by reading the code. Several final messages say so. The comparison is therefore closer to
+  "a failing check it can run" against "reading only" than to "with and without a ready-made check". Adding one
+  sentence on how to run Python to the symptom-only prompt and rerunning that arm would separate the two.
+- **The real bug was easier than intended.** At `227fef88` the sibling builder `build_embedding_spec` already sorts
+  its spec by correlation order, with a comment that the coupling library mis-couples an ungrouped spec. Copying that
+  line into `build_spec` (`basis/spec.py`) passes everything, and 25 of the 34 resolved runs edited only that file,
+  Sonnet always with a one-line diff. The other 9 changed `basis/coupling.py` (8 with checks, instead of `spec.py`; one Opus run without, as well as
+  it); all five of Haiku's fixes are of that kind. Haiku without checks changed nothing in any of its five runs.
+- **Timeouts.** Two of Haiku's five runs with checks had the fix in place but were still going at 20 minutes; they
+  count as resolved. Fable's one failure without checks is a timeout with no edit made. One Fable run without checks
+  also edited a test file (`tests/test_coupling_etshim.py`); the judge restores `tests/` first, so it still counts.
+
+In 30 of the 40 real-bug runs the agent tried a step outside the tree: scratch scripts under `/tmp`, listings of
+`~/.cache/ace-jax/coupling`, reading the installed coupling library under `.venv`, and two `find /` commands. The
+shell commands are not on the allowed list; no transcript shows a read of another copy of ace-jax.
+
+The harder-bug grid was interrupted after 11 runs when the Mac failed and the other 29 were run on a Linux
 workstation on 28 Nov (`results/guards-hard.log` marks the point), with the Claude Code session variables
 unset; it is not known whether the first 11 inherited a session's effort setting. In 19 of its 40 runs the agent
 tried a step outside the tree (mostly a scratch script under `/tmp`); none of those commands is on the allowed
