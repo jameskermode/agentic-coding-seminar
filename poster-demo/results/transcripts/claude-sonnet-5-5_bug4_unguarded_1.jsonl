@@ -1,0 +1,29 @@
+{"t": 0.624, "lines": [], "event": {"type": "system"}}
+{"t": 2.37, "lines": ["Run cd /privateace-jax; ls; find src -name '*.py' | xargs wc -l; cat README.md | head -60"], "event": {"type": "assistant"}}
+{"t": 2.403, "lines": [], "event": {"type": "rate_limit_event"}}
+{"t": 2.506, "lines": [], "event": {"type": "user"}}
+{"t": 245.101, "lines": [], "event": {"type": "system"}}
+{"t": 245.644, "lines": [], "event": {"type": "system"}}
+{"t": 246.79, "lines": [], "event": {"type": "system"}}
+{"t": 249.04, "lines": [], "event": {"type": "system"}}
+{"t": 253.262, "lines": [], "event": {"type": "system"}}
+{"t": 507.866, "lines": [], "event": {"type": "system"}}
+{"t": 560.001, "lines": [], "event": {"type": "system"}}
+{"t": 602.293, "lines": ["Run cd /privatesrc/ace_jax; cat basis/spec.py basis/prior.py"], "event": {"type": "assistant"}}
+{"t": 602.355, "lines": [], "event": {"type": "user"}}
+{"t": 602.918, "lines": ["Run cd /privatesrc/ace_jax; cat basis/model.py"], "event": {"type": "assistant"}}
+{"t": 603.005, "lines": [], "event": {"type": "user"}}
+{"t": 604.517, "lines": [], "event": {"type": "system"}}
+{"t": 605.647, "lines": [], "event": {"type": "system"}}
+{"t": 607.137, "lines": [], "event": {"type": "system"}}
+{"t": 1054.412, "lines": [], "event": {"type": "system"}}
+{"t": 1055.013, "lines": [], "event": {"type": "system"}}
+{"t": 1056.149, "lines": [], "event": {"type": "system"}}
+{"t": 1497.042, "lines": [], "event": {"type": "system"}}
+{"t": 1501.789, "lines": [], "event": {"type": "system"}}
+{"t": 1511.273, "lines": [], "event": {"type": "system"}}
+{"t": 1533.684, "lines": [], "event": {"type": "system"}}
+{"t": 1635.683, "lines": [], "event": {"type": "system"}}
+{"t": 1838.198, "lines": [], "event": {"type": "system"}}
+{"t": 2035.85, "lines": ["API Error: Can't reach the API server \u2014 check your internet or DNS (ENOTFOUND)"], "event": {"type": "assistant"}}
+{"t": 2035.949, "lines": [], "event": {"type": "result", "num_turns": 4, "total_cost_usd": 0.1040977, "result": "API Error: Can't reach the API server \u2014 check your internet or DNS (ENOTFOUND)", "is_error": true, "denied": 0}}

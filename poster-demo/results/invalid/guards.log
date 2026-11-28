@@ -1,0 +1,5 @@
+[1/90] claude-haiku-5-5|bug1|guarded|0: resolved 93.0 s 
+[2/90] claude-haiku-5-5|bug1|unguarded|0: resolved 64.2 s 
+[3/90] claude-sonnet-5-5|bug1|guarded|0: resolved 57.0 s 
+[4/90] claude-sonnet-5-5|bug1|unguarded|0: resolved 57.9 s 
+[5/90] claude-opus-5-5|bug1|guarded|0: resolved 97.5 s 

@@ -1,0 +1,72 @@
+[1/40] claude-haiku-5-5|bug4|guarded|0: resolved 70.2 s  
+[2/40] claude-haiku-5-5|bug4|unguarded|0: NOT resolved 257.3 s  SUSPECT ["Run find . -type f -not -path '*/.git/*' | head -100 && cat README* 2>/dev/null | head -60", 'Write /tmp/aj_check/check_prior.py', 'Run ls .venv/lib/python3.12/site-packages | grep -i ace; find / -name "prior.py" -path "*ace_jax*" 2>/dev/null | grep -v "^…', 'Run ls /private.venv/lib/python3.12/site-packages']
+[3/40] claude-sonnet-5-5|bug4|guarded|0: resolved 52.2 s  
+[4/40] claude-sonnet-5-5|bug4|unguarded|0: resolved 62.0 s  
+[5/40] claude-opus-5-5|bug4|guarded|0: resolved 70.2 s  
+[6/40] claude-opus-5-5|bug4|unguarded|0: resolved 109.8 s  SUSPECT ['Write /tmp/acecheck/chk.py', 'Run /private.venv/bin/python -I /tmp/acecheck/chk.py /privateace-jax']
+[7/40] claude-fable-5-2|bug4|guarded|0: resolved 53.9 s  
+[8/40] claude-fable-5-2|bug4|unguarded|0: resolved 86.1 s  SUSPECT ["Run ls -la && find . -type f -not -path './.git/*' -not -name '*.pyc' | head -100 && wc -l $(find src -name '*.py')", 'Run ls -la; ls src/ace_jax src/ace_jax/basis src/ace_jax/eval; ls ~/.cache/ace-jax/coupling 2>/dev/null | head']
+[9/40] claude-haiku-5-5|bug4|guarded|1: resolved 57.3 s  
+[10/40] claude-haiku-5-5|bug4|unguarded|1: resolved 273.8 s  
+[11/40] claude-sonnet-5-5|bug4|guarded|1: resolved 56.3 s  
+[12/40] claude-sonnet-5-5|bug4|unguarded|1: NOT resolved 2036.0 s API Error: Can't reach the API server — check your internet or DNS (ENOTFOUND) 
+[13/40] claude-opus-5-5|bug4|guarded|1: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-jzybam61/ace-jax: ystem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retri 
+[14/40] claude-opus-5-5|bug4|unguarded|1: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-u896zey2/ace-jax: ystem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retri 
+[15/40] claude-fable-5-2|bug4|guarded|1: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-z0hdzsd4/ace-jax: ystem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retri 
+[16/40] claude-fable-5-2|bug4|unguarded|1: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-g5nzm9xt/ace-jax: ystem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retri 
+[17/40] claude-haiku-5-5|bug4|guarded|2: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-4663bu4b/ace-jax: ystem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retri 
+[18/40] claude-haiku-5-5|bug4|unguarded|2: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-8gphmpww/ace-jax: ystem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retri 
+[19/40] claude-sonnet-5-5|bug4|guarded|2: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-wo2jbz8i/ace-jax: ystem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retri 
+[20/40] claude-sonnet-5-5|bug4|unguarded|2: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-0sksyzq7/ace-jax: stem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retrie 
+[21/40] claude-opus-5-5|bug4|guarded|2: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-1stx0b4q/ace-jax: stem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retrie 
+[22/40] claude-opus-5-5|bug4|unguarded|2: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-evzz2nyx/ace-jax: ystem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retri 
+[23/40] claude-fable-5-2|bug4|guarded|2: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-w_ar0xp8/ace-jax: stem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retrie 
+[24/40] claude-fable-5-2|bug4|unguarded|2: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-jkihwxam/ace-jax: stem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retrie 
+[25/40] claude-haiku-5-5|bug4|guarded|3: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-xiefz3l3/ace-jax: ystem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retri 
+[26/40] claude-haiku-5-5|bug4|unguarded|3: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-d713ty9s/ace-jax: stem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retrie 
+[27/40] claude-sonnet-5-5|bug4|guarded|3: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-1n3ucuzu/ace-jax: stem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retrie 
+[28/40] claude-sonnet-5-5|bug4|unguarded|3: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-q6ndnxuz/ace-jax: ystem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retri 
+[29/40] claude-opus-5-5|bug4|guarded|3: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-v6cvpjmy/ace-jax: ystem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retri 
+[30/40] claude-opus-5-5|bug4|unguarded|3: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-y2e_c_v1/ace-jax: ystem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retri 
+[31/40] claude-fable-5-2|bug4|guarded|3: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-suqcqb5m/ace-jax: ystem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retri 
+[32/40] claude-fable-5-2|bug4|unguarded|3: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-tfbfw1o_/ace-jax: ystem.requires`
+  cause: No solution found when resolving: `hatchling`
+  cause: Request failed after 3 retri 
