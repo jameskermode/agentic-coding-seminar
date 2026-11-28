@@ -38,6 +38,22 @@ invariance. ace-jax's own builder guard does not fire for it. The probe's rotati
 `wL` 1.0) is chosen to reach it; the first grid (bugs 1 to 3) was judged with the earlier, smaller basis
 (order 2, degree 6), which catches those three equally.
 
+Results (`results/guards.png`, 130 runs, each capped at 10 minutes; resolved / runs, mean cost per run):
+
+| | three one-line bugs, with checks | without | harder bug, with checks | without |
+|---|---|---|---|---|
+| Haiku 5.5 | 15/15, $0.01 | 13/15, $0.07 | 5/5, $0.02 | 4/5, $0.28 |
+| Sonnet 5.5 | 15/15, $0.19 | 15/15, $0.31 | 5/5, $0.23 | 5/5, $0.64 |
+| Opus 5.5 | 15/15, $0.27 | 14/15, $0.62 | 5/5, $0.36 | 5/5, $1.18 |
+| Fable 5.2 | not run | not run | 5/5, $0.79 | 5/5, $2.21 |
+
+The checks hardly change whether the bug is fixed; they cut the cost per run by about a factor of three. The
+harder-bug grid was interrupted after 11 runs when the Mac failed and the other 29 were run on a Linux
+workstation on 28 Nov (`results/guards-hard.log` marks the point), with the Claude Code session variables
+unset; it is not known whether the first 11 inherited a session's effort setting. In 19 of its 40 runs the agent
+tried a step outside the tree (mostly a scratch script under `/tmp`); none of those commands is on the allowed
+list and each such run records at least as many refused steps.
+
 ## On the day
 
 1. Start it and load the page before visitors arrive. The first run of the checks compiles; after that

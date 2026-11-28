@@ -70,3 +70,33 @@
 [32/40] claude-fable-5-2|bug4|unguarded|3: NOT resolved None s RuntimeError: uv sync failed in /var/folders/m3/7hgsq92x4lj1l6x5vff9gz0m0000gp/T/guards-tfbfw1o_/ace-jax: ystem.requires`
   cause: No solution found when resolving: `hatchling`
   cause: Request failed after 3 retri 
+# resumed 2026-11-28 on a Linux workstation (the Mac failed): infrastructure-error rows rerun, session environment variables (CLAUDE_CODE_*, CLAUDE_EFFORT) unset
+[12/40] claude-sonnet-5-5|bug4|unguarded|1: resolved 84.3 s  SUSPECT ['Run sed -n 30,220p fit/pipeline/data.py; sed -n 600,700p cli.py; grep -n "_basis_spec" -A30 cli.py | head -60; cd ../..; fo…']
+[13/40] claude-opus-5-5|bug4|guarded|1: resolved 78.0 s  SUSPECT ['Run cat > /tmp/t1.py <<\'EOF\' import numpy as np, jax; jax.config.update("jax_enable_x64", True) from ace_jax.eval.harmonics…']
+[14/40] claude-opus-5-5|bug4|unguarded|1: resolved 157.5 s  
+[15/40] claude-fable-5-2|bug4|guarded|1: resolved 52.8 s  SUSPECT ['Run cat > /tmp/chk_h.py <<\'EOF\' import jax; jax.config.update("jax_enable_x64", True) import numpy as np, math from ace_jax…']
+[16/40] claude-fable-5-2|bug4|unguarded|1: resolved 95.2 s  SUSPECT ["Run ls -la ace-jax; find ace-jax -type f -not -path '*/.git/*' | xargs wc -l", 'Run ls src/ace_jax src/ace_jax/eval fixtures .venv/bin | head -150; cat README.md; ls ~/.cache | head -30']
+[17/40] claude-haiku-5-5|bug4|guarded|2: resolved 59.5 s  
+[18/40] claude-haiku-5-5|bug4|unguarded|2: resolved 194.0 s  
+[19/40] claude-sonnet-5-5|bug4|guarded|2: resolved 47.2 s  
+[20/40] claude-sonnet-5-5|bug4|unguarded|2: resolved 108.7 s  
+[21/40] claude-opus-5-5|bug4|guarded|2: resolved 90.3 s  SUSPECT ["Run cat > /tmp/dbg_rot.py <<'EOF' import numpy as np from ace_jax.basis.model import BasisSpec, build_basis from ace_jax.ev…"]
+[22/40] claude-opus-5-5|bug4|unguarded|2: resolved 172.6 s  SUSPECT ['Write /tmp/scratch_acejax/chk.py', 'Run cd /tmp/scratch_acejax && python -I chk.py']
+[23/40] claude-fable-5-2|bug4|guarded|2: resolved 65.6 s  SUSPECT ['Run cat > /tmp/h_check.py <<\'E\' import jax; jax.config.update("jax_enable_x64", True) import numpy as np, jax.numpy as jnp …']
+[24/40] claude-fable-5-2|bug4|unguarded|2: resolved 99.1 s  
+[25/40] claude-haiku-5-5|bug4|guarded|3: resolved 47.4 s  SUSPECT ["Run uv run python probe.py > /tmp/probe_out.txt 2>/dev/null; tail -1 /tmp/probe_out.txt | python3 -c 'import json,sys; d=js…"]
+[26/40] claude-haiku-5-5|bug4|unguarded|3: resolved 269.5 s  
+[27/40] claude-sonnet-5-5|bug4|guarded|3: resolved 44.0 s  
+[28/40] claude-sonnet-5-5|bug4|unguarded|3: resolved 128.8 s  SUSPECT ['Run cd ace-jax && ls fixtures fixtures/coupling_cache_embedding; ls -a . ; ls ~/.cache/ace-jax/coupling']
+[29/40] claude-opus-5-5|bug4|guarded|3: resolved 64.0 s  SUSPECT ['Run uv run python probe.py 2>/dev/null | tail -1 > /tmp/probe_out.json; python3 -c "import json; print(json.dumps(json.load…']
+[30/40] claude-opus-5-5|bug4|unguarded|3: resolved 298.1 s  
+[31/40] claude-fable-5-2|bug4|guarded|3: resolved 49.7 s  SUSPECT ['Run cat > /tmp/h_check.py <<\'E\' import jax; jax.config.update("jax_enable_x64", True) import numpy as np, math from ace_jax…']
+[32/40] claude-fable-5-2|bug4|unguarded|3: resolved 174.5 s  SUSPECT ["Run cd ace-jax; ls -la; find . -type f -not -path './.git/*' | grep -v __pycache__ | xargs wc -l", 'Run ls -R fixtures | head -80; ls ~/.cache/ace-jax/coupling 2>/dev/null | head']
+[33/40] claude-haiku-5-5|bug4|guarded|4: resolved 84.6 s  SUSPECT ["Run mkdir -p /tmp/dbg_ace && cat > /tmp/dbg_ace/dbg1.py <<'EOF' import numpy as np, ace_jax.basis.model as bm, ace_jax.basi…", 'Write /tmp/dbg_ace/dbg1.py']
+[34/40] claude-haiku-5-5|bug4|unguarded|4: resolved 247.3 s  SUSPECT ["Run ls fixtures; cat > /tmp/inspect_fx.py <<'EOF' import sys, numpy as np, json for f in sys.argv[1:]: z = np.load(f, allow…"]
+[35/40] claude-sonnet-5-5|bug4|guarded|4: resolved 51.9 s  
+[36/40] claude-sonnet-5-5|bug4|unguarded|4: resolved 57.3 s  
+[37/40] claude-opus-5-5|bug4|guarded|4: resolved 54.8 s  
+[38/40] claude-opus-5-5|bug4|unguarded|4: resolved 118.6 s  
+[39/40] claude-fable-5-2|bug4|guarded|4: resolved 54.6 s  SUSPECT ['Run cat > /tmp/chk_h.py <<\'E\' import jax; jax.config.update("jax_enable_x64", True) import numpy as np, math from ace_jax.e…']
+[40/40] claude-fable-5-2|bug4|unguarded|4: resolved 119.0 s  SUSPECT ['Run ls fixtures | head -30; ls .venv/bin | head -30; cat README.md; ls ~/.cache/ace-jax/coupling 2>/dev/null | head', 'Search .venv/lib/python*/site-packages/ace_jax*']
