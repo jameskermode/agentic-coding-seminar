@@ -10,10 +10,12 @@ NAMES = {"claude-haiku-5-5": "Haiku 5.5", "claude-sonnet-5-5": "Sonnet 5.5", "cl
          "claude-fable-5-2": "Fable 5.2"}
 C = {"guarded": "#00589b", "unguarded": "#e67e00"}
 LABEL = {"guarded": "with the physics checks", "unguarded": "symptom only, no checks"}
-EASY, HARD = (1, 2, 3), (4,)
-NOTE = ("Repeated runs, each capped at 10 minutes; the cost is the mean per run. With checks: the agent is given the failing "
-        "physics probe and ace-jax's test suite. Without: neither, only the symptom a user would report; it may write its own "
-        "checks. ace-jax's own builder guard still fires for the symmetry bug (one of the three) in both arms.")
+EASY, HARD, REAL = (1, 2, 3), (4,), (5,)
+NOTE = ("Repeated runs, each capped at 10 minutes (20 for the real bug); the cost is the mean per run. With checks: the agent is "
+        "given the failing physics probe and ace-jax's test suite. Without: neither, only the symptom a user would report; it may "
+        "write its own checks. ace-jax's own builder guard still fires for the symmetry bug (one of the three) in both arms. "
+        "The real bug is ace-jax as it stood before the fix, nothing planted: both arms keep its test suite, which passes, and "
+        "a run counts only if the tests added by the real fix, never shown to the agent, also pass.")
 
 
 def load(path) -> list[dict]:
@@ -44,7 +46,8 @@ def bar_label(k, n, cost) -> str:
 
 def panels(rows) -> list[tuple[str, dict]]:
     """One panel per task that has results: the three one-line bugs together, then the harder bug."""
-    out = [("Three one-line bugs", table(rows, EASY)), ("A harder bug: a wrong recurrence,\nrepeated in its own comments", table(rows, HARD))]
+    out = [("Three one-line bugs", table(rows, EASY)), ("A harder bug: a wrong recurrence,\nrepeated in its own comments", table(rows, HARD)),
+           ("The real bug (#57): nothing planted,\nevery test green", table(rows, REAL))]
     return [(title, t) for title, t in out if t]
 
 
@@ -78,7 +81,7 @@ def plot(panels_, out) -> pathlib.Path:
     h, l = axes[0][0].get_legend_handles_labels()
     fig.legend(h, l, frameon=False, loc="upper center", ncols=2)
     fig.text(0.5, 0.008, textwrap.fill(NOTE, int(fw * 17)), ha="center", va="bottom", fontsize=7.5, color="#555555")
-    fig.tight_layout(rect=(0, 0.13, 1, 0.94))
+    fig.tight_layout(rect=(0, 0.16, 1, 0.94))
     out = pathlib.Path(out)
     fig.savefig(out)
     plt.close(fig)

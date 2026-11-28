@@ -19,5 +19,7 @@ agentic-coding-seminar-fhi.pdf
 poster-demo/work*/
 poster-demo/.acejax-src/
 poster-demo/.acejax-pin/
+poster-demo/.acejax-pin-*/
+poster-demo/.acejax-judge/
 poster-demo/__marimo__/
 poster-demo/.cache/

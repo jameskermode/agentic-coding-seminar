@@ -18,6 +18,9 @@ CLONE = ROOT / ".acejax-src"          # git clone (never handed to the agent)
 PIN_TREE = ROOT / ".acejax-pin"       # pristine export of PIN, the reference for reset() and diff()
 WORK = ROOT / "work"                  # the tree the probe and the agent run in
 PIN = "5ad7c0b"
+PIN_REAL57 = "227fef88"               # ace-jax main just before the fix of #57: the real bug, nothing planted
+FIX_REAL57 = "11e880d3"               # the fix; its new tests are the judge for bug 5 and are never shown to an agent
+JUDGE = ROOT / ".acejax-judge"
 
 # Never touch ~/.cache/ace-jax: a planted bug would write wrong coupling tables into it.
 # The compiled-kernel cache is kept inside this folder for the same reason.
@@ -42,6 +45,7 @@ class Bug:
     law: str
     also: tuple = ()        # further (old, new) edits in the same file that belong to the same mistake
     demo: bool = True       # has a button in the notebook
+    pin: str | None = None  # export the tree from this commit, not PIN (with empty old/new: nothing is planted)
 
 
 BUGS = {
@@ -70,6 +74,11 @@ BUGS = {
                   "S_l^m = [(2l-1) z S_{l-1}^m - (l-m-1) r^2 S_{l-2}^m] / (l-m)."),
                  ("- (l + m - 1) * r2 * S[(l - 2, m)]) / (l - m)", "- (l - m - 1) * r2 * S[(l - 2, m)]) / (l - m)")),
            demo=False),
+    # The real bug behind ace-jax #57, as it stood: the tree is ace-jax at the commit before the fix.  Nothing is
+    # planted and there is no wrong line to restore: the coupling library returns its columns in one order, the AA
+    # products are evaluated in another, and nothing aligned them.  Every test of that tree passes.
+    5: Bug("real57", "The real bug behind ace-jax #57", "src/ace_jax/basis/coupling.py", "", "",
+           "Energy must not change when the atoms are rotated", demo=False, pin=PIN_REAL57),
 }
 DEMO_BUGS = {n: b for n, b in BUGS.items() if b.demo}
 
@@ -84,24 +93,35 @@ def prepare(work: pathlib.Path = WORK) -> pathlib.Path:
         r = _run(["gh", "repo", "clone", "ACEsuit/ace-jax", str(CLONE), "--", "-q"], ROOT)
         if r.returncode:
             raise RuntimeError(f"could not clone ace-jax: {r.stderr.strip()}")
-    if not PIN_TREE.exists():
-        tmp = PIN_TREE.with_name(PIN_TREE.name + ".tmp")
-        shutil.rmtree(tmp, ignore_errors=True)
-        tmp.mkdir()
-        r = subprocess.run(f"git -C '{CLONE}' archive {PIN} | tar -x -C '{tmp}'", shell=True, capture_output=True, text=True)
-        if r.returncode or not (tmp / "src").exists():
-            raise RuntimeError(f"could not export ace-jax {PIN}: {r.stderr.strip()}")
-        tmp.rename(PIN_TREE)
+    pin_tree(PIN)
     if not work.exists():
         export_tree(work)
     return work
 
 
-def export_tree(dest: pathlib.Path, tests: bool = True, probe: bool = True) -> pathlib.Path:
+def pin_tree(pin: str | None = None) -> pathlib.Path:
+    """The pristine export of a commit (PIN by default), made on first use.  Needs the clone."""
+    pin = pin or PIN
+    dest = PIN_TREE if pin == PIN else ROOT / f".acejax-pin-{pin}"
+    if not dest.exists():
+        tmp = dest.with_name(dest.name + ".tmp")
+        shutil.rmtree(tmp, ignore_errors=True)
+        tmp.mkdir()
+        r = subprocess.run(f"git -C '{CLONE}' archive {pin} | tar -x -C '{tmp}'", shell=True, capture_output=True, text=True)
+        if r.returncode or not (tmp / "src").exists():
+            raise RuntimeError(f"could not export ace-jax {pin}: {r.stderr.strip()}")
+        tmp.rename(dest)
+    return dest
+
+
+def export_tree(dest: pathlib.Path, tests: bool = True, probe: bool = True, pin: str | None = None) -> pathlib.Path:
     """A fresh, minimal ace-jax tree at `dest` with its own environment (needs prepare() to have run once)."""
+    ref = pin_tree(pin)
     dest.mkdir(parents=True)
     for name in KEEP + (("tests",) if tests else ()):
-        src = PIN_TREE / name
+        src = ref / name
+        if not src.exists():                                 # an older commit lacks hatch_build.py
+            continue
         (shutil.copytree(src, dest / name, ignore=_IGNORE) if src.is_dir() else shutil.copy(src, dest / name))
     (dest / "README.md").write_text("# ace-jax\n\nFit and evaluate ACE interatomic potentials in Python/JAX.\n")
     if probe:
@@ -138,8 +158,37 @@ def apply_bug(n: int, work: pathlib.Path) -> None:
     f.write_text(s)
 
 
+def judge_real57(tree: pathlib.Path) -> dict:
+    """The verdict on a tree that started at PIN_REAL57: do the tests that the real fix added pass on it?
+    The tree's tests/ is first put back to the pinned state, so nothing an agent did there counts.  `core` is rotation
+    and permutation invariance of four built bases, the same after an npz round trip, and per-column parity with the
+    basis exported from ACEpotentials (so invariant but wrong values do not pass).  `gamma` (the smoothness prior
+    names the channels each column evaluates) is reported but is not part of "resolved".  The fix's two remaining
+    tests name its own new function and are not used."""
+    ref = pin_tree(PIN_REAL57)
+    JUDGE.mkdir(exist_ok=True)
+    src = JUDGE / "test_basis_invariance.py"
+    if not src.exists():
+        r = subprocess.run(["git", "-C", str(CLONE), "show", f"{FIX_REAL57}:tests/test_basis_invariance.py"],
+                           capture_output=True, text=True)
+        if r.returncode:
+            raise RuntimeError(f"could not read the judge tests: {r.stderr.strip()}")
+        src.write_text(r.stdout)
+    shutil.rmtree(tree / "tests", ignore_errors=True)
+    shutil.copytree(ref / "tests", tree / "tests", ignore=_IGNORE)
+    shutil.copy(src, tree / "tests" / "test_basis_invariance.py")
+    out = {}
+    for key, sel in (("core", "rotation_and_permutation or npz_roundtrip or descriptors_match"), ("gamma", "gamma_matches")):
+        r = _run(["uv", "run", "-q", "pytest", "-q", "-p", "no:cacheprovider", "tests/test_basis_invariance.py", "-k", sel],
+                 tree, timeout=600)
+        out[key] = r.returncode == 0 and " passed" in r.stdout and " failed" not in r.stdout
+    return out
+
+
 def planted(work: pathlib.Path = WORK) -> int | None:
     for n, bug in BUGS.items():
+        if not bug.old:                                      # nothing is planted for the real bug
+            continue
         s = (work / bug.file).read_text() if (work / bug.file).exists() else ""
         if bug.new in s and bug.old not in s:
             return n

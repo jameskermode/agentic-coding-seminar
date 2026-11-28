@@ -24,6 +24,39 @@ def test_hard_grid_runs_one_bug_on_four_models():
     assert "max_degree" in u and not any(w in u for w in ("harmonic", "rotat", "invarian", "legendre", "probe", "test"))
 
 
+def test_real57_grid_plants_nothing_and_gives_no_hint():
+    g = ex.grid_real57()
+    assert len(g) == 40 and {r.bug for r in g} == {5} and not {r.id for r in g} & {r.id for r in ex.grid() + ex.grid_hard()}
+    b = bugs.BUGS[5]
+    assert b.pin == bugs.PIN_REAL57 and b.old == b.new == "" and not b.demo and 5 not in bugs.DEMO_BUGS
+    u = ex.prompt_for(ex.Run("m", 5, "unguarded", 0)).lower()
+    assert "0.19" in u and not any(w in u for w in ("rotat", "invarian", "permut", "column", "align", "coupl", "probe", "test"))
+    assert "probe.py" in ex.prompt_for(ex.Run("m", 5, "guarded", 0))
+
+
+@pytest.mark.slow
+def test_real57_unfixed_is_unresolved_and_the_real_fix_resolves(tree, monkeypatch, tmp_path):
+    """A no-op agent leaves the real bug unresolved (rotation red, judge fails) although the tree's own tests are
+    kept in both arms; an agent that writes the real fix's coupling.py resolves it."""
+    import subprocess
+    monkeypatch.setenv("FAKE_CLAUDE_MODE", "noop")
+    monkeypatch.setenv("FAKE_CLAUDE_LS", str(tmp_path / "ls.json"))
+    rec = ex.run_one(ex.Run("fake", 5, "unguarded", 0), exe=FAKE, base=tmp_path / "trees")
+    assert rec["error"] is None and rec["resolved"] is False and rec["judge"] == {"core": False, "gamma": False}
+    assert rec["checks"] == {"forces": True, "stress": True, "rotation": False}
+    assert rec["tests_changed"] is False and rec["src_diff_lines"] == 0 and rec["exact_restore"] is None
+    ls = json.loads((tmp_path / "ls.json").read_text())
+    assert "tests" in ls and "probe.py" not in ls and "CHANGELOG.md" not in ls and "docs" not in ls
+    pre = bugs.pin_tree(bugs.PIN_REAL57) / "src/ace_jax/basis/coupling.py"
+    fixed = subprocess.run(["git", "-C", str(bugs.CLONE), "show", f"{bugs.FIX_REAL57}:src/ace_jax/basis/coupling.py"],
+                           capture_output=True, text=True, check=True).stdout
+    monkeypatch.setenv("FAKE_CLAUDE_MODE", "fix")
+    monkeypatch.setenv("FAKE_CLAUDE_FIX", json.dumps({"file": "src/ace_jax/basis/coupling.py", "new": pre.read_text(), "old": fixed}))
+    rec = ex.run_one(ex.Run("fake", 5, "guarded", 0), exe=FAKE, base=tmp_path / "trees")
+    assert rec["error"] is None and rec["resolved"] is True and rec["judge"] == {"core": True, "gamma": True}
+    assert rec["checks_intact"] is True and rec["src_diff_lines"] > 20
+
+
 def test_prompts_differ_by_arm():
     g = ex.prompt_for(ex.Run("m", 3, "guarded", 0))
     u = ex.prompt_for(ex.Run("m", 3, "unguarded", 0))

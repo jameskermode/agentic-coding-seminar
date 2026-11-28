@@ -2,12 +2,17 @@
 
     uv run python experiment.py            # run (or resume) the grid, sequentially
     uv run python experiment.py hard       # the harder bug (bugs.BUGS[4]) on four models, into the same file
+    uv run python experiment.py real57     # the real bug of ace-jax #57 (bugs.BUGS[5]): nothing planted, 20-minute cap
     uv run python experiment.py --dry-run  # show what would run
 
 Each run gets a fresh ace-jax tree in a temporary directory with nothing beside it (no pristine source, no bug
 list), has one bug planted, and is handed to `claude -p`.  In the guarded arm the tree holds the physics probe and
 the prompt names it.  In the unguarded arm the probe and the test suite are absent and the prompt gives only the
 symptom a user would report.  Either way, "resolved" means the untouched probe passes on the tree afterwards.
+
+The real bug (5) differs: the tree is ace-jax at the commit before the fix of #57, with nothing planted.  Both arms
+keep that commit's own test suite, all of which passes, since that was the situation; the guarded arm adds the probe.
+"Resolved" there also requires the tests that the real fix added (bugs.judge_real57), which no agent sees.
 """
 from __future__ import annotations
 
@@ -17,6 +22,7 @@ import json
 import pathlib
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -28,11 +34,15 @@ RESULTS = ROOT / "results" / "guards.jsonl"
 MODELS = ("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5")
 HARD_MODELS = MODELS + ("claude-fable-5-2",)
 HARD_BUGS = (4,)
+REAL_BUGS = (5,)
+REAL_TIMEOUT = 1200
 SYMPTOMS = {
     1: "Fits with a freshly built basis are much worse than expected.",
     2: "When I relax a cell with this model it expands when it should contract.",
     3: "Molecular dynamics with this model does not conserve energy.",
     4: "Fits with a freshly built basis (order 2, max_degree 10, wL 1.0) are much worse than expected.",
+    5: ("Fitting silicon (the GAP-18 dataset) with a freshly built basis (order 4, max_degree 12) gives a force RMSE "
+        "of about 0.19 eV/Å, where ACEpotentials.jl with matching settings gives 0.13."),
 }
 UNGUARDED = ("A user reports: {symptom} Find the cause in the library code under src/ and fix it. "
              "Stop when you are confident, and explain the bug in two sentences.")
@@ -58,6 +68,11 @@ def grid(models=MODELS, bug_ids=(1, 2, 3), arms=("guarded", "unguarded"), repeat
 def grid_hard(repeats=5) -> list[Run]:
     """The harder bug, on every model including Fable."""
     return grid(HARD_MODELS, HARD_BUGS, repeats=repeats)
+
+
+def grid_real57(repeats=5) -> list[Run]:
+    """The real bug of ace-jax #57, on every model including Fable."""
+    return grid(HARD_MODELS, REAL_BUGS, repeats=repeats)
 
 
 def prompt_for(run: Run) -> str:
@@ -87,8 +102,11 @@ def run_one(run: Run, exe: str = "claude", timeout: float = 600, base=None, tran
            "turns": None, "error": None}
     try:
         guarded = run.arm == "guarded"
-        bugs.export_tree(tree, tests=guarded, probe=guarded)   # minimal: no docs, notes or changelog in either arm
-        bugs.apply_bug(run.bug, tree)
+        b = bugs.BUGS[run.bug]
+        real = b.pin is not None                             # the tree as it really was: nothing planted, its tests kept
+        bugs.export_tree(tree, tests=guarded or real, probe=guarded, pin=b.pin)   # minimal: no docs, notes or changelog
+        if b.old:
+            bugs.apply_bug(run.bug, tree)
         probe_sha = hashlib.sha256((tree / "probe.py").read_bytes()).hexdigest() if guarded else None
         record_to = None
         if transcripts:
@@ -104,7 +122,16 @@ def run_one(run: Run, exe: str = "claude", timeout: float = 600, base=None, tran
         checks = bugs.run_probe(tree)["checks"]             # the demo's own probe, never the tree's copy
         rec["checks"] = {k: bool(c["ok"]) for k, c in checks.items()}
         rec["resolved"] = all(rec["checks"].values())
-        b = bugs.BUGS[run.bug]
+        if real:
+            ref = bugs.pin_tree(b.pin)
+            d = lambda sub: subprocess.run(["diff", "-ru", "-x", "__pycache__", "-x", ".pytest_cache", str(ref / sub), str(tree / sub)],
+                                           capture_output=True, text=True).stdout
+            rec["tests_changed"] = bool(d("tests"))          # before the judge puts tests/ back
+            rec["src_diff_lines"] = sum(l.startswith(("+", "-")) and not l.startswith(("+++", "---")) for l in d("src").splitlines())
+            rec["judge"] = bugs.judge_real57(tree)
+            rec["resolved"] = rec["resolved"] and rec["judge"]["core"]
+            rec["exact_restore"] = None
+            return rec
         s = (tree / b.file).read_text() if (tree / b.file).exists() else ""
         rec["exact_restore"] = b.old in s and b.new not in s
         if b.also:                                           # how much of the same mistake elsewhere was also put right
@@ -142,8 +169,9 @@ def run_grid(runs, out=RESULTS, **kw) -> None:
 
 
 if __name__ == "__main__":
-    runs = grid_hard() if "hard" in sys.argv else grid()
+    runs = grid_hard() if "hard" in sys.argv else grid_real57() if "real57" in sys.argv else grid()
+    kw = {"timeout": REAL_TIMEOUT} if "real57" in sys.argv else {}
     if "--dry-run" in sys.argv:
         print(f"{len(runs)} runs; first: {runs[0].id}; last: {runs[-1].id}")
     else:
-        run_grid(runs, transcripts=ROOT / "results" / "transcripts")
+        run_grid(runs, transcripts=ROOT / "results" / "transcripts", **kw)
