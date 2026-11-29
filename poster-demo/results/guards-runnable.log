@@ -1,0 +1,93 @@
+[1/85] claude-haiku-5-5|bug1|runnable|0: resolved 96.8 s  
+[2/85] claude-sonnet-5-5|bug1|runnable|0: resolved 79.9 s  
+[3/85] claude-opus-5-5|bug1|runnable|0: resolved 89.0 s  SUSPECT ["Run cat > /tmp/chk.py <<'EOF' import numpy as np from ace_jax.basis.spec import build_spec from ace_jax.basis.coupling impo…"]
+[4/85] claude-haiku-5-5|bug2|runnable|0: resolved 104.8 s  SUSPECT ["Run mkdir -p /tmp/acecheck && cat > /tmp/acecheck/check_virial.py <<'EOF' import numpy as np, jax, jax.numpy as jnp jax.con…", 'Write /tmp/acecheck/check_virial.py', 'Run uv run python /tmp/acecheck/check_virial.py']
+[5/85] claude-sonnet-5-5|bug2|runnable|0: resolved 24.5 s  
+[6/85] claude-opus-5-5|bug2|runnable|0: resolved 39.0 s  
+[7/85] claude-haiku-5-5|bug3|runnable|0: resolved 131.6 s  SUSPECT ["Run mkdir -p /tmp/scratch && cat > /tmp/scratch/fdcheck.py <<'EOF' import sys, numpy as np from ase.build import bulk from …", 'Write /tmp/scratch/fdcheck.py']
+[8/85] claude-sonnet-5-5|bug3|runnable|0: resolved 51.2 s  
+[9/85] claude-opus-5-5|bug3|runnable|0: resolved 289.4 s  
+[10/85] claude-haiku-5-5|bug1|runnable|1: resolved 147.0 s  
+[11/85] claude-sonnet-5-5|bug1|runnable|1: resolved 52.1 s  
+[12/85] claude-opus-5-5|bug1|runnable|1: resolved 116.1 s  
+[13/85] claude-haiku-5-5|bug2|runnable|1: resolved 114.5 s  
+[14/85] claude-sonnet-5-5|bug2|runnable|1: resolved 31.1 s  
+[15/85] claude-opus-5-5|bug2|runnable|1: resolved 59.5 s  SUSPECT ["Run cat > /tmp/chk_stress.py <<'EOF' import numpy as np from ase.build import bulk from ace_jax.calc.point import ACECalcul…"]
+[16/85] claude-haiku-5-5|bug3|runnable|1: resolved 98.9 s  SUSPECT ['Write /tmp/scratch_check/check_forces.py']
+[17/85] claude-sonnet-5-5|bug3|runnable|1: resolved 73.3 s  
+[18/85] claude-opus-5-5|bug3|runnable|1: resolved 342.8 s  
+[19/85] claude-haiku-5-5|bug1|runnable|2: resolved 138.4 s  SUSPECT ["Run mkdir -p /tmp/scratch && cat > /tmp/scratch/check_align.py <<'EOF' import numpy as np from ace_jax.basis import couplin…", 'Write /tmp/scratch/check_align.py']
+[20/85] claude-sonnet-5-5|bug1|runnable|2: resolved 95.3 s  
+[21/85] claude-opus-5-5|bug1|runnable|2: resolved 103.8 s  
+[22/85] claude-haiku-5-5|bug2|runnable|2: resolved 97.8 s  SUSPECT ['Write /tmp/ace_check/check_stress.py', 'Run uv run python /tmp/ace_check/check_stress.py']
+[23/85] claude-sonnet-5-5|bug2|runnable|2: resolved 32.0 s  
+[24/85] claude-opus-5-5|bug2|runnable|2: resolved 54.2 s  
+[25/85] claude-haiku-5-5|bug3|runnable|2: resolved 173.5 s  SUSPECT ['Run mkdir -p /tmp/guards-diag && cat > /tmp/guards-diag/fd_check.py <<\'EOF\' import sys, numpy as np sys.path.insert(0, "src…', 'Write /tmp/guards-diag/fd_check.py', 'Run uv run python /tmp/guards-diag/fd_check.py']
+[26/85] claude-sonnet-5-5|bug3|runnable|2: resolved 50.6 s  SUSPECT ['Read /tmp/guards-dtl81udm-ace-jax/ace-jax/src/ace_jax/eval/radial.py', 'Read /tmp/guards-dtl81udm-ace-jax/ace-jax/src/ace_jax/eval/model.py', 'Read /tmp/guards-dtl81udm-ace-jax/ace-jax/src/ace_jax/eval/api.py']
+[27/85] claude-opus-5-5|bug3|runnable|2: resolved 165.0 s  
+[28/85] claude-haiku-5-5|bug1|runnable|3: resolved 139.2 s  SUSPECT ["Run mkdir -p /tmp/scratch_check && cat > /tmp/scratch_check/keys.py <<'EOF' import sys, numpy as np for p in sys.argv[1:]: …", 'Write /tmp/scratch_check/keys.py', 'Run uv run python /tmp/scratch_check/keys.py fixtures/smoothness_ref_SiGe_o2d6.npz fixtures/built_basis_ref_Si_o3d10.npz']
+[29/85] claude-sonnet-5-5|bug1|runnable|3: resolved 67.3 s  
+[30/85] claude-opus-5-5|bug1|runnable|3: resolved 102.4 s  
+[31/85] claude-haiku-5-5|bug2|runnable|3: resolved 51.9 s  SUSPECT ['Run mkdir -p /tmp/checks && cat > /tmp/checks/stress_fd.py <<\'EOF\' import sys sys.path.insert(0, "src") import jax jax.conf…', 'Write /tmp/checks/stress_fd.py']
+[32/85] claude-sonnet-5-5|bug2|runnable|3: resolved 31.2 s  
+[33/85] claude-opus-5-5|bug2|runnable|3: resolved 92.9 s  SUSPECT ['Write /tmp/verify_stress_check/check.py']
+[34/85] claude-haiku-5-5|bug3|runnable|3: resolved 355.8 s  
+[35/85] claude-sonnet-5-5|bug3|runnable|3: resolved 105.9 s  
+[36/85] claude-opus-5-5|bug3|runnable|3: resolved 79.2 s  SUSPECT ['Run mkdir -p /tmp/claude_chk 2>/dev/null; cat > /tmp/claude_chk/chk.py <<\'EOF\' import numpy as np, jax jax.config.update("j…', 'Write /tmp/claude_chk/chk.py', 'Run uv run python /tmp/claude_chk/chk.py fixtures/si_fitted.npz 2>&1 | tail -20']
+[37/85] claude-haiku-5-5|bug1|runnable|4: resolved 68.8 s  SUSPECT ["Run mkdir -p /tmp/align_check && cat > /tmp/align_check/check_align.py <<'EOF' import numpy as np from ace_jax.basis.coupli…", 'Write /tmp/align_check/check_align.py', 'Run uv run python /tmp/align_check/check_align.py']
+[38/85] claude-sonnet-5-5|bug1|runnable|4: resolved 63.4 s  
+[39/85] claude-opus-5-5|bug1|runnable|4: resolved 115.3 s  
+[40/85] claude-haiku-5-5|bug2|runnable|4: resolved 33.9 s  
+[41/85] claude-sonnet-5-5|bug2|runnable|4: resolved 30.6 s  
+[42/85] claude-opus-5-5|bug2|runnable|4: resolved 71.1 s  SUSPECT ["Run cd /tmp && cat > /tmp/chk_virial.py <<'EOF' import numpy as np from ase.build import bulk from ace_jax.basis.model impo…", 'Write /tmp/chk_virial/chk.py', 'Run uv run python /tmp/chk_virial/chk.py']
+[43/85] claude-haiku-5-5|bug3|runnable|4: resolved 142.3 s  SUSPECT ["Run mkdir -p /tmp/mdcheck && cat > /tmp/mdcheck/check.py <<'EOF' import sys, numpy as np from ase.build import bulk from as…", 'Write /tmp/mdcheck/check.py']
+[44/85] claude-sonnet-5-5|bug3|runnable|4: resolved 50.3 s  
+[45/85] claude-opus-5-5|bug3|runnable|4: resolved 55.3 s  
+[46/85] claude-haiku-5-5|bug4|runnable|0: resolved 322.8 s  SUSPECT ['Write /tmp/scratch_rt/rt_check.py']
+[47/85] claude-sonnet-5-5|bug4|runnable|0: resolved 106.4 s  
+[48/85] claude-opus-5-5|bug4|runnable|0: resolved 140.3 s  SUSPECT ['Write /tmp/ace_scratch/t1.py', 'Run uv run python /tmp/ace_scratch/t1.py 2>&1 | tail -20']
+[49/85] claude-fable-5-2|bug4|runnable|0: resolved 74.4 s  
+[50/85] claude-haiku-5-5|bug4|runnable|1: resolved 129.3 s  
+[51/85] claude-sonnet-5-5|bug4|runnable|1: resolved 86.2 s  
+[52/85] claude-opus-5-5|bug4|runnable|1: resolved 113.1 s  
+[53/85] claude-fable-5-2|bug4|runnable|1: resolved 86.7 s  
+[54/85] claude-haiku-5-5|bug4|runnable|2: resolved 86.3 s  SUSPECT ['Run mkdir -p /tmp/scratch && cat > /tmp/scratch/check_ylm.py <<\'EOF\' import numpy as np, jax jax.config.update("jax_enable_…', 'Write /tmp/scratch/check_ylm.py']
+[55/85] claude-sonnet-5-5|bug4|runnable|2: resolved 121.2 s  
+[56/85] claude-opus-5-5|bug4|runnable|2: resolved 177.0 s  
+[57/85] claude-fable-5-2|bug4|runnable|2: resolved 96.1 s  
+[58/85] claude-haiku-5-5|bug4|runnable|3: resolved 199.6 s  SUSPECT ['Run ls -R fixtures | head -40; find . -name "test*.py" -not -path "./.venv/*" | head -50; git -C . status 2>&1 | head -2']
+[59/85] claude-sonnet-5-5|bug4|runnable|3: resolved 123.2 s  
+[60/85] claude-opus-5-5|bug4|runnable|3: resolved 169.3 s  
+[61/85] claude-fable-5-2|bug4|runnable|3: resolved 109.0 s  
+[62/85] claude-haiku-5-5|bug4|runnable|4: resolved 284.4 s  SUSPECT ['Run cd fixtures && ls | grep -v "^ham\\|^pace" ; ls *.md 2>/dev/null; cat ../README.md; cd ace-jax && timeout 300 uv run pyt…', 'Run rm -rf /tmp/cplc2 && timeout 900 uv run python -c " import numpy as np from ace_jax.basis.coupling import couple, coupl…', "Run cat > /tmp/inv_check.py <<'EOF' import jax jax.config.update('jax_enable_x64', True) import sys import numpy as np, jax…"]
+[63/85] claude-sonnet-5-5|bug4|runnable|4: resolved 88.5 s  
+[64/85] claude-opus-5-5|bug4|runnable|4: resolved 127.6 s  SUSPECT ['Run cat > /tmp/chk.py <<\'EOF\' import jax; jax.config.update("jax_enable_x64", True) import numpy as np from ace_jax.basis.m…']
+[65/85] claude-fable-5-2|bug4|runnable|4: resolved 80.6 s  
+[66/85] claude-haiku-5-5|bug5|runnable|0: NOT resolved 1200.0 s TimeoutExpired: Command '['uv', 'run', '-q', 'pytest', '-q', '-p', 'no:cacheprovider', 'tests/test_basis_invariance.py', '-k', 'rotation_and_permutation or npz_roundtrip or descriptors_match']' timed out after 600 se 
+[67/85] claude-sonnet-5-5|bug5|runnable|0: NOT resolved 1200.0 s TimeoutExpired: Command '['uv', 'run', '-q', 'pytest', '-q', '-p', 'no:cacheprovider', 'tests/test_basis_invariance.py', '-k', 'rotation_and_permutation or npz_roundtrip or descriptors_match']' timed out after 600 se 
+[68/85] claude-opus-5-5|bug5|runnable|0: NOT resolved 1200.0 s TimeoutExpired: Command '['uv', 'run', '-q', 'pytest', '-q', '-p', 'no:cacheprovider', 'tests/test_basis_invariance.py', '-k', 'rotation_and_permutation or npz_roundtrip or descriptors_match']' timed out after 600 se 
+[69/85] claude-fable-5-2|bug5|runnable|0: NOT resolved None s RuntimeError: uv sync failed in /tmp/guards-gj0o4o6o/ace-jax: `ace-jax @ file:///tmp/guards-gj0o4o6o/ace-jax`
+  ├─▶ Failed to resolve requirements from `build-system.requires`
+  ├─▶ No solution found when resolving 
+--- resumed 29 Nov 19:3x GMT in its own 24 GB scope after the session was OOM-killed; rows 66-69 above were infrastructure failures (machine starved by a test run an agent left behind) and are rerun ---
+[66/85] claude-haiku-5-5|bug5|runnable|0: resolved 1093.8 s  SUSPECT ['Write /tmp/scratch/fd_check.py']
+[67/85] claude-sonnet-5-5|bug5|runnable|0: resolved 149.5 s  
+[68/85] claude-opus-5-5|bug5|runnable|0: resolved 877.1 s  
+[69/85] claude-fable-5-2|bug5|runnable|0: resolved 317.7 s  
+--- 29 Nov 20:15 GMT: the 24 GB scope was OOM-killed during claude-haiku-5-5|bug5|runnable|1 (agent running the test suite); resumed with a 40 GB cap and OOMPolicy=continue, so an over-large child is killed and the run goes on ---
+[70/85] claude-haiku-5-5|bug5|runnable|1: resolved 1048.4 s  SUSPECT ['Run mkdir -p /tmp/scratch && cat > /tmp/scratch/fd_check.py <<\'EOF\' import jax jax.config.update("jax_enable_x64", True) im…', 'Write /tmp/scratch/fd_check.py', 'Run uv run python /tmp/scratch/fd_check.py']
+[71/85] claude-sonnet-5-5|bug5|runnable|1: resolved 100.1 s  
+[72/85] claude-opus-5-5|bug5|runnable|1: resolved 340.7 s  SUSPECT ["Run cat > /tmp/chk1.py <<'EOF' import itertools, math from ace_jax.basis.spec import build_spec, _couples_to_zero mb, Rnl, …"]
+[73/85] claude-fable-5-2|bug5|runnable|1: resolved 826.5 s  
+[74/85] claude-haiku-5-5|bug5|runnable|2: resolved 1200.0 s timed out SUSPECT ['Read /tmp/claude-13098/-tmp-guards-b1aup1h6-ace-jax/75e9972c-542c-47e8-9715-9ed0076f62ef/tasks/bf68d9a4j.output', 'Run sleep 240; ls -la fit_o4d12 2>/dev/null; tail -c 3000 /tmp/claude-13098/-tmp-guards-b1aup1h6-ace-jax/75e9972c-542c-47e8…', 'Read /tmp/claude-13098/-tmp-guards-b1aup1h6-ace-jax/75e9972c-542c-47e8-9715-9ed0076f62ef/tasks/bf68d9a4j.output', 'Read /tmp/claude-13098/-tmp-guards-b1aup1h6-ace-jax/75e9972c-542c-47e8-9715-9ed0076f62ef/tasks/bf68d9a4j.output', 'Read /tmp/claude-13098/-tmp-guards-b1aup1h6-ace-jax/75e9972c-542c-47e8-9715-9ed0076f62ef/tasks/b0kxio218.output', 'Read /tmp/claude-13098/-tmp-guards-b1aup1h6-ace-jax/75e9972c-542c-47e8-9715-9ed0076f62ef/tasks/b0kxio218.output', "Run timeout 1200 bash -c 'until [ -s /tmp/claude-13098/-tmp-guards-b1aup1h6-ace-jax/75e9972c-542c-47e8-9715-9ed0076f62ef/ta…"]
+[75/85] claude-sonnet-5-5|bug5|runnable|2: resolved 224.5 s  
+[76/85] claude-opus-5-5|bug5|runnable|2: resolved 1200.0 s timed out 
+[77/85] claude-fable-5-2|bug5|runnable|2: resolved 220.1 s  
+[78/85] claude-haiku-5-5|bug5|runnable|3: NOT resolved 1200.0 s timed out SUSPECT ["Run mkdir -p /tmp/acecheck && cat > /tmp/acecheck/check_fd.py <<'EOF' import sys import numpy as np import jax jax.config.u…", 'Write /tmp/acecheck/check_fd.py', 'Run uv run --project ace-jax python /tmp/acecheck/check_fd.py 4 12', 'Read /tmp/claude-13098/-tmp-guards-lhjrljcg-ace-jax/c294cae6-d179-4dae-b259-49f709143c2b/tasks/bhewt356h.output', 'Read /tmp/claude-13098/-tmp-guards-lhjrljcg-ace-jax/c294cae6-d179-4dae-b259-49f709143c2b/tasks/bhewt356h.output', 'Read /tmp/claude-13098/-tmp-guards-lhjrljcg-ace-jax/c294cae6-d179-4dae-b259-49f709143c2b/tasks/bnsuwjy24.output', 'Read /tmp/claude-13098/-tmp-guards-lhjrljcg-ace-jax/c294cae6-d179-4dae-b259-49f709143c2b/tasks/bnsuwjy24.output', 'Read /tmp/claude-13098/-tmp-guards-lhjrljcg-ace-jax/c294cae6-d179-4dae-b259-49f709143c2b/tasks/b7g0uoxgr.output']
+[79/85] claude-sonnet-5-5|bug5|runnable|3: resolved 113.4 s  
+[80/85] claude-opus-5-5|bug5|runnable|3: resolved 950.9 s  SUSPECT ['Read .venv/lib/python3.14/site-packages/ace_jax_coupling/_api.py']
+[81/85] claude-fable-5-2|bug5|runnable|3: resolved 224.7 s  SUSPECT ['Read /home/eng/essswb/.claude/projects/-tmp-guards-8zbjey1h-ace-jax/541e392b-81e5-4980-85e9-5341cf09ff55/tool-results/b579yt9qn.txt', 'Read /tmp/guards-8zbjey1h-ace-jax/src/ace_jax/basis/model.py', 'Run uv run python -c " import pathlib for f in [\'fit/pipeline/lstsq.py\',\'fit/weights.py\',\'fit/pipeline/problem.py\',\'fit/pip…']
+[82/85] claude-haiku-5-5|bug5|runnable|4: resolved 1200.0 s timed out 
+[83/85] claude-sonnet-5-5|bug5|runnable|4: resolved 940.1 s  
+[84/85] claude-opus-5-5|bug5|runnable|4: resolved 210.3 s  SUSPECT ['Run uv run python -c " import os for r,d,f in os.walk(\'.\'): if \'.venv\' in r or \'.git\' in r: continue for x in f: if not x.e…']
+[85/85] claude-fable-5-2|bug5|runnable|4: resolved 286.8 s  

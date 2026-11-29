@@ -146,6 +146,27 @@ def test_plot_counts_match_jsonl(tmp_path):
     hard = plot_guards.table(rows, (4,))
     assert list(hard) == ["claude-fable-5-2"] and hard["claude-fable-5-2"]["unguarded"] == (1, 2, 2.5)
     assert hard["claude-fable-5-2"]["guarded"] == (0, 0, None)
-    assert plot_guards.bar_label(1, 2, 2.5) == "1 of 2\n$2.50/run" and plot_guards.bar_label(3, 4, 0.004) == "3 of 4\n<$0.01/run"
+    assert plot_guards.money(2.5) == "$2.50" and plot_guards.money(0.004) == "<$0.01"
+    assert plot_guards.fail_label(4, 4) == "" and plot_guards.fail_label(1, 4) == "3 of 4\nfailed"
     png = plot_guards.plot(plot_guards.panels(rows), tmp_path / "g.png")
     assert png.exists() and png.stat().st_size > 5000
+
+
+def test_runnable_arm_is_the_symptom_prompt_plus_how_to_run():
+    g = ex.grid_runnable()
+    assert len(g) == 85 and {r.arm for r in g} == {"runnable"} and {r.bug for r in g} == {1, 2, 3, 4, 5}
+    for b in (1, 4, 5):
+        u, r = ex.prompt_for(ex.Run("m", b, "unguarded", 0)), ex.prompt_for(ex.Run("m", b, "runnable", 0))
+        assert r == u + ex.HOW_TO_RUN and "uv run python" in r and "probe" not in r
+
+
+def test_reap_kills_what_an_agent_left_running_in_its_tree(tmp_path):
+    import subprocess, time
+    p = subprocess.Popen(["sleep", "60"], cwd=tmp_path, start_new_session=True)
+    other = subprocess.Popen(["sleep", "60"], start_new_session=True)
+    try:
+        assert ex._reap(tmp_path) == 1 and p.wait(5) == -9
+        time.sleep(0.1)
+        assert other.poll() is None
+    finally:
+        other.kill()

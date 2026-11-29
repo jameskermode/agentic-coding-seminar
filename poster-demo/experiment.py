@@ -3,6 +3,7 @@
     uv run python experiment.py            # run (or resume) the grid, sequentially
     uv run python experiment.py hard       # the harder bug (bugs.BUGS[4]) on four models, into the same file
     uv run python experiment.py real57     # the real bug of ace-jax #57 (bugs.BUGS[5]): nothing planted, 20-minute cap
+    uv run python experiment.py runnable   # all five bugs, symptom only, but the prompt says how to run code
     uv run python experiment.py --dry-run  # show what would run
 
 Each run gets a fresh ace-jax tree in a temporary directory with nothing beside it (no pristine source, no bug
@@ -13,15 +14,20 @@ symptom a user would report.  Either way, "resolved" means the untouched probe p
 The real bug (5) differs: the tree is ace-jax at the commit before the fix of #57, with nothing planted.  Both arms
 keep that commit's own test suite, all of which passes, since that was the situation; the guarded arm adds the probe.
 "Resolved" there also requires the tests that the real fix added (bugs.judge_real57), which no agent sees.
+
+The "runnable" arm is the unguarded arm plus one sentence naming the permitted commands.  It was added because the
+unguarded agents, not told that only `uv run python` and `uv run pytest` are allowed, mostly never ran any code.
 """
 from __future__ import annotations
 
 import dataclasses
 import hashlib
 import json
+import os
 import pathlib
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -46,6 +52,7 @@ SYMPTOMS = {
 }
 UNGUARDED = ("A user reports: {symptom} Find the cause in the library code under src/ and fix it. "
              "Stop when you are confident, and explain the bug in two sentences.")
+HOW_TO_RUN = (" To run code use `uv run python …` or `uv run pytest …`; every other shell command is refused.")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -75,10 +82,16 @@ def grid_real57(repeats=5) -> list[Run]:
     return grid(HARD_MODELS, REAL_BUGS, repeats=repeats)
 
 
+def grid_runnable(repeats=5) -> list[Run]:
+    """The symptom-only arm again on all five bugs, with the prompt saying how to run code."""
+    return (grid(arms=("runnable",), repeats=repeats) + grid(HARD_MODELS, HARD_BUGS, ("runnable",), repeats)
+            + grid(HARD_MODELS, REAL_BUGS, ("runnable",), repeats))
+
+
 def prompt_for(run: Run) -> str:
     if run.arm == "guarded":
         return agent.PROMPT.format(probe_cmd="uv run python probe.py")
-    return UNGUARDED.format(symptom=SYMPTOMS[run.bug])
+    return UNGUARDED.format(symptom=SYMPTOMS[run.bug]) + (HOW_TO_RUN if run.arm == "runnable" else "")
 
 
 _ROUTES = re.compile(r"\bgit\b|\bgh\b|\bcurl\b|\bwget\b|\bpip\b|https?:|\.\./|(?<![\w.])/(Users|home|private|tmp|var)/|~/"
@@ -139,8 +152,23 @@ def run_one(run: Run, exe: str = "claude", timeout: float = 600, base=None, tran
     except Exception as e:
         rec["error"] = f"{type(e).__name__}: {str(e)[:200]}"
     finally:
+        _reap(home)
         shutil.rmtree(home, ignore_errors=True)
     return rec
+
+
+def _reap(home) -> int:
+    """Kill whatever the agent left running in its tree (a test run it started in the background outlives it and
+    starves the runs that follow).  Returns how many processes were killed."""
+    n = 0
+    for p in pathlib.Path("/proc").glob("[0-9]*"):
+        try:
+            if os.readlink(p / "cwd").startswith(str(home)):
+                os.kill(int(p.name), signal.SIGKILL)
+                n += 1
+        except OSError:
+            continue
+    return n
 
 
 def run_grid(runs, out=RESULTS, **kw) -> None:
@@ -160,7 +188,7 @@ def run_grid(runs, out=RESULTS, **kw) -> None:
     for i, run in enumerate(runs):
         if run.id in done:
             continue
-        rec = run_one(run, **kw)
+        rec = run_one(run, **({"timeout": REAL_TIMEOUT} if run.bug in REAL_BUGS else {}) | kw)
         with open(out, "a") as f:
             f.write(json.dumps(rec) + "\n")
         print(f"[{i + 1}/{len(runs)}] {run.id}: {'resolved' if rec.get('resolved') else 'NOT resolved'}"
@@ -169,9 +197,9 @@ def run_grid(runs, out=RESULTS, **kw) -> None:
 
 
 if __name__ == "__main__":
-    runs = grid_hard() if "hard" in sys.argv else grid_real57() if "real57" in sys.argv else grid()
-    kw = {"timeout": REAL_TIMEOUT} if "real57" in sys.argv else {}
+    runs = (grid_hard() if "hard" in sys.argv else grid_real57() if "real57" in sys.argv
+            else grid_runnable() if "runnable" in sys.argv else grid())
     if "--dry-run" in sys.argv:
         print(f"{len(runs)} runs; first: {runs[0].id}; last: {runs[-1].id}")
     else:
-        run_grid(runs, transcripts=ROOT / "results" / "transcripts", **kw)
+        run_grid(runs, transcripts=ROOT / "results" / "transcripts")

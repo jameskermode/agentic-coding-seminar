@@ -1,0 +1,275 @@
+{"t": 0.423, "lines": [], "event": {"type": "system"}}
+{"t": 2.793, "lines": [], "event": {"type": "assistant"}}
+{"t": 3.043, "lines": ["Search src/**/*.py"], "event": {"type": "assistant"}}
+{"t": 3.056, "lines": [], "event": {"type": "rate_limit_event"}}
+{"t": 3.073, "lines": [], "event": {"type": "user"}}
+{"t": 5.294, "lines": [], "event": {"type": "system"}}
+{"t": 5.483, "lines": [], "event": {"type": "system"}}
+{"t": 5.484, "lines": [], "event": {"type": "assistant"}}
+{"t": 5.887, "lines": ["Read src/ace_jax/basis/spec.py"], "event": {"type": "assistant"}}
+{"t": 5.895, "lines": [], "event": {"type": "rate_limit_event"}}
+{"t": 5.9, "lines": [], "event": {"type": "user"}}
+{"t": 8.479, "lines": [], "event": {"type": "system"}}
+{"t": 9.999, "lines": [], "event": {"type": "system"}}
+{"t": 11.275, "lines": [], "event": {"type": "system"}}
+{"t": 12.474, "lines": [], "event": {"type": "system"}}
+{"t": 13.625, "lines": [], "event": {"type": "system"}}
+{"t": 14.927, "lines": [], "event": {"type": "system"}}
+{"t": 15.675, "lines": [], "event": {"type": "assistant"}}
+{"t": 16.127, "lines": ["Read src/ace_jax/basis/radial_ace1.py"], "event": {"type": "assistant"}}
+{"t": 16.134, "lines": [], "event": {"type": "user"}}
+{"t": 18.215, "lines": [], "event": {"type": "system"}}
+{"t": 19.659, "lines": [], "event": {"type": "system"}}
+{"t": 20.56, "lines": [], "event": {"type": "system"}}
+{"t": 20.56, "lines": [], "event": {"type": "assistant"}}
+{"t": 20.997, "lines": ["Read src/ace_jax/basis/radial_init.py"], "event": {"type": "assistant"}}
+{"t": 21.004, "lines": [], "event": {"type": "user"}}
+{"t": 23.437, "lines": [], "event": {"type": "system"}}
+{"t": 24.532, "lines": [], "event": {"type": "system"}}
+{"t": 25.736, "lines": [], "event": {"type": "system"}}
+{"t": 26.935, "lines": [], "event": {"type": "assistant"}}
+{"t": 27.368, "lines": ["Read src/ace_jax/basis/model.py"], "event": {"type": "assistant"}}
+{"t": 27.378, "lines": [], "event": {"type": "user"}}
+{"t": 29.786, "lines": [], "event": {"type": "system"}}
+{"t": 30.56, "lines": [], "event": {"type": "system"}}
+{"t": 30.561, "lines": [], "event": {"type": "assistant"}}
+{"t": 30.561, "lines": ["Reviewing the basis builder; next I'm checking the smoothness prior and the spec level function."], "event": {"type": "assistant"}}
+{"t": 31.071, "lines": ["Read src/ace_jax/basis/prior.py"], "event": {"type": "assistant"}}
+{"t": 31.078, "lines": [], "event": {"type": "user"}}
+{"t": 31.08, "lines": [], "event": {"type": "rate_limit_event"}}
+{"t": 33.058, "lines": [], "event": {"type": "system"}}
+{"t": 34.64, "lines": [], "event": {"type": "system"}}
+{"t": 35.689, "lines": [], "event": {"type": "system"}}
+{"t": 36.844, "lines": [], "event": {"type": "system"}}
+{"t": 37.944, "lines": [], "event": {"type": "system"}}
+{"t": 39.093, "lines": [], "event": {"type": "system"}}
+{"t": 40.296, "lines": [], "event": {"type": "system"}}
+{"t": 41.841, "lines": [], "event": {"type": "system"}}
+{"t": 43.142, "lines": [], "event": {"type": "system"}}
+{"t": 44.291, "lines": [], "event": {"type": "system"}}
+{"t": 45.443, "lines": [], "event": {"type": "system"}}
+{"t": 46.688, "lines": [], "event": {"type": "system"}}
+{"t": 47.593, "lines": [], "event": {"type": "assistant"}}
+{"t": 48.213, "lines": ["Read src/ace_jax/eval/radial.py"], "event": {"type": "assistant"}}
+{"t": 48.219, "lines": [], "event": {"type": "user"}}
+{"t": 50.454, "lines": [], "event": {"type": "system"}}
+{"t": 51.642, "lines": [], "event": {"type": "system"}}
+{"t": 51.642, "lines": [], "event": {"type": "assistant"}}
+{"t": 52.407, "lines": ["Run timeout 900 uv run pytest -x -q tests -k \"basis or spec or prior or radial\" 2>&1 | tail -30"], "event": {"type": "assistant"}}
+{"t": 52.422, "lines": [], "event": {"type": "rate_limit_event"}}
+{"t": 55.538, "lines": [], "event": {"type": "system"}}
+{"t": 55.564, "lines": [], "event": {"type": "system"}}
+{"t": 55.568, "lines": [], "event": {"type": "user"}}
+{"t": 58.299, "lines": ["Run timeout 900 uv run pytest -q tests/test_basis*.py tests/*spec*.py tests/*prior*.py 2>&1 | tail -30"], "event": {"type": "assistant"}}
+{"t": 58.313, "lines": [], "event": {"type": "user"}}
+{"t": 61.035, "lines": ["Search tests/test_*{basis,spec,prior,smooth,author,radial}*.py"], "event": {"type": "assistant"}}
+{"t": 61.053, "lines": [], "event": {"type": "user"}}
+{"t": 64.663, "lines": ["Run timeout 900 uv run pytest -q tests/test_basis_spec.py tests/test_basis_build.py tests/test_smoothness_parity.py tests/t\u2026"], "event": {"type": "assistant"}}
+{"t": 67.685, "lines": [], "event": {"type": "system"}}
+{"t": 73.578, "lines": [], "event": {"type": "system"}}
+{"t": 73.58, "lines": [], "event": {"type": "user"}}
+{"t": 75.528, "lines": [], "event": {"type": "system"}}
+{"t": 76.567, "lines": [], "event": {"type": "system"}}
+{"t": 76.568, "lines": [], "event": {"type": "assistant"}}
+{"t": 76.568, "lines": ["Basis tests pass; now checking whether a Julia reference spec exists to compare `build_spec` against."], "event": {"type": "assistant"}}
+{"t": 77.282, "lines": ["Search build_spec\\("], "event": {"type": "assistant"}}
+{"t": 77.298, "lines": [], "event": {"type": "user"}}
+{"t": 79.867, "lines": ["Read tests/test_coupling_parity.py"], "event": {"type": "assistant"}}
+{"t": 79.873, "lines": [], "event": {"type": "user"}}
+{"t": 82.127, "lines": [], "event": {"type": "system"}}
+{"t": 83.366, "lines": [], "event": {"type": "system"}}
+{"t": 83.467, "lines": [], "event": {"type": "system"}}
+{"t": 83.467, "lines": [], "event": {"type": "assistant"}}
+{"t": 84.019, "lines": ["Read src/ace_jax/basis/coupling.py"], "event": {"type": "assistant"}}
+{"t": 84.026, "lines": [], "event": {"type": "user"}}
+{"t": 86.196, "lines": [], "event": {"type": "system"}}
+{"t": 87.257, "lines": [], "event": {"type": "system"}}
+{"t": 88.331, "lines": [], "event": {"type": "system"}}
+{"t": 89.431, "lines": [], "event": {"type": "system"}}
+{"t": 90.583, "lines": [], "event": {"type": "system"}}
+{"t": 91.731, "lines": [], "event": {"type": "system"}}
+{"t": 92.829, "lines": [], "event": {"type": "system"}}
+{"t": 93.978, "lines": [], "event": {"type": "system"}}
+{"t": 95.03, "lines": [], "event": {"type": "system"}}
+{"t": 96.229, "lines": [], "event": {"type": "system"}}
+{"t": 97.28, "lines": [], "event": {"type": "system"}}
+{"t": 98.73, "lines": [], "event": {"type": "system"}}
+{"t": 99.331, "lines": [], "event": {"type": "assistant"}}
+{"t": 100.383, "lines": ["Search analytic|poly_recursion|env_poly|agnesi_normalized"], "event": {"type": "assistant"}}
+{"t": 100.391, "lines": [], "event": {"type": "rate_limit_event"}}
+{"t": 100.394, "lines": [], "event": {"type": "user"}}
+{"t": 102.923, "lines": ["Read src/ace_jax/eval/model.py"], "event": {"type": "assistant"}}
+{"t": 102.929, "lines": [], "event": {"type": "user"}}
+{"t": 105.244, "lines": [], "event": {"type": "system"}}
+{"t": 106.308, "lines": [], "event": {"type": "system"}}
+{"t": 107.386, "lines": [], "event": {"type": "system"}}
+{"t": 108.434, "lines": [], "event": {"type": "system"}}
+{"t": 109.533, "lines": [], "event": {"type": "system"}}
+{"t": 109.534, "lines": [], "event": {"type": "assistant"}}
+{"t": 112.456, "lines": ["Run cat > /tmp/chk1.py <<'EOF' import itertools, math from ace_jax.basis.spec import build_spec, _couples_to_zero mb, Rnl, \u2026"], "event": {"type": "assistant"}}
+{"t": 112.462, "lines": [], "event": {"type": "system"}}
+{"t": 112.463, "lines": [], "event": {"type": "user"}}
+{"t": 114.796, "lines": [], "event": {"type": "assistant"}}
+{"t": 114.796, "lines": ["Cross-checking the generated spec against a brute-force enumeration."], "event": {"type": "assistant"}}
+{"t": 117.195, "lines": ["Run uv run python -c \" import itertools from ace_jax.basis.spec import build_spec, _couples_to_zero mb, Rnl, Ylm = build_sp\u2026"], "event": {"type": "assistant"}}
+{"t": 117.203, "lines": [], "event": {"type": "rate_limit_event"}}
+{"t": 117.755, "lines": [], "event": {"type": "user"}}
+{"t": 120.029, "lines": [], "event": {"type": "system"}}
+{"t": 121.573, "lines": [], "event": {"type": "system"}}
+{"t": 122.986, "lines": [], "event": {"type": "system"}}
+{"t": 124.036, "lines": [], "event": {"type": "system"}}
+{"t": 124.586, "lines": [], "event": {"type": "assistant"}}
+{"t": 125.39, "lines": ["Search BasisSpec\\(|max_degree"], "event": {"type": "assistant"}}
+{"t": 125.405, "lines": [], "event": {"type": "user"}}
+{"t": 128.302, "lines": ["Read src/ace_jax/cli.py"], "event": {"type": "assistant"}}
+{"t": 128.308, "lines": [], "event": {"type": "user"}}
+{"t": 130.508, "lines": [], "event": {"type": "system"}}
+{"t": 131.858, "lines": [], "event": {"type": "system"}}
+{"t": 131.858, "lines": [], "event": {"type": "assistant"}}
+{"t": 131.858, "lines": ["Spec matches brute force. Now testing the freshly built model numerically (rotation invariance, radial sanity)."], "event": {"type": "assistant"}}
+{"t": 134.769, "lines": ["Run uv run python -c \" import jax; jax.config.update('jax_enable_x64', True) import numpy as np, jax.numpy as jnp from ace_\u2026"], "event": {"type": "assistant"}}
+{"t": 135.928, "lines": [], "event": {"type": "user"}}
+{"t": 138.074, "lines": [], "event": {"type": "system"}}
+{"t": 139.26, "lines": [], "event": {"type": "system"}}
+{"t": 140.565, "lines": [], "event": {"type": "system"}}
+{"t": 141.763, "lines": [], "event": {"type": "system"}}
+{"t": 143.165, "lines": [], "event": {"type": "system"}}
+{"t": 144.57, "lines": [], "event": {"type": "system"}}
+{"t": 145.868, "lines": [], "event": {"type": "system"}}
+{"t": 147.117, "lines": [], "event": {"type": "system"}}
+{"t": 148.618, "lines": [], "event": {"type": "system"}}
+{"t": 150.067, "lines": [], "event": {"type": "system"}}
+{"t": 151.418, "lines": [], "event": {"type": "system"}}
+{"t": 152.52, "lines": [], "event": {"type": "system"}}
+{"t": 153.618, "lines": [], "event": {"type": "system"}}
+{"t": 154.769, "lines": [], "event": {"type": "system"}}
+{"t": 155.817, "lines": [], "event": {"type": "system"}}
+{"t": 157.018, "lines": [], "event": {"type": "system"}}
+{"t": 158.17, "lines": [], "event": {"type": "system"}}
+{"t": 158.272, "lines": [], "event": {"type": "assistant"}}
+{"t": 161.129, "lines": ["Run uv run python -c \" import jax; jax.config.update('jax_enable_x64', True) import numpy as np, jax.numpy as jnp from ace_\u2026"], "event": {"type": "assistant"}}
+{"t": 161.792, "lines": [], "event": {"type": "user"}}
+{"t": 164.923, "lines": ["Search def (site_basis|site_descriptors|site_basis_dense)\\b"], "event": {"type": "assistant"}}
+{"t": 164.935, "lines": [], "event": {"type": "user"}}
+{"t": 164.935, "lines": [], "event": {"type": "rate_limit_event"}}
+{"t": 171.884, "lines": ["Run uv run python -c \" import jax; jax.config.update('jax_enable_x64', True) import numpy as np, jax.numpy as jnp from ace_\u2026"], "event": {"type": "assistant"}}
+{"t": 171.887, "lines": [], "event": {"type": "system"}}
+{"t": 171.888, "lines": [], "event": {"type": "user"}}
+{"t": 178.317, "lines": ["Run uv run python -c \" import jax; jax.config.update('jax_enable_x64', True) import numpy as np, jax.numpy as jnp from ace_\u2026"], "event": {"type": "assistant"}}
+{"t": 181.324, "lines": [], "event": {"type": "system"}}
+{"t": 197.369, "lines": [], "event": {"type": "system"}}
+{"t": 197.372, "lines": [], "event": {"type": "user"}}
+{"t": 199.605, "lines": [], "event": {"type": "system"}}
+{"t": 200.187, "lines": [], "event": {"type": "system"}}
+{"t": 200.188, "lines": [], "event": {"type": "assistant"}}
+{"t": 200.188, "lines": ["Found it: the freshly built basis is **not rotation invariant** (error ~923 vs magnitude ~947). Locating which rows/l-channels break."], "event": {"type": "assistant"}}
+{"t": 204.998, "lines": ["Run uv run python -c \" import jax; jax.config.update('jax_enable_x64', True) import numpy as np, jax.numpy as jnp from ace_\u2026"], "event": {"type": "assistant"}}
+{"t": 206.867, "lines": [], "event": {"type": "user"}}
+{"t": 209.575, "lines": [], "event": {"type": "system"}}
+{"t": 210.785, "lines": [], "event": {"type": "system"}}
+{"t": 211.885, "lines": [], "event": {"type": "system"}}
+{"t": 212.188, "lines": [], "event": {"type": "system"}}
+{"t": 212.189, "lines": [], "event": {"type": "assistant"}}
+{"t": 215.615, "lines": ["Run uv run python -c \" import jax; jax.config.update('jax_enable_x64', True) import numpy as np, jax.numpy as jnp from ace_\u2026"], "event": {"type": "assistant"}}
+{"t": 215.621, "lines": [], "event": {"type": "rate_limit_event"}}
+{"t": 217.458, "lines": [], "event": {"type": "user"}}
+{"t": 220.296, "lines": [], "event": {"type": "system"}}
+{"t": 221.659, "lines": [], "event": {"type": "system"}}
+{"t": 222.013, "lines": [], "event": {"type": "system"}}
+{"t": 222.014, "lines": [], "event": {"type": "assistant"}}
+{"t": 223.219, "lines": ["Search def (edge_a|_from_pooled|pool_sparse|with_edge_a_kind|fold_readout)\\b"], "event": {"type": "assistant"}}
+{"t": 223.233, "lines": [], "event": {"type": "user"}}
+{"t": 225.947, "lines": [], "event": {"type": "system"}}
+{"t": 227.094, "lines": [], "event": {"type": "system"}}
+{"t": 227.498, "lines": [], "event": {"type": "system"}}
+{"t": 227.498, "lines": [], "event": {"type": "assistant"}}
+{"t": 229.853, "lines": ["Run uv run python -c \" import numpy as np from ace_jax.basis.model import build_model b = build_model(['Si'], 4, 12, rcut=5\u2026"], "event": {"type": "assistant"}}
+{"t": 230.445, "lines": [], "event": {"type": "user"}}
+{"t": 232.942, "lines": [], "event": {"type": "system"}}
+{"t": 233.981, "lines": [], "event": {"type": "system"}}
+{"t": 235.427, "lines": [], "event": {"type": "system"}}
+{"t": 236.526, "lines": [], "event": {"type": "system"}}
+{"t": 237.777, "lines": [], "event": {"type": "system"}}
+{"t": 238.83, "lines": [], "event": {"type": "system"}}
+{"t": 240.495, "lines": [], "event": {"type": "assistant"}}
+{"t": 240.495, "lines": [], "event": {"type": "system"}}
+{"t": 240.495, "lines": [], "event": {"type": "system"}}
+{"t": 240.495, "lines": [], "event": {"type": "system"}}
+{"t": 240.495, "lines": [], "event": {"type": "system"}}
+{"t": 240.495, "lines": [], "event": {"type": "system"}}
+{"t": 240.495, "lines": [], "event": {"type": "system"}}
+{"t": 240.495, "lines": [], "event": {"type": "system"}}
+{"t": 240.495, "lines": [], "event": {"type": "system"}}
+{"t": 240.495, "lines": [], "event": {"type": "system"}}
+{"t": 240.495, "lines": [], "event": {"type": "system"}}
+{"t": 240.495, "lines": [], "event": {"type": "system"}}
+{"t": 240.496, "lines": [], "event": {"type": "assistant"}}
+{"t": 243.842, "lines": ["Run uv run python -c \" import numpy as np from ace_jax.basis.spec import build_spec from ace_jax.basis.coupling import _lib\u2026"], "event": {"type": "assistant"}}
+{"t": 243.85, "lines": [], "event": {"type": "rate_limit_event"}}
+{"t": 244.352, "lines": [], "event": {"type": "user"}}
+{"t": 246.676, "lines": [], "event": {"type": "system"}}
+{"t": 248.206, "lines": [], "event": {"type": "system"}}
+{"t": 249.781, "lines": [], "event": {"type": "system"}}
+{"t": 249.782, "lines": [], "event": {"type": "assistant"}}
+{"t": 249.782, "lines": [], "event": {"type": "system"}}
+{"t": 249.782, "lines": [], "event": {"type": "system"}}
+{"t": 249.782, "lines": [], "event": {"type": "system"}}
+{"t": 249.782, "lines": [], "event": {"type": "system"}}
+{"t": 249.782, "lines": [], "event": {"type": "system"}}
+{"t": 249.782, "lines": [], "event": {"type": "system"}}
+{"t": 249.782, "lines": [], "event": {"type": "system"}}
+{"t": 249.782, "lines": [], "event": {"type": "system"}}
+{"t": 249.782, "lines": [], "event": {"type": "system"}}
+{"t": 249.782, "lines": [], "event": {"type": "system"}}
+{"t": 249.782, "lines": [], "event": {"type": "system"}}
+{"t": 249.782, "lines": [], "event": {"type": "system"}}
+{"t": 249.782, "lines": [], "event": {"type": "assistant"}}
+{"t": 252.571, "lines": ["Run uv run python -c \" import numpy as np from ace_jax.basis.spec import build_spec from ace_jax.basis.coupling import _lib\u2026"], "event": {"type": "assistant"}}
+{"t": 253.012, "lines": [], "event": {"type": "user"}}
+{"t": 255.459, "lines": [], "event": {"type": "system"}}
+{"t": 256.659, "lines": [], "event": {"type": "system"}}
+{"t": 258.553, "lines": [], "event": {"type": "system"}}
+{"t": 258.554, "lines": [], "event": {"type": "assistant"}}
+{"t": 258.554, "lines": [], "event": {"type": "system"}}
+{"t": 258.554, "lines": [], "event": {"type": "system"}}
+{"t": 258.554, "lines": [], "event": {"type": "system"}}
+{"t": 258.554, "lines": [], "event": {"type": "system"}}
+{"t": 258.554, "lines": [], "event": {"type": "system"}}
+{"t": 258.554, "lines": [], "event": {"type": "system"}}
+{"t": 258.554, "lines": [], "event": {"type": "system"}}
+{"t": 258.554, "lines": [], "event": {"type": "system"}}
+{"t": 258.554, "lines": [], "event": {"type": "system"}}
+{"t": 258.555, "lines": [], "event": {"type": "system"}}
+{"t": 258.555, "lines": [], "event": {"type": "system"}}
+{"t": 258.555, "lines": [], "event": {"type": "assistant"}}
+{"t": 260.572, "lines": ["Edit src/ace_jax/basis/spec.py"], "event": {"type": "assistant"}}
+{"t": 260.584, "lines": [], "event": {"type": "user"}}
+{"t": 263.667, "lines": ["Run ACEJAX_COUPLING_CACHE=none uv run python -c \" import jax; jax.config.update('jax_enable_x64', True) import numpy as np,\u2026"], "event": {"type": "assistant"}}
+{"t": 263.67, "lines": [], "event": {"type": "system"}}
+{"t": 263.671, "lines": [], "event": {"type": "user"}}
+{"t": 265.573, "lines": [], "event": {"type": "assistant"}}
+{"t": 268.487, "lines": ["Run uv run python -c \" import jax; jax.config.update('jax_enable_x64', True) import numpy as np, jax.numpy as jnp from ace_\u2026"], "event": {"type": "assistant"}}
+{"t": 271.091, "lines": [], "event": {"type": "user"}}
+{"t": 273.456, "lines": [], "event": {"type": "system"}}
+{"t": 273.971, "lines": [], "event": {"type": "system"}}
+{"t": 273.972, "lines": [], "event": {"type": "assistant"}}
+{"t": 273.972, "lines": ["The basis is now rotation invariant to machine precision. Running the related test suites:"], "event": {"type": "assistant"}}
+{"t": 275.863, "lines": ["Run timeout 1200 uv run pytest -q -p no:randomly tests/test_basis_spec.py tests/test_basis_build.py tests/test_smoothness_p\u2026"], "event": {"type": "assistant"}}
+{"t": 275.87, "lines": [], "event": {"type": "rate_limit_event"}}
+{"t": 278.878, "lines": [], "event": {"type": "system"}}
+{"t": 305.876, "lines": [], "event": {"type": "tool_progress"}}
+{"t": 320.556, "lines": [], "event": {"type": "system"}}
+{"t": 320.558, "lines": [], "event": {"type": "user"}}
+{"t": 323.359, "lines": [], "event": {"type": "system"}}
+{"t": 323.965, "lines": [], "event": {"type": "system"}}
+{"t": 323.966, "lines": [], "event": {"type": "assistant"}}
+{"t": 323.966, "lines": ["All 113 pass. I'll add a cheap regression test that doesn't need the coupling library:"], "event": {"type": "assistant"}}
+{"t": 324.566, "lines": ["Run uv run python -c \"print(open('tests/test_basis_spec.py').read()[:600])\""], "event": {"type": "assistant"}}
+{"t": 324.62, "lines": [], "event": {"type": "user"}}
+{"t": 328.931, "lines": ["Run uv run python -c \" s=open('tests/test_basis_spec.py').read() s+=''' def test_build_spec_groups_bodies_by_order(): \\\"\\\"\\\u2026"], "event": {"type": "assistant"}}
+{"t": 330.015, "lines": [], "event": {"type": "user"}}
+{"t": 332.577, "lines": [], "event": {"type": "system"}}
+{"t": 339.799, "lines": [], "event": {"type": "system"}}
+{"t": 339.8, "lines": [], "event": {"type": "assistant"}}
+{"t": 340.501, "lines": ["I found and fixed the bug: freshly built bases were coupled wrongly, so their descriptors weren't even rotation invariant. I haven't rerun the GAP-18 fit, so I can't confirm the force RMSE now matche\u2026"], "event": {"type": "assistant"}}
+{"t": 340.517, "lines": [], "event": {"type": "result", "num_turns": 38, "total_cost_usd": 1.7756811999999997, "result": "I found and fixed the bug: freshly built bases were coupled wrongly, so their descriptors weren't even rotation invariant. I haven't rerun the GAP-18 fit, so I can't confirm the force RMSE now matches the 0.13 eV/\u00c5 from ACEpotentials.jl. But this bug alone is enough to explain a worse fit.\n\n**The bug in two sentences:** `build_spec` in `src/ace_jax/basis/spec.py` returned the many-body spec in depth-first search order, which mixes bodies of different correlation orders, e.g. `(1,0)`, then `(1,0),(1,0)`, then three bodies. The coupling library numbers the A2B columns in that input order but returns the AA products grouped by order, so `B = AA @ A2B.T` multiplied coupling coefficients against the wrong products and gave a scrambled basis that changed under rotation.\n\n**How I confirmed it**\n- For Si at order 4, degree 12, rotating a random neighbourhood changed the B descriptors by about 923 when their largest value was about 947. Even the pure-radial rows `((n,0),)` changed.\n- The A2B columns disagreed with the AA products for 974 of the 975 columns. Once the bodies were grouped by order, none disagreed, at order 4/degree 12, order 3/degree 10 and order 2/degree 6.\n- `build_embedding_spec` already sorts this way (`mb.sort(key=len)`, with the comment \"ET mis-couples an ungrouped spec\"), but the plain `build_spec` path never did.\n\n**Fix:** `build_spec` now stable-sorts the bodies by order before returning them (`mb.sort(key=len)`). After the fix the descriptors change by about 1e-13 under rotation at both order 4/degree 12 and order 3/degree 10. All 113 tests in the basis, coupling-parity, smoothness, embedding and fit-pipeline suites pass. The existing parity tests missed the bug because they match columns by their signatures rather than by position.\n\nI also added `test_build_spec_groups_bodies_by_order` to `tests/test_basis_spec.py`. It checks that the spec stays grouped by order and doesn't need the coupling library.\n\n**What the user needs to do:** any basis or model built with the old code is wrong and should be rebuilt, then refit. The coupling cache doesn't need clearing, because its key includes the spec order, so the bad entries simply won't be used again.", "is_error": false, "denied": 3}}

@@ -113,7 +113,7 @@ def run_agent(prompt: str, model: str, work, on_line: Callable[[str], None], tim
 
     timer = threading.Timer(timeout, kill)
     timer.start()
-    rec = open(record_to, "w") if record_to else None
+    rec = open(record_to, "w", buffering=1) if record_to else None      # line-buffered: survives a hard stop
     got_result, failure = False, None
     try:
         for raw in proc.stdout:

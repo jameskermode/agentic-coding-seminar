@@ -44,43 +44,56 @@ arm with checks adds the probe, whose rotation check fails. The symptom given to
 (force RMSE 0.19 eV/Å on silicon where ACEpotentials.jl gives 0.13). A run counts as resolved only if the probe passes
 and the tests added by the real fix, which the agent never sees, pass too. Runs are capped at 20 minutes.
 
-Results (`results/guards.png`, 170 runs, the first 130 capped at 10 minutes; resolved / runs, mean cost per run):
+Results (`results/guards.png`, 255 runs; bar height is the mean cost per run, red text counts failures). Three arms:
+**checks** (the failing probe and the test suite, prompt names the probe), **told** (symptom only, plus one sentence
+saying that code is run with `uv run python …` or `uv run pytest …`; `experiment.py runnable`), and **not told**
+(symptom only). Resolved / runs, mean cost per run:
 
-| | three one-line bugs, with checks | without | harder bug, with checks | without |
-|---|---|---|---|---|
-| Haiku 5.5 | 15/15, $0.01 | 13/15, $0.07 | 5/5, $0.02 | 4/5, $0.28 |
-| Sonnet 5.5 | 15/15, $0.19 | 15/15, $0.31 | 5/5, $0.23 | 5/5, $0.64 |
-| Opus 5.5 | 15/15, $0.27 | 14/15, $0.62 | 5/5, $0.36 | 5/5, $1.18 |
-| Fable 5.2 | not run | not run | 5/5, $0.79 | 5/5, $2.21 |
+| three one-line bugs | checks | told | not told |
+|---|---|---|---|
+| Haiku 5.5 | 15/15, $0.01 | 15/15, $0.09 | 13/15, $0.07 |
+| Sonnet 5.5 | 15/15, $0.19 | 15/15, $0.39 | 15/15, $0.31 |
+| Opus 5.5 | 15/15, $0.27 | 15/15, $0.70 | 14/15, $0.62 |
 
-| | real bug #57, with checks | without |
-|---|---|---|
-| Haiku 5.5 | 5/5, $0.07 | 0/5, $0.31 |
-| Sonnet 5.5 | 5/5, $0.25 | 5/5, $0.64 |
-| Opus 5.5 | 5/5, $0.87 | 5/5, $2.27 |
-| Fable 5.2 | 5/5, $1.60 | 4/5, $5.50 |
+| harder bug | checks | told | not told |
+|---|---|---|---|
+| Haiku 5.5 | 5/5, $0.02 | 5/5, $0.29 | 4/5, $0.28 |
+| Sonnet 5.5 | 5/5, $0.23 | 5/5, $0.44 | 5/5, $0.64 |
+| Opus 5.5 | 5/5, $0.36 | 5/5, $0.93 | 5/5, $1.18 |
+| Fable 5.2 | 5/5, $0.79 | 5/5, $1.63 | 5/5, $2.21 |
 
-Except for Haiku on the real bug, the checks hardly change whether the bug is fixed; they cut the cost per run by
-about a factor of three. Three things limit what these numbers show:
+| real bug #57 | checks | told | not told |
+|---|---|---|---|
+| Haiku 5.5 | 5/5, $0.07 | 4/5, $0.95 | 0/5, $0.31 |
+| Sonnet 5.5 | 5/5, $0.25 | 5/5, $0.87 | 5/5, $0.64 |
+| Opus 5.5 | 5/5, $0.87 | 5/5, $2.22 | 5/5, $2.27 |
+| Fable 5.2 | 5/5, $1.60 | 5/5, $2.77 | 4/5, $5.50 |
 
-- **The arm without checks mostly could not run code.** The agent may run only `uv run python …` and
-  `uv run pytest …`. The prompt with checks names such a command; the symptom-only prompt does not, and in 67 of the 85
-  symptom-only runs the agent never issued a `uv run` command at all (it tried `python`, `.venv/bin/python`, `pytest`,
-  all refused) and worked by reading the code. Several final messages say so. The comparison is therefore closer to
-  "a failing check it can run" against "reading only" than to "with and without a ready-made check". Adding one
-  sentence on how to run Python to the symptom-only prompt and rerunning that arm would separate the two.
+With the checks every one of the 85 runs fixed the bug. Without them, an agent that
+can run code still fixed it in 84 of 85, but at about twice the cost or more (2 to 3 times for Sonnet, Opus and Fable,
+far more for Haiku): it has to work out what to measure before it can measure it. What these numbers do and do not show:
+
+- **Why there are two symptom-only arms.** The agent may run only `uv run python …` and `uv run pytest …`. The
+  first symptom-only prompt did not say so, and in 67 of those 85 runs the agent never issued a `uv run` command (it
+  tried `python`, `.venv/bin/python`, `pytest`, all refused) and worked by reading the code; several final messages
+  say so. All ten failures of the first two arms are in that arm, five of them Haiku's on the real bug. The **told** arm was
+  added on 28 Nov to separate "has a check" from "can run code"; every one of its 85 runs ran code.
 - **The real bug was easier than intended.** At `227fef88` the sibling builder `build_embedding_spec` already sorts
   its spec by correlation order, with a comment that the coupling library mis-couples an ungrouped spec. Copying that
-  line into `build_spec` (`basis/spec.py`) passes everything, and 25 of the 34 resolved runs edited only that file,
-  Sonnet always with a one-line diff. The other 9 changed `basis/coupling.py` (8 with checks, instead of `spec.py`; one Opus run without, as well as
-  it); all five of Haiku's fixes are of that kind. Haiku without checks changed nothing in any of its five runs.
-- **Timeouts.** Two of Haiku's five runs with checks had the fix in place but were still going at 20 minutes; they
-  count as resolved. Fable's one failure without checks is a timeout with no edit made. One Fable run without checks
-  also edited a test file (`tests/test_coupling_etshim.py`); the judge restores `tests/` first, so it still counts.
+  line into `build_spec` (`basis/spec.py`) passes everything. In the first two arms 25 of the 34 resolved runs edited
+  only that file, Sonnet always with a one-line diff; the other 9 changed `basis/coupling.py`.
+- **Timeouts.** A run still going at its cap is judged on the tree as it stands. On the real bug five such runs had
+  the fix in place and count as resolved (Haiku: 2 with checks, 2 told; Opus: 1 told), and two
+  had made no edit (Haiku told, Fable not told). A timed-out run has no recorded cost and is left out of the mean.
+- **Tests edited.** On the real bug six told runs and one not-told run added or changed files under `tests/`; the
+  judge restores `tests/` first, so they still count.
+- **Memory.** A told agent on the real bug tends to run much of ace-jax's test suite. The first attempt at those 20
+  runs was lost to out-of-memory kills (`results/guards-runnable.log` marks the points); they were rerun in a 40 GB
+  scope, with a clean-up of anything an agent leaves running, and no process was killed in the rerun.
 
-In 30 of the 40 real-bug runs the agent tried a step outside the tree: scratch scripts under `/tmp`, listings of
-`~/.cache/ace-jax/coupling`, reading the installed coupling library under `.venv`, and two `find /` commands. The
-shell commands are not on the allowed list; no transcript shows a read of another copy of ace-jax.
+Steps outside the tree: in 30 of the 40 real-bug runs of the first two arms and 30 of the 85 told runs the agent tried
+one (scratch scripts under `/tmp`, listings of `~/.cache/ace-jax/coupling`, reading the installed coupling library
+under `.venv`, two `find /` commands). No transcript shows a read of another copy of ace-jax.
 
 The harder-bug grid was interrupted after 11 runs when the Mac failed and the other 29 were run on a Linux
 workstation on 28 Nov (`results/guards-hard.log` marks the point), with the Claude Code session variables
