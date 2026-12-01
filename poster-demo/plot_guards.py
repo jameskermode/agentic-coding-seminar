@@ -17,7 +17,7 @@ EASY, HARD, REAL = (1, 2, 3), (4,), (5,)
 NOTE = ("Bar height is the mean cost of a run (log scale); red text counts the runs that did not fix the bug. Runs are capped at "
         "10 minutes (20 for the real bug). With checks: the agent is given the failing physics probe and ace-jax's test suite. "
         "Symptom only: neither, just what a user would report. The agent may run only `uv run python` and `uv run pytest`; "
-        "when the symptom prompt did not say so (grey), it never tried that form in 67 of 85 runs and worked by reading alone. "
+        "when the symptom prompt did not say so (grey), it never tried that form in 67 of 85 runs and worked by reading alone (Fable was not run that way on the one-line bugs). "
         "The real bug is ace-jax as it stood before the fix, nothing planted: every arm keeps its test suite, which passes, "
         "and a run counts only if the tests added by the real fix, never shown to the agent, also pass.")
 

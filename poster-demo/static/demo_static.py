@@ -255,15 +255,15 @@ def _(asset_url, mo, tabs):
     mo.stop(tabs.value == "Demo")
     mo.vstack([
         mo.md(
-            "### Does the agent need the physics checks? 255 runs, four models, five bugs\n"
+            "### Does the agent need the physics checks? 285 runs, four models, five bugs\n"
             "Each bar is the mean cost of one run. **Blue:** the agent is handed the failing physics check. "
             "**Orange:** it is told only the symptom a user would report. **Grey:** symptom only, and it never found "
             "out how to run code, so it mostly read the source."
         ),
         mo.image(src=asset_url("guards.png"), style={"width": "100%", "max-height": "calc(100vh - 330px)", "object-fit": "contain"}),
         mo.md(
-            "With the checks every one of 85 runs fixed the bug. Without them, an agent that could run code still "
-            "fixed 84 of 85, but at two to three times the cost (far more for the smallest model): it has to work "
+            "With the checks every one of 100 runs fixed the bug. Without them, an agent that could run code still "
+            "fixed 99 of 100, but at two to three times the cost (far more for the smallest model): it has to work "
             "out what to measure before it can measure it. Ten of the eleven failures are in the grey arm."
         ),
     ])

@@ -4,6 +4,7 @@
     uv run python experiment.py hard       # the harder bug (bugs.BUGS[4]) on four models, into the same file
     uv run python experiment.py real57     # the real bug of ace-jax #57 (bugs.BUGS[5]): nothing planted, 20-minute cap
     uv run python experiment.py runnable   # all five bugs, symptom only, but the prompt says how to run code
+    uv run python experiment.py fable      # Fable on the three one-line bugs, with checks and "runnable" (added later)
     uv run python experiment.py --dry-run  # show what would run
 
 Each run gets a fresh ace-jax tree in a temporary directory with nothing beside it (no pristine source, no bug
@@ -86,6 +87,11 @@ def grid_runnable(repeats=5) -> list[Run]:
     """The symptom-only arm again on all five bugs, with the prompt saying how to run code."""
     return (grid(arms=("runnable",), repeats=repeats) + grid(HARD_MODELS, HARD_BUGS, ("runnable",), repeats)
             + grid(HARD_MODELS, REAL_BUGS, ("runnable",), repeats))
+
+
+def grid_fable(repeats=5) -> list[Run]:
+    """Fable on the three one-line bugs, which the first grid ran without it: the two arms the headline compares."""
+    return grid(("claude-fable-5-2",), arms=("guarded", "runnable"), repeats=repeats)
 
 
 def prompt_for(run: Run) -> str:
@@ -198,7 +204,7 @@ def run_grid(runs, out=RESULTS, **kw) -> None:
 
 if __name__ == "__main__":
     runs = (grid_hard() if "hard" in sys.argv else grid_real57() if "real57" in sys.argv
-            else grid_runnable() if "runnable" in sys.argv else grid())
+            else grid_runnable() if "runnable" in sys.argv else grid_fable() if "fable" in sys.argv else grid())
     if "--dry-run" in sys.argv:
         print(f"{len(runs)} runs; first: {runs[0].id}; last: {runs[-1].id}")
     else:

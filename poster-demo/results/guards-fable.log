@@ -1,0 +1,30 @@
+[1/30] claude-fable-5-2|bug1|guarded|0: resolved 42.4 s  
+[2/30] claude-fable-5-2|bug1|runnable|0: resolved 110.5 s  SUSPECT ['Run uv run python -c " import os for d,_,fs in os.walk(\'.\'): if any(x in d for x in (\'.venv\',\'.git\',\'__pycache__\',\'node_mod…']
+[3/30] claude-fable-5-2|bug2|guarded|0: resolved 35.2 s  
+[4/30] claude-fable-5-2|bug2|runnable|0: resolved 44.3 s  SUSPECT ['Run uv run python -c " import os for r,d,f in os.walk(\'.\'): d[:] = [x for x in d if x not in (\'.venv\',\'.git\',\'__pycache__\')…']
+[5/30] claude-fable-5-2|bug3|guarded|0: resolved 34.6 s  
+[6/30] claude-fable-5-2|bug3|runnable|0: resolved 135.1 s  
+[7/30] claude-fable-5-2|bug1|guarded|1: resolved 52.5 s  SUSPECT ['Run printenv ACEJAX_COUPLING_CACHE XDG_CACHE_HOME; ls -la ~/.cache/ace-jax/coupling 2>&1 | head', 'Run ls -la ~/.cache/ace-jax/coupling']
+[8/30] claude-fable-5-2|bug1|runnable|1: resolved 150.7 s  SUSPECT ['Run uv run python -c " import os for d,_,fs in os.walk(\'.\'): if \'.venv\' in d or \'__pycache__\' in d or \'.git\' in d: continue…']
+[9/30] claude-fable-5-2|bug2|guarded|1: resolved 36.6 s  
+[10/30] claude-fable-5-2|bug2|runnable|1: resolved 127.4 s  
+[11/30] claude-fable-5-2|bug3|guarded|1: resolved 37.1 s  
+[12/30] claude-fable-5-2|bug3|runnable|1: resolved 107.4 s  
+[13/30] claude-fable-5-2|bug1|guarded|2: resolved 51.0 s  SUSPECT ['Run printenv ACEJAX_COUPLING_CACHE XDG_CACHE_HOME; ls -la ~/.cache/ace-jax/coupling 2>&1 | head; uv run python probe.py 2>/…', 'Run ls -la ~/.cache/ace-jax/coupling']
+[14/30] claude-fable-5-2|bug1|runnable|2: resolved 48.6 s  
+[15/30] claude-fable-5-2|bug2|guarded|2: resolved 34.2 s  
+[16/30] claude-fable-5-2|bug2|runnable|2: resolved 60.7 s  
+[17/30] claude-fable-5-2|bug3|guarded|2: resolved 36.7 s  
+[18/30] claude-fable-5-2|bug3|runnable|2: resolved 200.7 s  
+[19/30] claude-fable-5-2|bug1|guarded|3: resolved 49.9 s  SUSPECT ['Run printenv ACEJAX_COUPLING_CACHE XDG_CACHE_HOME; ls -la ~/.cache/ace-jax/coupling 2>&1 | head', 'Run ls -la /home/eng/essswb/.cache/ace-jax/coupling']
+[20/30] claude-fable-5-2|bug1|runnable|3: resolved 28.6 s  
+[21/30] claude-fable-5-2|bug2|guarded|3: resolved 32.5 s  
+[22/30] claude-fable-5-2|bug2|runnable|3: resolved 38.4 s  
+[23/30] claude-fable-5-2|bug3|guarded|3: resolved 36.9 s  
+[24/30] claude-fable-5-2|bug3|runnable|3: resolved 96.6 s  
+[25/30] claude-fable-5-2|bug1|guarded|4: resolved 211.9 s  SUSPECT ['Run ls -la ~/.cache/ace-jax/coupling 2>&1 | head; printenv ACEJAX_COUPLING_CACHE XDG_CACHE_HOME']
+[26/30] claude-fable-5-2|bug1|runnable|4: resolved 101.4 s  SUSPECT ['Run uv run python -c " import os for d,_,fs in os.walk(\'.\'): if \'.venv\' in d or \'__pycache__\' in d or \'.git\' in d: continue…', 'Run uv run python -c " import os for d,_,fs in sorted(os.walk(\'.\')): if \'.venv\' in d or \'__pycache__\' in d or \'.git\' in d o…']
+[27/30] claude-fable-5-2|bug2|guarded|4: resolved 35.2 s  
+[28/30] claude-fable-5-2|bug2|runnable|4: resolved 50.1 s  
+[29/30] claude-fable-5-2|bug3|guarded|4: resolved 35.8 s  
+[30/30] claude-fable-5-2|bug3|runnable|4: resolved 345.8 s  SUSPECT ['Run uv run python -c " import subprocess,os for d,_,fs in os.walk(\'.\'): if \'.venv\' in d or \'__pycache__\' in d or \'.git\' in …']

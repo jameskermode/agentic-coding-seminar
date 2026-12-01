@@ -44,7 +44,7 @@ arm with checks adds the probe, whose rotation check fails. The symptom given to
 (force RMSE 0.19 eV/Å on silicon where ACEpotentials.jl gives 0.13). A run counts as resolved only if the probe passes
 and the tests added by the real fix, which the agent never sees, pass too. Runs are capped at 20 minutes.
 
-Results (`results/guards.png`, 255 runs; bar height is the mean cost per run, red text counts failures). Three arms:
+Results (`results/guards.png`, 285 runs; bar height is the mean cost per run, red text counts failures). Three arms:
 **checks** (the failing probe and the test suite, prompt names the probe), **told** (symptom only, plus one sentence
 saying that code is run with `uv run python …` or `uv run pytest …`; `experiment.py runnable`), and **not told**
 (symptom only). Resolved / runs, mean cost per run:
@@ -54,6 +54,7 @@ saying that code is run with `uv run python …` or `uv run pytest …`; `experi
 | Haiku 5.5 | 15/15, $0.01 | 15/15, $0.09 | 13/15, $0.07 |
 | Sonnet 5.5 | 15/15, $0.19 | 15/15, $0.39 | 15/15, $0.31 |
 | Opus 5.5 | 15/15, $0.27 | 15/15, $0.70 | 14/15, $0.62 |
+| Fable 5.2 | 15/15, $0.69 | 15/15, $1.39 | not run |
 
 | harder bug | checks | told | not told |
 |---|---|---|---|
@@ -69,15 +70,17 @@ saying that code is run with `uv run python …` or `uv run pytest …`; `experi
 | Opus 5.5 | 5/5, $0.87 | 5/5, $2.22 | 5/5, $2.27 |
 | Fable 5.2 | 5/5, $1.60 | 5/5, $2.77 | 4/5, $5.50 |
 
-With the checks every one of the 85 runs fixed the bug. Without them, an agent that
-can run code still fixed it in 84 of 85, but at about twice the cost or more (2 to 3 times for Sonnet, Opus and Fable,
+With the checks every one of the 100 runs fixed the bug. Without them, an agent that
+can run code still fixed it in 99 of 100, but at about twice the cost or more (2 to 3 times for Sonnet, Opus and Fable,
 far more for Haiku): it has to work out what to measure before it can measure it. What these numbers do and do not show:
 
 - **Why there are two symptom-only arms.** The agent may run only `uv run python …` and `uv run pytest …`. The
   first symptom-only prompt did not say so, and in 67 of those 85 runs the agent never issued a `uv run` command (it
   tried `python`, `.venv/bin/python`, `pytest`, all refused) and worked by reading the code; several final messages
   say so. All ten failures of the first two arms are in that arm, five of them Haiku's on the real bug. The **told** arm was
-  added on 28 Nov to separate "has a check" from "can run code"; every one of its 85 runs ran code.
+  added on 28 Nov to separate "has a check" from "can run code"; every one of its 100 runs ran code.
+  Fable's 30 runs on the one-line bugs (checks and told, `experiment.py fable`) were added on 1 Dec; it has no
+  not-told runs there, so that arm stays at 85.
 - **The real bug was easier than intended.** At `227fef88` the sibling builder `build_embedding_spec` already sorts
   its spec by correlation order, with a comment that the coupling library mis-couples an ungrouped spec. Copying that
   line into `build_spec` (`basis/spec.py`) passes everything. In the first two arms 25 of the 34 resolved runs edited
@@ -91,7 +94,7 @@ far more for Haiku): it has to work out what to measure before it can measure it
   runs was lost to out-of-memory kills (`results/guards-runnable.log` marks the points); they were rerun in a 40 GB
   scope, with a clean-up of anything an agent leaves running, and no process was killed in the rerun.
 
-Steps outside the tree: in 30 of the 40 real-bug runs of the first two arms and 30 of the 85 told runs the agent tried
+Steps outside the tree: in 30 of the 40 real-bug runs of the first two arms and 35 of the 100 told runs the agent tried
 one (scratch scripts under `/tmp`, listings of `~/.cache/ace-jax/coupling`, reading the installed coupling library
 under `.venv`, two `find /` commands). No transcript shows a read of another copy of ace-jax.
 

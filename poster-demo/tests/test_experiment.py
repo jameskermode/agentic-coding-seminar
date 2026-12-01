@@ -170,3 +170,9 @@ def test_reap_kills_what_an_agent_left_running_in_its_tree(tmp_path):
         assert other.poll() is None
     finally:
         other.kill()
+
+
+def test_grid_fable_is_the_one_line_bugs_in_the_two_arms_that_can_run_code():
+    g = ex.grid_fable()
+    assert len(g) == 30 and {r.model for r in g} == {"claude-fable-5-2"}
+    assert {r.arm for r in g} == {"guarded", "runnable"} and {r.bug for r in g} == {1, 2, 3}
