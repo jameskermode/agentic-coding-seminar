@@ -28,25 +28,37 @@ OVERLAY = """<script>
   say(navigator.userAgent);
   say("wasm: " + (typeof WebAssembly) + "; worker: " + (typeof Worker) + "; serviceWorker: " + ("serviceWorker" in navigator) +
       "; secure: " + window.isSecureContext + "; memory: " + (navigator.deviceMemory || "?"));
-  var probed = {};
+  var probed = {}, okCount = 0;
+  function timing(url) {                            // what the browser recorded for its own attempts at this address
+    return performance.getEntriesByName(url).map(function (e) {
+      return "[" + e.initiatorType + " " + Math.round(e.startTime) + "ms+" + Math.round(e.duration) + "ms, status " +
+        e.responseStatus + ", " + (e.nextHopProtocol || "?") + ", transfer " + e.transferSize + ", body " + e.decodedBodySize +
+        (e.deliveryType ? ", " + e.deliveryType : "") + "]";
+    }).join(" ") || "[no timing entry]";
+  }
   function probe(url, depth) {                      // why did this module fail?  fetch it, import it, then its imports
-    if (probed[url] || depth > 6) return; probed[url] = 1;
+    if (probed[url] || depth > 8) return; probed[url] = 1;
     var name = url.split("/").pop();
     fetch(url, {cache: "no-store"}).then(function (r) {
       return r.text().then(function (t) {
-        say("fetch " + name + ": http " + r.status + ", " + t.length + " chars, type " + r.headers.get("content-type") +
-            (r.redirected ? ", redirected to " + r.url : "") + ", starts " + JSON.stringify(t.slice(0, 30)));
-        return import(url).then(function () { say("import ok " + name); }, function (err) {
-          say("IMPORT FAILS " + name + ": " + (err && (err.name + ": " + err.message)));
-          var re = /from"(\.\/[^"]+)"|import\("(\.\/[^"]+)"\)|import"(\.\/[^"]+)"/g, m;
-          while ((m = re.exec(t))) probe(new URL(m[1] || m[2] || m[3], url).href, depth + 1);
+        return import(url).then(function () { okCount++; }, function (err) {
+          say("IMPORT FAILS " + name + " (" + (err && err.message) + "); fetch says http " + r.status + ", " + t.length +
+              " chars; browser timing " + timing(url));
+          import(url + "?again=" + Date.now()).then(
+            function () { say("  ...but a fresh address for " + name + " imports fine: its first load failed and was remembered"); },
+            function (e2) { say("  ...and a fresh address for " + name + " fails too: " + (e2 && e2.message)); });
+          var re = /(?:from|import)\s*"(\.\/[^"]+)"|import\("(\.\/[^"]+)"\)/g, m;
+          while ((m = re.exec(t))) probe(new URL(m[1] || m[2], url).href, depth + 1);
         });
       });
     }, function (err) { say("FETCH FAILS " + name + ": " + err); });
   }
+  setTimeout(function () { say("probe summary: " + okCount + " modules import fine; failures are listed above. " +
+    "resources seen: " + performance.getEntriesByType("resource").length); }, 12000);
   window.addEventListener("error", function (e) {
     var res = e.target && (e.target.src || e.target.href);
     say("ERROR " + (e.message || "") + " @ " + (e.filename || res || "") + ":" + (e.lineno || ""));
+    if (res) say("  browser timing " + timing(res));
     if (res && /\.js(\?|$)/.test(res)) probe(res, 0);
   }, true);
   window.addEventListener("unhandledrejection", function (e) {
