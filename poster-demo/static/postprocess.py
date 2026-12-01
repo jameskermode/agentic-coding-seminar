@@ -86,46 +86,49 @@ OVERLAY = """<script>
 """
 
 
-def rename_suffixed(site: pathlib.Path) -> dict:
-    """Rename assets called name_N.js to nameN.js, and every reference to them.
+RETRY = """<script>
+(function () {                // a module that fails to load is never retried by the browser: reload, a few times
+  var key = "bp-retries", n = +(sessionStorage.getItem(key) || 0), debug = /[?&]debug=1/.test(location.search);
+  function again() {
+    if (debug || n >= 4) return;
+    sessionStorage.setItem(key, n + 1);
+    setTimeout(function () { location.reload(); }, 300 * (n + 1));
+  }
+  window.addEventListener("error", function (e) {
+    var t = e.target; if (t && t.tagName === "SCRIPT" && t.type === "module") again();
+  }, true);
+  window.addEventListener("vite:preloadError", again);
+  setTimeout(function () {
+    var r = document.getElementById("root"); if (r && r.children.length) sessionStorage.removeItem(key);
+  }, 30000);
+})();
+</script>
+"""
 
-    Safari on an iPad refused to load assets/dist-5WwcIZ_2.js as a script from github.io (no error message, at
-    0.0 s) although fetch() returned it intact and the same file loads from the live server, which points to a
-    content-blocking rule on the address rather than to the file.  The names are content hashes, unique, so a plain
-    text replacement is safe."""
+
+def drop_modulepreload(html: str) -> tuple[str, int]:
+    """Remove the <link rel="modulepreload"> tags.
+
+    marimo's page asks for about 130 scripts at once this way.  Over HTTP/2 from GitHub Pages, Safari on an iPad
+    failed one or two of them on every visit (a different one each time, at 0 ms, nothing transferred), and a module
+    that failed once stays failed, so the page stayed blank.  Without the tags the same scripts load as the import
+    graph asks for them, fewer at a time."""
     import re
-    assets = site / "assets"
-    names = {f.name: re.sub(r"_(\d+)\.js$", r"\1.js", f.name) for f in assets.glob("*_[0-9]*.js")
-             if re.search(r"_\d+\.js$", f.name)}
-    if not names:
-        return names
-    for new in names.values():
-        assert not (assets / new).exists(), new
-    for f in [site / "index.html", *assets.glob("*.js"), *assets.glob("*.css"), *site.glob("*.js")]:
-        try:
-            t = f.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
-            continue
-        u = t
-        for old, new in names.items():
-            u = u.replace(old, new)
-        if u != t:
-            f.write_text(u, encoding="utf-8")
-    for old, new in names.items():
-        (assets / old).rename(assets / new)
-    return names
+    return re.subn(r'[ \t]*<link rel="modulepreload"[^>]*>\n?', "", html)
 
 
 def finish(site) -> None:
     site = pathlib.Path(site)
-    print("renamed:", rename_suffixed(site))
     (site / "CLAUDE.md").unlink(missing_ok=True)
     (site / ".nojekyll").touch()
     index = site / "index.html"
     html = index.read_text()
+    html, n = drop_modulepreload(html)
+    print("modulepreload tags removed:", n)
     if "bp-debug" not in html:
         assert "<head>" in html
-        index.write_text(html.replace("<head>", "<head>\n" + OVERLAY, 1))
+        html = html.replace("<head>", "<head>\n" + RETRY + OVERLAY, 1)
+    index.write_text(html)
 
 
 if __name__ == "__main__":

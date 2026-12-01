@@ -47,11 +47,12 @@ def collect() -> None:
 
 
 def export(out: pathlib.Path) -> None:
+    shutil.rmtree(out, ignore_errors=True)               # this script's own output: start clean
     subprocess.run(["uvx", "marimo@0.26.0", "export", "html-wasm", str(STATIC / "demo_static.py"), "-o", str(out),
                     "--mode", "run", "--no-show-code", "-f"], check=True)
     sys.path.insert(0, str(STATIC))
     import postprocess
-    postprocess.finish(out)                              # drop marimo's assistant prompt; add the ?debug=1 overlay
+    postprocess.finish(out)                              # no bulk preloads, retry on a failed load, ?debug=1 overlay
 
 
 if __name__ == "__main__":
