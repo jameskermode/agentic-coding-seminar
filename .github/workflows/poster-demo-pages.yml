@@ -1,0 +1,34 @@
+# Publishes the recorded "Break the physics" page (poster-demo/static) to GitHub Pages.
+# Nothing is computed here: the recorded checks and runs are committed under poster-demo/static/public.
+name: poster-demo pages
+on:
+  push:
+    branches: [main]
+    paths: ["poster-demo/static/**", ".github/workflows/poster-demo-pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Export the notebook to WebAssembly
+        run: |
+          uvx marimo export html-wasm poster-demo/static/demo_static.py -o site --mode run --no-show-code -f
+          rm -f site/CLAUDE.md
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

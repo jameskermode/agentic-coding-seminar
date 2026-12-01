@@ -101,7 +101,26 @@ unset; it is not known whether the first 11 inherited a session's effort setting
 tried a step outside the tree (mostly a scratch script under `/tmp`); none of those commands is on the allowed
 list and each such run records at least as many refused steps.
 
+## The recorded page (backup, no server)
+
+`static/demo_static.py` is the same page with nothing running behind it: the checks and the Claude Code runs are
+recordings, so it exports to WebAssembly and is served from GitHub Pages
+(`.github/workflows/poster-demo-pages.yml` publishes it on a push to `main` that touches `static/`).
+
+```sh
+uv run python build_static.py     # records probe.py for the correct code and each bug, fills static/public/, exports static/site/
+python -m http.server --directory static/site
+```
+
+Each button switches to the recorded output of `probe.py` for that state; "Ask Claude Code to fix it" plays the
+recorded Sonnet 5.5 run for that bug at its original pace and then shows the correct code's checks. The page says it
+is a recording. Its layout cells are derived from `demo.py`; `static/public/views.py.txt` is a copy of `views.py`
+(a test fails if they drift; rerun `build_static.py`).
+
 ## On the day
+
+The page has two tabs, **Demo** and **Does it need the checks?** (the experiment figure), and is laid out for an
+iPad Pro in landscape with no page scrolling (checked at 1366×930 and 1194×740).
 
 1. Start it and load the page before visitors arrive. The first run of the checks compiles; after that
    they take about 7 seconds. The viewer loads its 3D library from the network once per browser session.
@@ -110,7 +129,7 @@ list and each such run records at least as many refused steps.
    orange) split, or the energy changes as the cluster rotates → a light goes red → "Ask Claude Code to
    fix it" → the log shows it running the check, reading the code, editing one line → green, with the
    source back to the original and the checks untouched.
-4. No network: "Play a recorded run instead". The page says it is a recording, and the demo itself puts
+4. No network: "Play a recording". The page says it is a recording, and the demo itself puts
    the correct code back. A phone hotspot is the better fallback.
 
 Live runs took 33–48 seconds on Sonnet 5.5 (27 Nov). The agent is stopped after 3 minutes.

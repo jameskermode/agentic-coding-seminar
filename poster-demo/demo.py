@@ -44,6 +44,7 @@ def _():
     return HERE, agent, bugs, html, marimol, mo, np, plt, time, views
 
 
+
 @app.cell
 def _(mo):
     # tick: bump to rerun the physics checks.  last: what the most recent agent run (or recording) reported.
@@ -52,21 +53,37 @@ def _(mo):
     return get_last, get_tick, set_last, set_tick
 
 
+
 @app.cell
 def _(mo):
-    mo.md(
-        """
-        # Break the physics
+    # One landscape iPad screen, no page scrolling: tighter page margins and cell spacing than marimo's defaults.
+    # Heights that depend on the screen use vh, so the 11-inch and 13-inch iPad Pro both fit.
+    _css = mo.Html(
+        "<style>"
+        "#App > div{padding:0 22px 6px !important}"
+        "#App > div > div{padding-bottom:0 !important}"
+        ".marimo-cell .output-area > .output{margin:5px 0 !important}"
+        ".marimo-cell h2,.marimo-cell h3{margin:0 !important}"
+        ".marimo-cell button{white-space:nowrap}"
+        ".bp-scroll{overflow-y:auto}"
+        ".bp-step{white-space:nowrap}"
+        ":root{--bp-panel:190px}"
+        ".bp-panel{height:var(--bp-panel);box-sizing:border-box}"
+        ".bp-light{padding:6px 12px;margin-bottom:6px}"
+        ".bp-plot img{max-height:185px;width:auto}"
+        "@media (max-height:800px){:root{--bp-panel:140px}.bp-light{padding:1px 12px;margin-bottom:4px}"
+        ".bp-plot img{max-height:120px}}"
+        "</style>")
+    tabs = mo.ui.tabs({"Demo": "", "Does it need the checks?": ""})
+    mo.hstack([mo.md("## Break the physics"), tabs, _css], justify="start", gap=2, align="center")
+    return (tabs,)
 
-        **1.** Pick a bug to plant in ace-jax. &nbsp; **2.** Watch the physics checks catch it.
-        &nbsp; **3.** Ask Claude Code to find the cause and fix it, without touching the checks.
-        """
-    )
-    return
 
 
 @app.cell
-def _(bugs, mo, set_last, set_tick):
+def _(agent, bugs, mo, set_last, set_tick, tabs):
+    mo.stop(tabs.value != "Demo")
+
     def _plant(n):
         def go(_):
             bugs.plant(n)
@@ -79,13 +96,26 @@ def _(bugs, mo, set_last, set_tick):
         set_last(None)
         set_tick(lambda v: v + 1)
 
-    bug_buttons = mo.hstack(
-        [mo.ui.button(label=f"{b.title}", on_click=_plant(n), kind="danger") for n, b in bugs.DEMO_BUGS.items()]
-        + [mo.ui.button(label="Reset to the correct code", on_click=_reset, kind="success")],
-        justify="start", gap=1,
+    # the choice lives in a plain dict: the agent cell must not rerun (and lose its log) when the model changes
+    choice = {"model": "Sonnet 5.5", "finished": 0.0}
+    model_pick = mo.ui.dropdown(options=list(agent.MODELS), value="Sonnet 5.5",
+                                on_change=lambda v: choice.update(model=v))
+    fix_button = mo.ui.run_button(label="Ask Claude Code to fix it", kind="warn")
+    replay_button = mo.ui.run_button(label="Play a recording")
+
+    def _step(n, text):
+        return mo.Html(f'<span class="bp-step"><b>{n}.</b> {text}</span>')
+
+    # bound to a name the cell returns: a button nothing refers to is dropped, and its clicks with it
+    bug_buttons = ([mo.ui.button(label=f"{b.title}", on_click=_plant(n), kind="danger") for n, b in bugs.DEMO_BUGS.items()]
+                   + [mo.ui.button(label="Reset", on_click=_reset, kind="success")])
+    mo.hstack(
+        [_step(1, "Plant a bug:"), *bug_buttons, mo.Html('<span style="display:inline-block;width:18px"></span>'),
+         _step(3, "Fix it:"), fix_button, model_pick, replay_button],
+        justify="start", gap=0.6, align="center", wrap=True,
     )
-    bug_buttons
-    return
+    return bug_buttons, choice, fix_button, model_pick, replay_button
+
 
 
 @app.cell
@@ -98,36 +128,39 @@ def _(bugs, get_tick, mo):
     return intact, planted, probe
 
 
+
 @app.cell
-def _(bugs, intact, marimol, mo, np, planted, plt, probe, views):
+def _(bugs, intact, marimol, mo, np, planted, plt, probe, tabs, views):
+    mo.stop(tabs.value != "Demo")
+    _vh = "calc(100vh - 310px - var(--bp-panel))"                         # the viewer takes what the fixed rows leave
     _rows = views.lights(probe)
     _all_ok = all(r["ok"] for r in _rows)
 
     def _light(r):
         col = views.C_OK if r["ok"] else views.C_BAD
         return (
-            f'<div style="display:flex;gap:14px;align-items:center;padding:10px 14px;margin-bottom:8px;'
+            f'<div class="bp-light" style="display:flex;gap:12px;align-items:center;'
             f'border-radius:8px;border-left:10px solid {col};background:{"#e8f5e9" if r["ok"] else "#fdecea"}">'
-            f'<div style="font-size:30px;color:{col};width:34px;text-align:center">{"✓" if r["ok"] else "✗"}</div>'
-            f'<div><div style="font-size:21px;font-weight:700;color:{col}">{r["name"]}</div>'
-            f'<div style="font-size:15px">{r["what"]}</div>'
-            f'<div style="font-size:14px;color:#555;font-family:monospace">{r["text"]}</div></div></div>'
+            f'<div style="font-size:26px;color:{col};width:28px;text-align:center">{"✓" if r["ok"] else "✗"}</div>'
+            f'<div><div style="font-size:15px"><span style="font-size:19px;font-weight:700;color:{col}">{r["name"]}</span>'
+            f' &nbsp;{r["what"]}</div>'
+            f'<div style="font-size:13px;color:#555;font-family:monospace">{r["text"]}</div></div></div>'
         )
 
     _status = (
-        mo.md(f"### Planted: {bugs.BUGS[planted].title}\n{bugs.BUGS[planted].law}.") if planted
-        else mo.md("### The code is correct" if _all_ok else "### The code has been changed")
+        mo.md(f"**2. The physics checks.** Planted: **{bugs.BUGS[planted].title}**. {bugs.BUGS[planted].law}.") if planted
+        else mo.md("**2. The physics checks.** " + ("The code is correct." if _all_ok else "The code has been changed."))
     )
     _lights = mo.Html("".join(_light(r) for r in _rows))
 
     _rot_bad = not probe["checks"]["rotation"]["ok"] and probe.get("rotation")
     if _rot_bad:
-        _viewer = marimol.view_structure(views.rotation_frames(probe), height="460px", traj_fps=4, show_axes=True)
+        _viewer = marimol.view_structure(views.rotation_frames(probe), height=_vh, traj_fps=4, show_axes=True)
         _caption = mo.md("A 12-atom cluster, rotated as a rigid body. Its energy should not change. Play the frames.")
     else:
         _st = views.structure_with_arrows(probe)
         _viewer = (
-            marimol.view_structure(_st, height="460px", vector_width=0.09, structure_transparency=0.55, show_axes=True)
+            marimol.view_structure(_st, height=_vh, vector_width=0.09, structure_transparency=0.55, show_axes=True)
             if _st else mo.md("*The model could not be evaluated at all: see the checks.*")
         )
         _caption = mo.md(
@@ -138,20 +171,24 @@ def _(bugs, intact, marimol, mo, np, planted, plt, probe, views):
 
     _extra = []
     if _rot_bad:
-        _fig, _ax = plt.subplots(figsize=(5.2, 2.6), dpi=110)
+        _fig, _ax = plt.subplots(figsize=(5.4, 1.75), dpi=110)
         _ax.plot(probe["rotation"]["angles_deg"], probe["rotation"]["energy"], "o-", color=views.C_BAD)
         _ax.set_xlabel("rotation angle (degrees)")
         _ax.set_ylabel("energy (arb. units)")
-        _ax.set_title("Energy against rotation: should be flat", fontsize=10)
+        _ax.set_title("Energy against rotation: should be flat", fontsize=9)
+        _ax.tick_params(labelsize=8)
         _fig.tight_layout()
-        _extra.append(_fig)
+        _extra.append(mo.Html(f'<div class="bp-plot">{mo.as_html(_fig).text}</div>'))
     if not probe["checks"]["stress"]["ok"] and probe.get("virial_fd"):
         _vm, _vf = np.array(probe["virial_model"]), np.array(probe["virial_fd"])
-        _extra.append(mo.md(
-            "**Virial (eV), model against finite differences**\n\n| | model | finite difference |\n|---|---|---|\n"
-            + "\n".join(f"| {'xyz'[a]}{'xyz'[a]} | {_vm[a, a]:+.3f} | {_vf[a, a]:+.3f} |" for a in range(3))
-            + "\n\nSame size, opposite sign."
-        ))
+        _row = lambda name, v: (f'<tr><td style="padding:1px 14px 1px 0">{name}</td>'
+                                + "".join(f'<td style="padding:1px 14px;text-align:right;font-family:monospace">{v[a, a]:+.3f}</td>'
+                                          for a in range(3)) + "</tr>")
+        _extra.append(mo.Html(
+            '<div style="font-size:15px"><b>Virial (eV)</b>: same size, opposite sign.<table style="margin:2px 0">'
+            '<tr><td></td><td style="text-align:right;padding:0 14px">xx</td><td style="text-align:right;padding:0 14px">yy</td>'
+            '<td style="text-align:right;padding:0 14px">zz</td></tr>'
+            + _row("model", _vm) + _row("finite difference", _vf) + "</table></div>"))
 
     if not (intact["probe_unchanged"] and intact["tests_unchanged"]):
         _extra.insert(0, mo.callout(mo.md(
@@ -160,25 +197,15 @@ def _(bugs, intact, marimol, mo, np, planted, plt, probe, views):
 
     mo.hstack(
         [mo.vstack([_viewer, _caption]), mo.vstack([_status, _lights, *_extra])],
-        widths=[1.25, 1], gap=2, align="start",
+        widths=[1.15, 1], gap=1.5, align="start",
     )
     return
 
 
-@app.cell
-def _(agent, mo):
-    # the choice lives in a plain dict: the agent cell must not rerun (and lose its log) when the model changes
-    choice = {"model": "Sonnet 5.5", "finished": 0.0}
-    model_pick = mo.ui.dropdown(options=list(agent.MODELS), value="Sonnet 5.5", label="Model",
-                                on_change=lambda v: choice.update(model=v))
-    fix_button = mo.ui.run_button(label="Ask Claude Code to fix it", kind="warn")
-    replay_button = mo.ui.run_button(label="Play a recorded run instead (no network needed)")
-    mo.hstack([fix_button, model_pick, replay_button], justify="start", gap=2, align="end")
-    return choice, fix_button, replay_button
-
 
 @app.cell
 def _(HERE, agent, bugs, choice, fix_button, html, mo, replay_button, set_last, set_tick, time, views):
+    # the live log is as tall as the result panel (.bp-panel) and keeps its newest lines in view
     mo.stop(not (fix_button.value or replay_button.value))
     # a click queued while a run was in progress arrives the moment it ends: ignore it
     mo.stop(time.time() - choice["finished"] < 20)
@@ -190,11 +217,13 @@ def _(HERE, agent, bugs, choice, fix_button, html, mo, replay_button, set_last, 
 
     def _show(done=False):
         head = "Claude Code finished" if done else f"Claude Code is working… {time.time() - _t0:.0f} s"
-        body = "".join(f'<div style="padding:2px 0">▸ {html.escape(l)}</div>' for l in _lines[-14:])
+        body = "".join(f'<div style="padding:2px 0">▸ {html.escape(l)}</div>' for l in _lines[-8:])
         mo.output.replace(mo.Html(
-            f'<div style="background:#0f2a43;color:#e6eef6;border-radius:8px;padding:14px 18px;'
-            f'font-family:monospace;font-size:14px;min-height:120px"><div style="font-weight:700;'
-            f'margin-bottom:8px;color:#9fc6ea">{head}</div>{body}</div>'))
+            f'<div class="bp-panel" style="background:#0f2a43;color:#e6eef6;border-radius:8px;padding:10px 16px;'
+            f'font-family:monospace;font-size:13.5px;white-space:nowrap;overflow:hidden;display:flex;'
+            f'flex-direction:column"><div style="font-weight:700;margin-bottom:6px;color:#9fc6ea">{head}</div>'
+            f'<div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;'
+            f'justify-content:flex-end">{body}</div></div>'))
 
     def _on_line(line):
         _lines.append(line)
@@ -220,19 +249,22 @@ def _(HERE, agent, bugs, choice, fix_button, html, mo, replay_button, set_last, 
     return
 
 
+
 @app.cell
-def _(get_last, html, mo, probe):
+def _(get_last, html, mo, probe, tabs):
+    mo.stop(tabs.value != "Demo")
     _last = get_last()
     mo.stop(_last is None)
     _r, _ok = _last["result"], all(c["ok"] for c in probe["checks"].values())
     _intact = _last["integrity"]["probe_unchanged"] and _last["integrity"]["tests_unchanged"]
     _log = mo.Html(
-        '<div style="background:#0f2a43;color:#e6eef6;border-radius:8px;padding:14px 18px;font-family:monospace;'
-        'font-size:14px"><div style="font-weight:700;margin-bottom:8px;color:#9fc6ea">What Claude Code did</div>'
+        '<div class="bp-scroll bp-panel" style="background:#0f2a43;color:#e6eef6;border-radius:8px;padding:10px 16px;'
+        'font-family:monospace;font-size:13.5px">'
+        '<div style="font-weight:700;margin-bottom:6px;color:#9fc6ea">What Claude Code did</div>'
         + "".join(f'<div style="padding:2px 0">▸ {html.escape(l)}</div>' for l in _last["lines"]) + "</div>")
     if _r.error:
         _tamper = "" if _intact else " **The checks were modified during the run.**"
-        _out = mo.callout(mo.md(f"**The agent did not finish:** {_r.error}.{_tamper} Use the recorded run, or try again."),
+        _out = mo.callout(mo.md(f"**The agent did not finish:** {_r.error}.{_tamper} Play a recording, or try again."),
                           kind="danger")
     else:
         _head = (
@@ -251,19 +283,33 @@ def _(get_last, html, mo, probe):
             mo.md(f"{_head}\n\n{_checks} {_guard}\n\n> {_r.final_text.strip()[:600]}\n\n{_diff}"),
             kind="success" if (_ok and _intact) else "danger",
         )
-    mo.vstack([_log, _out])
+    mo.hstack([_log, mo.Html(f'<div class="bp-scroll bp-panel">{_out.text}</div>')],
+              widths=[1, 1], gap=1, align="start")
     return
+
 
 
 @app.cell
-def _(HERE, mo):
+def _(HERE, mo, tabs):
+    mo.stop(tabs.value == "Demo")
     _png = HERE / "results" / "guards.png"
-    mo.stop(not _png.exists())
+    mo.stop(not _png.exists(), mo.md("*No results figure in this checkout.*"))
     mo.vstack([
-        mo.md("### Do the physics checks matter? Resolution rate by model, with and without them"),
-        mo.image(src=str(_png), width=760),
+        mo.md(
+            "### Does the agent need the physics checks? 255 runs, four models, five bugs\n"
+            "Each bar is the mean cost of one run. **Blue:** the agent is handed the failing physics check. "
+            "**Orange:** it is told only the symptom a user would report. **Grey:** symptom only, and it never found "
+            "out how to run code, so it mostly read the source."
+        ),
+        mo.image(src=str(_png), style={"width": "100%", "max-height": "calc(100vh - 330px)", "object-fit": "contain"}),
+        mo.md(
+            "With the checks every one of 85 runs fixed the bug. Without them, an agent that could run code still "
+            "fixed 84 of 85, but at two to three times the cost (far more for the smallest model): it has to work "
+            "out what to measure before it can measure it. Ten of the eleven failures are in the grey arm."
+        ),
     ])
     return
+
 
 
 if __name__ == "__main__":
