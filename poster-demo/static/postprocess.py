@@ -28,8 +28,26 @@ OVERLAY = """<script>
   say(navigator.userAgent);
   say("wasm: " + (typeof WebAssembly) + "; worker: " + (typeof Worker) + "; serviceWorker: " + ("serviceWorker" in navigator) +
       "; secure: " + window.isSecureContext + "; memory: " + (navigator.deviceMemory || "?"));
+  var probed = {};
+  function probe(url, depth) {                      // why did this module fail?  fetch it, import it, then its imports
+    if (probed[url] || depth > 6) return; probed[url] = 1;
+    var name = url.split("/").pop();
+    fetch(url, {cache: "no-store"}).then(function (r) {
+      return r.text().then(function (t) {
+        say("fetch " + name + ": http " + r.status + ", " + t.length + " chars, type " + r.headers.get("content-type") +
+            (r.redirected ? ", redirected to " + r.url : "") + ", starts " + JSON.stringify(t.slice(0, 30)));
+        return import(url).then(function () { say("import ok " + name); }, function (err) {
+          say("IMPORT FAILS " + name + ": " + (err && (err.name + ": " + err.message)));
+          var re = /from"(\.\/[^"]+)"|import\("(\.\/[^"]+)"\)|import"(\.\/[^"]+)"/g, m;
+          while ((m = re.exec(t))) probe(new URL(m[1] || m[2] || m[3], url).href, depth + 1);
+        });
+      });
+    }, function (err) { say("FETCH FAILS " + name + ": " + err); });
+  }
   window.addEventListener("error", function (e) {
-    say("ERROR " + (e.message || "") + " @ " + (e.filename || (e.target && (e.target.src || e.target.href)) || "") + ":" + (e.lineno || ""));
+    var res = e.target && (e.target.src || e.target.href);
+    say("ERROR " + (e.message || "") + " @ " + (e.filename || res || "") + ":" + (e.lineno || ""));
+    if (res && /\.js(\?|$)/.test(res)) probe(res, 0);
   }, true);
   window.addEventListener("unhandledrejection", function (e) {
     var r = e.reason; say("REJECTION " + (r && (r.stack || r.message) || r));
