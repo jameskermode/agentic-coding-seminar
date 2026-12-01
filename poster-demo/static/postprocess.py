@@ -74,8 +74,39 @@ OVERLAY = """<script>
 """
 
 
+def rename_suffixed(site: pathlib.Path) -> dict:
+    """Rename assets called name_N.js to nameN.js, and every reference to them.
+
+    Safari on an iPad refused to load assets/dist-5WwcIZ_2.js as a script from github.io (no error message, at
+    0.0 s) although fetch() returned it intact and the same file loads from the live server, which points to a
+    content-blocking rule on the address rather than to the file.  The names are content hashes, unique, so a plain
+    text replacement is safe."""
+    import re
+    assets = site / "assets"
+    names = {f.name: re.sub(r"_(\d+)\.js$", r"\1.js", f.name) for f in assets.glob("*_[0-9]*.js")
+             if re.search(r"_\d+\.js$", f.name)}
+    if not names:
+        return names
+    for new in names.values():
+        assert not (assets / new).exists(), new
+    for f in [site / "index.html", *assets.glob("*.js"), *assets.glob("*.css"), *site.glob("*.js")]:
+        try:
+            t = f.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        u = t
+        for old, new in names.items():
+            u = u.replace(old, new)
+        if u != t:
+            f.write_text(u, encoding="utf-8")
+    for old, new in names.items():
+        (assets / old).rename(assets / new)
+    return names
+
+
 def finish(site) -> None:
     site = pathlib.Path(site)
+    print("renamed:", rename_suffixed(site))
     (site / "CLAUDE.md").unlink(missing_ok=True)
     (site / ".nojekyll").touch()
     index = site / "index.html"

@@ -24,7 +24,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - name: Export the notebook to WebAssembly
         run: |
-          uvx marimo export html-wasm poster-demo/static/demo_static.py -o site --mode run --no-show-code -f
+          uvx marimo@0.26.0 export html-wasm poster-demo/static/demo_static.py -o site --mode run --no-show-code -f
           python3 poster-demo/static/postprocess.py site
       - uses: actions/upload-pages-artifact@v3
         with:

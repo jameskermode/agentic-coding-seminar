@@ -47,7 +47,7 @@ def collect() -> None:
 
 
 def export(out: pathlib.Path) -> None:
-    subprocess.run(["uvx", "marimo", "export", "html-wasm", str(STATIC / "demo_static.py"), "-o", str(out),
+    subprocess.run(["uvx", "marimo@0.26.0", "export", "html-wasm", str(STATIC / "demo_static.py"), "-o", str(out),
                     "--mode", "run", "--no-show-code", "-f"], check=True)
     sys.path.insert(0, str(STATIC))
     import postprocess
