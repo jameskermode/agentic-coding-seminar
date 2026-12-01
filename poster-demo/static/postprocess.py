@@ -1,0 +1,71 @@
+"""Finish an exported site directory:  python postprocess.py SITE
+
+Drops the notebook-assistant prompt marimo adds, tells GitHub Pages not to run Jekyll, and adds a diagnostic overlay
+that appears only with ?debug=1 in the address: on a device with no developer console (an iPad) it shows the
+browser, how far loading got, and any script error.
+"""
+import pathlib
+import sys
+
+OVERLAY = """<script>
+(function () {
+  if (!/[?&]debug=1/.test(location.search)) return;
+  var t0 = Date.now(), lines = [];
+  function box() {
+    var b = document.getElementById("bp-debug");
+    if (!b && document.body) {
+      b = document.createElement("pre"); b.id = "bp-debug";
+      b.style.cssText = "position:fixed;left:0;right:0;bottom:0;max-height:45vh;overflow:auto;margin:0;padding:8px;" +
+        "background:#111;color:#0f0;font:12px monospace;z-index:99999;white-space:pre-wrap";
+      document.body.appendChild(b);
+    }
+    return b;
+  }
+  function say(s) {
+    lines.push(((Date.now() - t0) / 1000).toFixed(1) + "s  " + s);
+    var b = box(); if (b) b.textContent = lines.join("\\n");
+  }
+  say(navigator.userAgent);
+  say("wasm: " + (typeof WebAssembly) + "; worker: " + (typeof Worker) + "; serviceWorker: " + ("serviceWorker" in navigator) +
+      "; secure: " + window.isSecureContext + "; memory: " + (navigator.deviceMemory || "?"));
+  window.addEventListener("error", function (e) {
+    say("ERROR " + (e.message || "") + " @ " + (e.filename || (e.target && (e.target.src || e.target.href)) || "") + ":" + (e.lineno || ""));
+  }, true);
+  window.addEventListener("unhandledrejection", function (e) {
+    var r = e.reason; say("REJECTION " + (r && (r.stack || r.message) || r));
+  });
+  ["error", "warn"].forEach(function (k) {
+    var orig = console[k];
+    console[k] = function () { try { say(k.toUpperCase() + " " + Array.prototype.map.call(arguments, String).join(" ").slice(0, 500)); } catch (_) {} return orig.apply(console, arguments); };
+  });
+  var W = window.Worker;
+  if (W) window.Worker = function (url, opts) {
+    say("worker start " + String(url).slice(-60));
+    var w = new W(url, opts);
+    w.addEventListener("error", function (e) { say("WORKER ERROR " + (e.message || "(no message)") + " " + (e.filename || "") + ":" + (e.lineno || "")); });
+    return w;
+  };
+  document.addEventListener("DOMContentLoaded", function () { say("DOM ready"); });
+  window.addEventListener("load", function () { say("window load"); });
+  setInterval(function () {
+    var t = document.body ? document.body.innerText.replace(/\\s+/g, " ").replace(/\\d+\\.\\ds .*/, "").slice(0, 60) : "";
+    if (t !== say.last) { say.last = t; say("page text: " + (t || "(empty)")); }
+  }, 1000);
+})();
+</script>
+"""
+
+
+def finish(site) -> None:
+    site = pathlib.Path(site)
+    (site / "CLAUDE.md").unlink(missing_ok=True)
+    (site / ".nojekyll").touch()
+    index = site / "index.html"
+    html = index.read_text()
+    if "bp-debug" not in html:
+        assert "<head>" in html
+        index.write_text(html.replace("<head>", "<head>\n" + OVERLAY, 1))
+
+
+if __name__ == "__main__":
+    finish(sys.argv[1])

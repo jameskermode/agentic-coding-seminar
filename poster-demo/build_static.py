@@ -49,7 +49,9 @@ def collect() -> None:
 def export(out: pathlib.Path) -> None:
     subprocess.run(["uvx", "marimo", "export", "html-wasm", str(STATIC / "demo_static.py"), "-o", str(out),
                     "--mode", "run", "--no-show-code", "-f"], check=True)
-    (out / "CLAUDE.md").unlink(missing_ok=True)          # marimo adds a notebook-assistant prompt; not part of the page
+    sys.path.insert(0, str(STATIC))
+    import postprocess
+    postprocess.finish(out)                              # drop marimo's assistant prompt; add the ?debug=1 overlay
 
 
 if __name__ == "__main__":

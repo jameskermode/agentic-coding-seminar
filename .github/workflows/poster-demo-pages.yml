@@ -25,8 +25,7 @@ jobs:
       - name: Export the notebook to WebAssembly
         run: |
           uvx marimo export html-wasm poster-demo/static/demo_static.py -o site --mode run --no-show-code -f
-          rm -f site/CLAUDE.md
-          touch site/.nojekyll
+          python3 poster-demo/static/postprocess.py site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
