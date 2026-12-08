@@ -72,6 +72,10 @@ def _(mo):
         "<style>"
         "#App > div{padding:0 22px 6px !important}"
         "#App > div > div{padding-bottom:0 !important}"
+        # marimo 0.26 wraps the page in display:contents divs, so the two rules above no longer reach the padded
+        # containers; target their Tailwind classes instead (the page body and the cell column)
+        "#App div[class~='xl:px-24']{padding:0 22px 6px !important}"
+        "#App div[class~='m-auto'][class~='pb-24']{padding-bottom:0 !important}"
         ".marimo-cell .output-area > .output{margin:5px 0 !important}"
         ".marimo-cell h2,.marimo-cell h3{margin:0 !important}"
         ".marimo-cell button{white-space:nowrap}"
@@ -129,7 +133,7 @@ def _(PROBES, get_bug, mo, time):
 @app.cell
 def _(BUGS, marimol, mo, np, planted, plt, probe, tabs, views):
     mo.stop(tabs.value != "Demo")
-    _vh = "calc(100vh - 310px - var(--bp-panel))"                         # the viewer takes what the fixed rows leave
+    _vh = "calc(100vh - 225px - var(--bp-panel))"                         # the viewer takes what the fixed rows leave
     _rows = views.lights(probe)
 
     def _light(r):
