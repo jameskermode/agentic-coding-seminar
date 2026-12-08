@@ -15,9 +15,10 @@
 The notebook only draws.  The physics runs in probe.py inside the throwaway ace-jax tree (work/), and the
 agent runs there too; see README.md.
 """
+
 import marimo
 
-__generated_with = "0.23.16"
+__generated_with = "0.26.1"
 app = marimo.App(width="full", app_title="Break the physics")
 
 
@@ -44,14 +45,12 @@ def _():
     return HERE, agent, bugs, html, marimol, mo, np, plt, time, views
 
 
-
 @app.cell
 def _(mo):
     # tick: bump to rerun the physics checks.  last: what the most recent agent run (or recording) reported.
     get_tick, set_tick = mo.state(0)
     get_last, set_last = mo.state(None)
     return get_last, get_tick, set_last, set_tick
-
 
 
 @app.cell
@@ -62,6 +61,10 @@ def _(mo):
         "<style>"
         "#App > div{padding:0 22px 6px !important}"
         "#App > div > div{padding-bottom:0 !important}"
+        # marimo 0.26 wraps the page in display:contents divs, so the two rules above no longer reach the padded
+        # containers; target their Tailwind classes instead (the page body and the cell column)
+        "#App div[class~='xl:px-24']{padding:0 22px 6px !important}"
+        "#App div[class~='m-auto'][class~='pb-24']{padding-bottom:0 !important}"
         ".marimo-cell .output-area > .output{margin:5px 0 !important}"
         ".marimo-cell h2,.marimo-cell h3{margin:0 !important}"
         ".marimo-cell button{white-space:nowrap}"
@@ -77,7 +80,6 @@ def _(mo):
     tabs = mo.ui.tabs({"Demo": "", "Does it need the checks?": ""})
     mo.hstack([mo.md("## Break the physics"), tabs, _css], justify="start", gap=2, align="center")
     return (tabs,)
-
 
 
 @app.cell
@@ -114,12 +116,11 @@ def _(agent, bugs, mo, set_last, set_tick, tabs):
          _step(3, "Fix it:"), fix_button, model_pick, replay_button],
         justify="start", gap=0.6, align="center", wrap=True,
     )
-    return bug_buttons, choice, fix_button, model_pick, replay_button
-
+    return choice, fix_button, replay_button
 
 
 @app.cell
-def _(bugs, get_tick, mo):
+def _(bugs, get_tick, mo, views):
     get_tick()
     with mo.status.spinner(title="Running the physics checks…"):
         probe = bugs.run_probe()
@@ -128,11 +129,10 @@ def _(bugs, get_tick, mo):
     return intact, planted, probe
 
 
-
 @app.cell
 def _(bugs, intact, marimol, mo, np, planted, plt, probe, tabs, views):
     mo.stop(tabs.value != "Demo")
-    _vh = "calc(100vh - 310px - var(--bp-panel))"                         # the viewer takes what the fixed rows leave
+    _vh = "calc(100vh - 225px - var(--bp-panel))"                         # the viewer takes what the fixed rows leave
     _rows = views.lights(probe)
     _all_ok = all(r["ok"] for r in _rows)
 
@@ -199,12 +199,23 @@ def _(bugs, intact, marimol, mo, np, planted, plt, probe, tabs, views):
         [mo.vstack([_viewer, _caption]), mo.vstack([_status, _lights, *_extra])],
         widths=[1.15, 1], gap=1.5, align="start",
     )
-    return
-
 
 
 @app.cell
-def _(HERE, agent, bugs, choice, fix_button, html, mo, replay_button, set_last, set_tick, time, views):
+def _(
+    HERE,
+    agent,
+    bugs,
+    choice,
+    fix_button,
+    html,
+    mo,
+    replay_button,
+    set_last,
+    set_tick,
+    time,
+    views,
+):
     # the live log is as tall as the result panel (.bp-panel) and keeps its newest lines in view
     mo.stop(not (fix_button.value or replay_button.value))
     # a click queued while a run was in progress arrives the moment it ends: ignore it
@@ -246,8 +257,6 @@ def _(HERE, agent, bugs, choice, fix_button, html, mo, replay_button, set_last, 
               "integrity": views.integrity(bugs.WORK), "lines": list(_lines)})
     mo.output.replace(None)                # the log now lives in the result panel below, which survives reruns
     set_tick(lambda v: v + 1)
-    return
-
 
 
 @app.cell
@@ -285,8 +294,6 @@ def _(get_last, html, mo, probe, tabs):
         )
     mo.hstack([_log, mo.Html(f'<div class="bp-scroll bp-panel">{_out.text}</div>')],
               widths=[1, 1], gap=1, align="start")
-    return
-
 
 
 @app.cell
@@ -308,8 +315,6 @@ def _(HERE, mo, tabs):
             "out what to measure before it can measure it. Ten of the eleven failures are in the grey arm."
         ),
     ])
-    return
-
 
 
 if __name__ == "__main__":
